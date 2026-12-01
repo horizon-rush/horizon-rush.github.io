@@ -9,53 +9,59 @@
   <style>
     :root {
       --ink: #0f172a;
-      --ink-soft: #334155;
-      --ink-muted: #64748b;
-      --surface: rgba(255, 255, 255, 0.92);
-      --surface-card: rgba(240, 249, 255, 0.85);
-      --surface-white: #ffffff;
-      --border: rgba(255, 255, 255, 0.9);
-      --border-soft: rgba(15, 23, 42, 0.08);
-      --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.11);
+      --ink-soft: #1e293b;
+      --ink-muted: #475569;
+      --glass: rgba(255, 255, 255, 0.68);
+      --glass-soft: rgba(255, 255, 255, 0.44);
+      --glass-strong: rgba(255, 255, 255, 0.78);
+      --border-glass: rgba(255, 255, 255, 0.78);
+      --divider: rgba(15, 23, 42, 0.1);
+      --accent: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.13);
       --teal: #0f766e;
-      --teal-soft: rgba(13, 148, 136, 0.12);
-      --gold: #b45309;
-      --gold-soft: rgba(245, 158, 11, 0.14);
-      --shadow: 0 24px 60px rgba(14, 116, 144, 0.18), 0 4px 16px rgba(15, 23, 42, 0.06);
+      --teal-soft: rgba(13, 148, 136, 0.15);
+      --shadow: 0 24px 60px rgba(14, 116, 144, 0.16), 0 4px 16px rgba(15, 23, 42, 0.05);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      background: #0ea5e9;
+    }
 
-    html, body {
-      min-height: 100%;
+    body {
+      min-height: 100dvh;
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
-      line-height: 1.65;
-      background: linear-gradient(180deg, #0ea5e9 0%, #7dd3fc 42%, #e0f2fe 74%, #bae6fd 100%);
-      background-attachment: fixed;
+      line-height: 1.68;
+      background: transparent;
+      overflow-x: hidden;
     }
 
-    /* Fixierte Biom-Kulisse: Küstenstraße & Strand */
+    /* Vollständig fixierter Hintergrund (Desktop, iOS & Android) */
     .biome-backdrop {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
+      background: linear-gradient(180deg, #0ea5e9 0%, #7dd3fc 42%, #e0f2fe 74%, #bae6fd 100%);
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
     }
 
     .biome-sun {
       position: absolute;
       top: 5%;
-      right: 11%;
-      width: 230px;
-      height: 230px;
+      right: 10%;
+      width: 240px;
+      height: 240px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 253, 240, 0.96) 0%, rgba(254, 240, 138, 0.45) 36%, rgba(254, 240, 138, 0) 70%);
+      background: radial-gradient(circle, rgba(255, 253, 240, 0.96) 0%, rgba(254, 240, 138, 0.48) 36%, rgba(254, 240, 138, 0) 70%);
     }
 
     .biome-svg {
@@ -63,17 +69,17 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 46vh;
-      min-height: 240px;
+      height: 50%;
+      min-height: 260px;
       display: block;
     }
 
     .legal-wrap {
       position: relative;
       z-index: 2;
-      max-width: 880px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: max(22px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(56px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+      padding: max(20px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(52px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
     }
 
     /* Obere Navigationsleiste */
@@ -83,20 +89,21 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .nav-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       height: 40px;
       padding: 0 18px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.82);
+      background: var(--glass-strong);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-glass);
       color: var(--ink);
       text-decoration: none;
       font-size: 13px;
@@ -106,25 +113,26 @@
     }
 
     .nav-btn:hover {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.95);
       transform: translateY(-1px);
       text-decoration: none;
     }
 
     .nav-tabs {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       padding: 4px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.56);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-glass);
     }
 
     .nav-tab {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       height: 32px;
       padding: 0 16px;
       border-radius: 999px;
@@ -143,14 +151,14 @@
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
     }
 
-    /* Hauptkarte */
-    .legal-card {
-      background: var(--surface);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid var(--border);
+    /* Luftige, transparente Haupt-Glasscheibe */
+    .legal-sheet {
+      background: var(--glass);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      border: 1px solid var(--border-glass);
       border-radius: 28px;
-      padding: clamp(24px, 4.5vw, 44px);
+      padding: clamp(26px, 4.5vw, 48px);
       box-shadow: var(--shadow);
     }
 
@@ -220,19 +228,18 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--teal);
-      background: #ffffff;
-      border: 1px solid rgba(13, 148, 136, 0.2);
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(13, 148, 136, 0.22);
       padding: 5px 12px;
       border-radius: 999px;
     }
 
-    /* Zentrierte Schnellnavigation im symmetrischen 4x3-Raster */
+    /* Zentrierte Schnellnavigation im 4x3-Raster */
     .toc-box {
-      padding: 18px 20px;
-      border-radius: 20px;
-      background: var(--surface-card);
-      border: 1px solid var(--border-soft);
-      margin-bottom: 28px;
+      padding: 18px 0 24px;
+      margin-bottom: 8px;
+      border-top: 1px solid var(--divider);
+      border-bottom: 1px solid var(--divider);
       text-align: center;
     }
 
@@ -259,21 +266,21 @@
       min-height: 38px;
       padding: 7px 10px;
       border-radius: 11px;
-      background: var(--surface-white);
-      border: 1px solid var(--border-soft);
+      background: var(--glass-soft);
+      border: 1px solid rgba(255, 255, 255, 0.72);
       color: var(--ink-soft);
       font-size: 12px;
       font-weight: 600;
       text-decoration: none;
       text-align: center;
-      transition: border-color 0.15s ease, color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.12s ease;
     }
 
     .toc-link:hover {
+      background: rgba(255, 255, 255, 0.85);
       border-color: var(--accent);
       color: var(--accent);
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.1);
       text-decoration: none;
     }
 
@@ -284,69 +291,58 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Einheitliche Abschnittskarten */
-    .sections-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    /* Luftige Abschnitte ohne einzelne Kästen */
+    .legal-sec {
+      padding: 26px 0;
+      border-bottom: 1px solid var(--divider);
+      scroll-margin-top: 18px;
     }
 
-    .sec-card {
-      padding: 22px 24px;
-      border-radius: 18px;
-      background: var(--surface-white);
-      border: 1px solid var(--border-soft);
-      scroll-margin-top: 20px;
-    }
-
-    .sec-card.accent-card {
-      background: rgba(2, 132, 199, 0.06);
-      border-color: rgba(2, 132, 199, 0.28);
+    .legal-sec:last-of-type {
+      border-bottom: none;
     }
 
     .sec-head {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 12px;
     }
 
     .sec-num {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 30px;
-      height: 30px;
+      min-width: 28px;
+      height: 28px;
       padding: 0 7px;
-      border-radius: 9px;
+      border-radius: 8px;
       background: var(--accent-soft);
       color: var(--accent);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
 
     h2 {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
       color: var(--ink);
-      letter-spacing: -0.1px;
+      letter-spacing: -0.15px;
     }
 
     h3 {
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--ink);
-      margin: 16px 0 8px;
+      margin: 18px 0 8px;
     }
 
     p {
-      font-size: 14px;
+      font-size: 14.3px;
       color: var(--ink-soft);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     p:last-child { margin-bottom: 0; }
@@ -356,7 +352,7 @@
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
-      background: rgba(15, 23, 42, 0.06);
+      background: rgba(15, 23, 42, 0.08);
       padding: 2px 6px;
       border-radius: 6px;
       color: #0f172a;
@@ -366,27 +362,24 @@
       color: var(--accent);
       font-weight: 600;
       text-decoration: none;
+      word-break: break-word;
     }
 
     a:hover { text-decoration: underline; }
 
-    /* Strukturierte Fakten-Zeilen */
+    /* Offene Key-Value-Zeilen mit feinen Trennlinien */
     .meta-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
       margin-top: 12px;
+      border-top: 1px solid var(--divider);
     }
 
     .meta-item {
       display: grid;
-      grid-template-columns: 165px minmax(0, 1fr);
+      grid-template-columns: 175px minmax(0, 1fr);
       gap: 12px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: var(--surface-card);
-      border: 1px solid var(--border-soft);
-      font-size: 13.5px;
+      padding: 11px 4px;
+      border-bottom: 1px solid var(--divider);
+      font-size: 13.8px;
     }
 
     .meta-key {
@@ -398,74 +391,81 @@
       color: var(--ink-soft);
     }
 
-    /* Kompakte 2-Spalten-Feature-Karten (z. B. Grundsätze, Rechte) */
-    .grid-cards {
+    /* Luftiges 2-Spalten-Raster ohne schwere Kasten-Optik */
+    .grid-points {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 12px;
+      gap: 14px 24px;
+      margin-top: 14px;
     }
 
-    .mini-card {
-      padding: 13px 15px;
-      border-radius: 12px;
-      background: var(--surface-card);
-      border: 1px solid var(--border-soft);
+    .point-item {
+      padding-left: 14px;
+      border-left: 2.5px solid rgba(2, 132, 199, 0.45);
     }
 
-    .mini-card-title {
-      font-size: 13px;
+    .point-title {
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--ink);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
-    .mini-card p {
-      font-size: 13px;
+    .point-item p {
+      font-size: 13.3px;
       color: var(--ink-soft);
       margin: 0;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
-    /* Hinweisbox */
+    /* Dezente Hinweisboxen (nur dort wo rechtlich sinnvoll) */
     .callout-gold {
-      padding: 14px 16px;
-      border-radius: 12px;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      margin: 14px 0 4px;
-      font-size: 13.5px;
+      padding: 15px 18px;
+      border-radius: 14px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      margin: 14px 0 6px;
+      font-size: 13.6px;
       color: var(--ink-soft);
     }
 
-    /* Tabellen */
+    .callout-accent {
+      padding: 20px 22px;
+      border-radius: 18px;
+      background: rgba(2, 132, 199, 0.11);
+      border: 1px solid rgba(2, 132, 199, 0.28);
+      margin-top: 8px;
+    }
+
+    /* Transparente Tabellen */
     .data-table-wrap {
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       margin: 12px 0 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border-soft);
-      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.46);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.2px;
+      font-size: 13.3px;
       text-align: left;
     }
 
     th {
-      background: rgba(241, 245, 249, 0.95);
+      background: rgba(255, 255, 255, 0.52);
       color: var(--ink);
       font-weight: 800;
-      padding: 10px 13px;
-      border-bottom: 1px solid var(--border-soft);
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--divider);
     }
 
     td {
-      padding: 10px 13px;
+      padding: 11px 13px;
       color: var(--ink-soft);
-      border-bottom: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--divider);
       vertical-align: top;
     }
 
@@ -473,20 +473,20 @@
 
     /* Aktualität-Zeile & Footer */
     .update-note {
-      margin-top: 20px;
+      margin-top: 18px;
       padding: 15px 18px;
       border-radius: 14px;
-      background: var(--surface-card);
-      border: 1px solid var(--border-soft);
+      background: var(--glass-soft);
+      border: 1px solid rgba(255, 255, 255, 0.68);
       font-size: 13px;
-      color: var(--ink-muted);
+      color: var(--ink-soft);
       text-align: center;
     }
 
     .legal-footer {
-      margin-top: 22px;
+      margin-top: 24px;
       padding-top: 18px;
-      border-top: 1px solid var(--border-soft);
+      border-top: 1px solid var(--divider);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -502,46 +502,77 @@
 
     @media (max-width: 640px) {
       .toc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-cards { grid-template-columns: 1fr; }
+      .grid-points { grid-template-columns: 1fr; gap: 14px; }
       .meta-item { grid-template-columns: 1fr; gap: 3px; }
-      .legal-card { border-radius: 22px; padding: 22px 16px; }
-      .sec-card { padding: 18px 16px; }
-      th, td { padding: 9px 10px; font-size: 12.4px; }
+      th, td { padding: 9px 10px; font-size: 12.5px; }
+    }
+
+    @media (max-width: 540px) {
+      .legal-wrap {
+        padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(42px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      }
+      .legal-nav {
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .nav-btn {
+        flex: 1 1 auto;
+        height: 38px;
+        padding: 0 14px;
+        font-size: 12.5px;
+      }
+      .nav-tabs {
+        width: 100%;
+        justify-content: center;
+      }
+      .nav-tab {
+        flex: 1;
+      }
+      .legal-sheet {
+        border-radius: 22px;
+        padding: 24px 18px;
+      }
+      .legal-sec {
+        padding: 22px 0;
+      }
+      .callout-accent {
+        padding: 16px;
+      }
     }
   </style>
 </head>
 <body id="top">
   <div class="biome-backdrop" aria-hidden="true">
     <div class="biome-sun"></div>
-    <svg class="biome-svg" viewBox="0 0 1440 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M0 225 Q240 160 510 210 T1040 198 T1440 218 L1440 360 L0 360 Z" fill="#0284c7" opacity="0.22" />
-      <rect x="0" y="218" width="1440" height="62" fill="#0e7490" opacity="0.48" />
-      <path d="M0 242 Q50 235 100 242 T200 242 T300 242 T400 242 T500 242 T600 242 T700 242 T800 242 T900 242 T1000 242 T1100 242 T1200 242 T1300 242 T1440 242" fill="none" stroke="#e0f2fe" stroke-width="2.5" opacity="0.68" />
-      <path d="M-40 262 Q60 255 160 262 T360 262 T560 262 T760 262 T960 262 T1160 262 T1440 262" fill="none" stroke="#e0f2fe" stroke-width="2" opacity="0.52" />
-      <g fill="#ffffff" opacity="0.78">
-        <polygon points="480,224 480,188 504,224" />
-        <polygon points="1095,222 1095,194 1114,222" />
+    <svg class="biome-svg" viewBox="0 0 1440 380" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 245 Q240 180 510 230 T1040 218 T1440 238 L1440 380 L0 380 Z" fill="#0284c7" opacity="0.24" />
+      <rect x="0" y="238" width="1440" height="62" fill="#0e7490" opacity="0.54" />
+      <path d="M0 262 Q50 255 100 262 T200 262 T300 262 T400 262 T500 262 T600 262 T700 262 T800 262 T900 262 T1000 262 T1100 262 T1200 262 T1300 262 T1440 262" fill="none" stroke="#e0f2fe" stroke-width="2.5" opacity="0.72" />
+      <path d="M-40 282 Q60 275 160 282 T360 282 T560 282 T760 282 T960 282 T1160 282 T1440 282" fill="none" stroke="#e0f2fe" stroke-width="2" opacity="0.56" />
+      <g fill="#ffffff" opacity="0.82">
+        <polygon points="480,244 480,208 504,244" />
+        <polygon points="1095,242 1095,214 1114,242" />
       </g>
-      <rect x="0" y="274" width="1440" height="36" fill="#fde68a" opacity="0.75" />
+      <rect x="0" y="294" width="1440" height="36" fill="#fde68a" opacity="0.82" />
       <g>
-        <polygon points="212,150 480,92 480,176" fill="rgba(254, 249, 195, 0.42)" />
-        <polygon points="196,282 204,154 220,154 228,282" fill="#f8fafc" opacity="0.88" />
-        <rect x="202" y="182" width="20" height="18" fill="#ef4444" opacity="0.78" />
-        <rect x="199" y="224" width="26" height="18" fill="#ef4444" opacity="0.78" />
-        <rect x="204" y="142" width="16" height="13" rx="2" fill="#fef08a" />
-        <polygon points="200,142 212,130 224,142" fill="#dc2626" opacity="0.85" />
+        <polygon points="212,170 480,112 480,196" fill="rgba(254, 249, 195, 0.48)" />
+        <polygon points="196,302 204,174 220,174 228,302" fill="#f8fafc" opacity="0.92" />
+        <rect x="202" y="202" width="20" height="18" fill="#ef4444" opacity="0.82" />
+        <rect x="199" y="244" width="26" height="18" fill="#ef4444" opacity="0.82" />
+        <rect x="204" y="162" width="16" height="13" rx="2" fill="#fef08a" />
+        <polygon points="200,162 212,150 224,162" fill="#dc2626" opacity="0.88" />
       </g>
-      <rect x="0" y="310" width="1440" height="50" fill="#1e293b" opacity="0.86" />
-      <rect x="0" y="310" width="1440" height="5" fill="#475569" />
-      <g fill="rgba(255,255,255,0.72)">
-        <rect x="55" y="331" width="68" height="5" rx="2.5" />
-        <rect x="225" y="331" width="68" height="5" rx="2.5" />
-        <rect x="395" y="331" width="68" height="5" rx="2.5" />
-        <rect x="565" y="331" width="68" height="5" rx="2.5" />
-        <rect x="735" y="331" width="68" height="5" rx="2.5" />
-        <rect x="905" y="331" width="68" height="5" rx="2.5" />
-        <rect x="1075" y="331" width="68" height="5" rx="2.5" />
-        <rect x="1245" y="331" width="68" height="5" rx="2.5" />
+      <rect x="0" y="330" width="1440" height="50" fill="#1e293b" opacity="0.88" />
+      <rect x="0" y="330" width="1440" height="5" fill="#475569" />
+      <g fill="rgba(255,255,255,0.75)">
+        <rect x="55" y="351" width="68" height="5" rx="2.5" />
+        <rect x="225" y="351" width="68" height="5" rx="2.5" />
+        <rect x="395" y="351" width="68" height="5" rx="2.5" />
+        <rect x="565" y="351" width="68" height="5" rx="2.5" />
+        <rect x="735" y="351" width="68" height="5" rx="2.5" />
+        <rect x="905" y="351" width="68" height="5" rx="2.5" />
+        <rect x="1075" y="351" width="68" height="5" rx="2.5" />
+        <rect x="1245" y="351" width="68" height="5" rx="2.5" />
       </g>
     </svg>
   </div>
@@ -555,7 +586,7 @@
       </div>
     </nav>
 
-    <article class="legal-card">
+    <article class="legal-sheet">
       <header class="hero-head">
         <div class="badge-row">
           <span class="eyebrow">DSGVO &amp; TDDDG · ART. 13 INFORMATION</span>
@@ -588,394 +619,394 @@
         </div>
       </nav>
 
-      <div class="sections-stack">
-        <!-- 01 -->
-        <section id="verantwortlicher" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">01</span>
-            <h2>Verantwortlicher</h2>
+      <!-- 01 -->
+      <section id="verantwortlicher" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">01</span>
+          <h2>Verantwortlicher</h2>
+        </div>
+        <p>Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO), des BDSG und des TDDDG ist:</p>
+        <div class="meta-list">
+          <div class="meta-item">
+            <div class="meta-key">Name &amp; Anschrift</div>
+            <div class="meta-val"><strong>Lukas Prehn</strong> · c/o IP-Management #6336, Ludwig-Erhard-Straße 18, 20459 Hamburg, Deutschland</div>
           </div>
-          <p>Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO), des BDSG und des TDDDG ist:</p>
-          <div class="meta-list">
-            <div class="meta-item">
-              <div class="meta-key">Name &amp; Anschrift</div>
-              <div class="meta-val"><strong>Lukas Prehn</strong> · c/o IP-Management #6336, Ludwig-Erhard-Straße 18, 20459 Hamburg, Deutschland</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">E-Mail</div>
-              <div class="meta-val"><a href="mailto:lukasprehn02.11+horizon@gmail.com">lukasprehn02.11+horizon@gmail.com</a></div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Datenschutzbeauftragter</div>
-              <div class="meta-val">Mangels gesetzlicher Verpflichtung (Art. 37 DSGVO i. V. m. § 38 BDSG) nicht benannt. Alle Anfragen können direkt an die oben genannte E-Mail-Adresse gerichtet werden.</div>
-            </div>
+          <div class="meta-item">
+            <div class="meta-key">E-Mail</div>
+            <div class="meta-val"><a href="mailto:lukasprehn02.11+horizon@gmail.com">lukasprehn02.11+horizon@gmail.com</a></div>
           </div>
-        </section>
+          <div class="meta-item">
+            <div class="meta-key">Datenschutzbeauftragter</div>
+            <div class="meta-val">Mangels gesetzlicher Verpflichtung (Art. 37 DSGVO i. V. m. § 38 BDSG) nicht benannt. Alle Anfragen können direkt an die oben genannte E-Mail-Adresse gerichtet werden.</div>
+          </div>
+        </div>
+      </section>
 
-        <!-- 02 -->
-        <section id="grundsaetze" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">02</span>
-            <h2>Grundsätze, Datensicherheit &amp; Verzicht auf Tracking</h2>
+      <!-- 02 -->
+      <section id="grundsaetze" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">02</span>
+          <h2>Grundsätze, Datensicherheit &amp; Verzicht auf Tracking</h2>
+        </div>
+        <p>HORIZON folgt konsequent dem Grundsatz der Datenminimierung (Art. 5 Abs. 1 lit. c DSGVO):</p>
+        <div class="grid-points">
+          <div class="point-item">
+            <div class="point-title">Kein Tracking &amp; keine Werbung</div>
+            <p>Wir nutzen keine Werbenetzwerke, keine Analyse-Tools (wie Google Analytics), keine Social-Media-Tracker und keine Marketing-Cookies.</p>
           </div>
-          <p>HORIZON folgt konsequent dem Grundsatz der Datenminimierung (Art. 5 Abs. 1 lit. c DSGVO):</p>
-          <div class="grid-cards">
-            <div class="mini-card">
-              <div class="mini-card-title">Kein Tracking &amp; keine Werbung</div>
-              <p>Wir nutzen keine Werbenetzwerke, keine Analyse-Tools (wie Google Analytics), keine Social-Media-Tracker und keine Marketing-Cookies.</p>
-            </div>
-            <div class="mini-card">
-              <div class="mini-card-title">Kein Profiling (Art. 22 DSGVO)</div>
-              <p>Es findet keine automatisierte Entscheidungsfindung einschließlich Profiling statt.</p>
-            </div>
-            <div class="mini-card">
-              <div class="mini-card-title">Spielen ohne Konto</div>
-              <p>Für das Spielen ist keine Registrierung mit Klarnamen, E-Mail-Adresse oder Passwort erforderlich.</p>
-            </div>
-            <div class="mini-card">
-              <div class="mini-card-title">TLS/HTTPS-Verschlüsselung</div>
-              <p>Die gesamte Datenübertragung zwischen Browser, Webhoster und Online-Backend erfolgt verschlüsselt (Art. 32 DSGVO).</p>
-            </div>
+          <div class="point-item">
+            <div class="point-title">Kein Profiling (Art. 22 DSGVO)</div>
+            <p>Es findet keine automatisierte Entscheidungsfindung einschließlich Profiling statt.</p>
           </div>
-        </section>
+          <div class="point-item">
+            <div class="point-title">Spielen ohne Konto</div>
+            <p>Für das Spielen ist keine Registrierung mit Klarnamen, E-Mail-Adresse oder Passwort erforderlich.</p>
+          </div>
+          <div class="point-item">
+            <div class="point-title">TLS/HTTPS-Verschlüsselung</div>
+            <p>Die gesamte Datenübertragung zwischen Browser, Webhoster und Online-Backend erfolgt verschlüsselt (Art. 32 DSGVO).</p>
+          </div>
+        </div>
+      </section>
 
-        <!-- 03 -->
-        <section id="hosting" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">03</span>
-            <h2>Hosting &amp; Server-Logfiles (GitHub Pages)</h2>
+      <!-- 03 -->
+      <section id="hosting" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">03</span>
+          <h2>Hosting &amp; Server-Logfiles (GitHub Pages)</h2>
+        </div>
+        <p>
+          Diese Website und das Browser-Spiel HORIZON (<code>horizon-rush.github.io</code>) werden über <strong>GitHub Pages</strong> bereitgestellt. Beim Aufruf erfasst GitHub automatisiert technisch erforderliche Verbindungsdaten (Server-Logfiles), auf die wir als Betreiber keinen direkten Zugriff haben.
+        </p>
+        <div class="meta-list">
+          <div class="meta-item">
+            <div class="meta-key">Anbieter</div>
+            <div class="meta-val">GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA (EU-Vertretung: GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande)</div>
           </div>
-          <p>
-            Diese Website und das Browser-Spiel HORIZON (<code>horizon-rush.github.io</code>) werden über <strong>GitHub Pages</strong> bereitgestellt. Beim Aufruf erfasst GitHub automatisiert technisch erforderliche Verbindungsdaten (Server-Logfiles), auf die wir als Betreiber keinen direkten Zugriff haben.
-          </p>
-          <div class="meta-list">
-            <div class="meta-item">
-              <div class="meta-key">Anbieter</div>
-              <div class="meta-val">GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA (EU-Vertretung: GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande)</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Verarbeitete Daten</div>
-              <div class="meta-val">IP-Adresse, Datum/Uhrzeit, abgerufene Datei, HTTP-Statuscode, übertragene Datenmenge, Browsertyp/-version, Betriebssystem, ggf. Referrer-URL</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Zweck &amp; Rechtsgrundlage</div>
-              <div class="meta-val">Sichere, stabile Auslieferung der Website und Abwehr von Angriffen (z. B. DDoS) gemäß <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (berechtigtes Interesse).</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Drittlandübermittlung</div>
-              <div class="meta-val">USA – abgesichert durch Zertifizierung nach dem <strong>EU-U.S. Data Privacy Framework (DPF, Art. 45 DSGVO)</strong> sowie EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Speicherdauer &amp; Info</div>
-              <div class="meta-val">Automatische Löschung bzw. Anonymisierung gemäß GitHub-Sicherheitsrichtlinien · <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Datenschutzerklärung</a></div>
-            </div>
+          <div class="meta-item">
+            <div class="meta-key">Verarbeitete Daten</div>
+            <div class="meta-val">IP-Adresse, Datum/Uhrzeit, abgerufene Datei, HTTP-Statuscode, übertragene Datenmenge, Browsertyp/-version, Betriebssystem, ggf. Referrer-URL</div>
           </div>
-        </section>
+          <div class="meta-item">
+            <div class="meta-key">Zweck &amp; Rechtsgrundlage</div>
+            <div class="meta-val">Sichere, stabile Auslieferung der Website und Abwehr von Angriffen (z. B. DDoS) gemäß <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (berechtigtes Interesse).</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Drittlandübermittlung</div>
+            <div class="meta-val">USA – abgesichert durch Zertifizierung nach dem <strong>EU-U.S. Data Privacy Framework (DPF, Art. 45 DSGVO)</strong> sowie EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Speicherdauer &amp; Info</div>
+            <div class="meta-val">Automatische Löschung bzw. Anonymisierung gemäß GitHub-Sicherheitsrichtlinien · <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Datenschutzerklärung</a></div>
+          </div>
+        </div>
+      </section>
 
-        <!-- 04 -->
-        <section id="cdn" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">04</span>
-            <h2>Programmbibliotheken über jsDelivr CDN</h2>
+      <!-- 04 -->
+      <section id="cdn" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">04</span>
+          <h2>Programmbibliotheken über jsDelivr CDN</h2>
+        </div>
+        <p>
+          Zur technischen Bereitstellung der Online-Funktionen lädt unsere <code>index.html</code> die JavaScript-Bibliothek <code>@supabase/supabase-js</code> über das Content Delivery Network <strong>jsDelivr</strong> (<code>cdn.jsdelivr.net</code>). Nach Angaben des Anbieters werden dabei keine Cookies gesetzt und keine Nutzerprofile erstellt.
+        </p>
+        <div class="meta-list">
+          <div class="meta-item">
+            <div class="meta-key">Anbieter</div>
+            <div class="meta-val">Volentio JSD Limited, Suite 2a1, Northside House, Mount Pleasant, Barnet, England, EN4 9EB, Vereinigtes Königreich (mit technischen CDN-Partnern wie Cloudflare und Fastly)</div>
           </div>
-          <p>
-            Zur technischen Bereitstellung der Online-Funktionen lädt unsere <code>index.html</code> die JavaScript-Bibliothek <code>@supabase/supabase-js</code> über das Content Delivery Network <strong>jsDelivr</strong> (<code>cdn.jsdelivr.net</code>). Nach Angaben des Anbieters werden dabei keine Cookies gesetzt und keine Nutzerprofile erstellt.
-          </p>
-          <div class="meta-list">
-            <div class="meta-item">
-              <div class="meta-key">Anbieter</div>
-              <div class="meta-val">Volentio JSD Limited, Suite 2a1, Northside House, Mount Pleasant, Barnet, England, EN4 9EB, Vereinigtes Königreich (mit technischen CDN-Partnern wie Cloudflare und Fastly)</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Verarbeitete Daten</div>
-              <div class="meta-val">IP-Adresse sowie technisch bedingte HTTP-Request-Header (Browser, Betriebssystem, Zeitpunkt des Abrufs)</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Zweck &amp; Rechtsgrundlage</div>
-              <div class="meta-val">Schnelle, ausfallsichere Bereitstellung der erforderlichen Skriptdatei gemäß <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (berechtigtes Interesse).</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Drittlandübermittlung</div>
-              <div class="meta-val">Vereinigtes Königreich (Angemessenheitsbeschluss gem. <strong>Art. 45 DSGVO</strong>); bei einzelnen CDN-Knoten in den USA über EU-U.S. DPF bzw. EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Weitere Infos</div>
-              <div class="meta-val"><a href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer">jsDelivr Privacy Policy</a></div>
-            </div>
+          <div class="meta-item">
+            <div class="meta-key">Verarbeitete Daten</div>
+            <div class="meta-val">IP-Adresse sowie technisch bedingte HTTP-Request-Header (Browser, Betriebssystem, Zeitpunkt des Abrufs)</div>
           </div>
-        </section>
+          <div class="meta-item">
+            <div class="meta-key">Zweck &amp; Rechtsgrundlage</div>
+            <div class="meta-val">Schnelle, ausfallsichere Bereitstellung der erforderlichen Skriptdatei gemäß <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (berechtigtes Interesse).</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Drittlandübermittlung</div>
+            <div class="meta-val">Vereinigtes Königreich (Angemessenheitsbeschluss gem. <strong>Art. 45 DSGVO</strong>); bei einzelnen CDN-Knoten in den USA über EU-U.S. DPF bzw. EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Weitere Infos</div>
+            <div class="meta-val"><a href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer">jsDelivr Privacy Policy</a></div>
+          </div>
+        </div>
+      </section>
 
-        <!-- 05 -->
-        <section id="lokal" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">05</span>
-            <h2>Lokale Speicherung im Browser (LocalStorage &amp; IndexedDB)</h2>
+      <!-- 05 -->
+      <section id="lokal" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">05</span>
+          <h2>Lokale Speicherung im Browser (LocalStorage &amp; IndexedDB)</h2>
+        </div>
+        <p>
+          Damit dein Spielstand auch offline erhalten bleibt, speichert HORIZON deine Fortschritte lokal in <code>localStorage</code> (<code>horizon_runner_save_v4</code>) und spiegelnd in <code>IndexedDB</code> (<code>horizon_runner_idb_v1</code>). Optional fragt der Browser über <code>navigator.storage.persist()</code> eine dauerhafte lokale Speicherung an.
+        </p>
+        <div class="data-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Datenkategorie</th>
+                <th>Gespeicherter Inhalt</th>
+                <th>Zweck</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Pseudonyme Kennung</strong></td>
+                <td>Zufällige <code>playerId</code> (UUID)</td>
+                <td>Zuordnung von lokalem Stand &amp; freiwilligen Online-Funktionen</td>
+              </tr>
+              <tr>
+                <td><strong>Spielfortschritt</strong></td>
+                <td>Highscore (<code>bestMeters</code>), Münzen, Missionen, Tages-Serie (<code>dailyStreak</code>, <code>lastPlayDate</code>)</td>
+                <td>Dauerhafter Erhalt des Fortschritts (auch offline)</td>
+              </tr>
+              <tr>
+                <td><strong>Ausrüstung &amp; Rivalen</strong></td>
+                <td>Freigeschaltete/ausgerüstete Figuren, Farben, Schweife, lokale Rivalen</td>
+                <td>Personalisierung der Spielfigur &amp; Bestenliste</td>
+              </tr>
+              <tr>
+                <td><strong>Einstellungen</strong></td>
+                <td>Gewählter Spielername, Lautstärke für Musik &amp; Effekte</td>
+                <td>Speicherung individueller Audio- und Komforteinstellungen</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="meta-list">
+          <div class="meta-item">
+            <div class="meta-key">Endgerätezugriff (TDDDG)</div>
+            <div class="meta-val">Unbedingt erforderlich für das ausdrücklich gewünschte Spiel mit Speicher- und Einstellungsfunktion gemäß <strong>§ 25 Abs. 2 Nr. 2 TDDDG</strong> (kein Cookie-Banner erforderlich).</div>
           </div>
-          <p>
-            Damit dein Spielstand auch offline erhalten bleibt, speichert HORIZON deine Fortschritte lokal in <code>localStorage</code> (<code>horizon_runner_save_v4</code>) und spiegelnd in <code>IndexedDB</code> (<code>horizon_runner_idb_v1</code>). Optional fragt der Browser über <code>navigator.storage.persist()</code> eine dauerhafte lokale Speicherung an.
-          </p>
-          <div class="data-table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Datenkategorie</th>
-                  <th>Gespeicherter Inhalt</th>
-                  <th>Zweck</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Pseudonyme Kennung</strong></td>
-                  <td>Zufällige <code>playerId</code> (UUID)</td>
-                  <td>Zuordnung von lokalem Stand &amp; freiwilligen Online-Funktionen</td>
-                </tr>
-                <tr>
-                  <td><strong>Spielfortschritt</strong></td>
-                  <td>Highscore (<code>bestMeters</code>), Münzen, Missionen, Tages-Serie (<code>dailyStreak</code>, <code>lastPlayDate</code>)</td>
-                  <td>Dauerhafter Erhalt des Fortschritts (auch offline)</td>
-                </tr>
-                <tr>
-                  <td><strong>Ausrüstung &amp; Rivalen</strong></td>
-                  <td>Freigeschaltete/ausgerüstete Figuren, Farben, Schweife, lokale Rivalen</td>
-                  <td>Personalisierung der Spielfigur &amp; Bestenliste</td>
-                </tr>
-                <tr>
-                  <td><strong>Einstellungen</strong></td>
-                  <td>Gewählter Spielername, Lautstärke für Musik &amp; Effekte</td>
-                  <td>Speicherung individueller Audio- und Komforteinstellungen</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="meta-item">
+            <div class="meta-key">Rechtsgrundlage DSGVO</div>
+            <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Bereitstellung des Spiels) sowie <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (offlinefähiger Betrieb).</div>
           </div>
-          <div class="meta-list">
-            <div class="meta-item">
-              <div class="meta-key">Endgerätezugriff (TDDDG)</div>
-              <div class="meta-val">Unbedingt erforderlich für das ausdrücklich gewünschte Spiel mit Speicher- und Einstellungsfunktion gemäß <strong>§ 25 Abs. 2 Nr. 2 TDDDG</strong> (kein Cookie-Banner erforderlich).</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Rechtsgrundlage DSGVO</div>
-              <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Bereitstellung des Spiels) sowie <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (offlinefähiger Betrieb).</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Speicherdauer</div>
-              <div class="meta-val">Ausschließlich lokal auf deinem Gerät bis zur Löschung der Website-Daten/des Caches in deinen Browser-Einstellungen.</div>
-            </div>
+          <div class="meta-item">
+            <div class="meta-key">Speicherdauer</div>
+            <div class="meta-val">Ausschließlich lokal auf deinem Gerät bis zur Löschung der Website-Daten/des Caches in deinen Browser-Einstellungen.</div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- 06 -->
-        <section id="supabase" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">06</span>
-            <h2>Online-Funktionen, Freunde &amp; Live-Zuschauermodus (Supabase)</h2>
-          </div>
-          <p>
-            Bei bestehender Internetverbindung nutzt HORIZON die Backend- und Echtzeit-Plattform <strong>Supabase</strong> für eindeutige Spielernamen, Freundschaftsanfragen, Bestenlisten-Abgleiche, Online-Status und den Live-Zuschauermodus.
-          </p>
+      <!-- 06 -->
+      <section id="supabase" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">06</span>
+          <h2>Online-Funktionen, Freunde &amp; Live-Zuschauermodus (Supabase)</h2>
+        </div>
+        <p>
+          Bei bestehender Internetverbindung nutzt HORIZON die Backend- und Echtzeit-Plattform <strong>Supabase</strong> für eindeutige Spielernamen, Freundschaftsanfragen, Bestenlisten-Abgleiche, Online-Status und den Live-Zuschauermodus.
+        </p>
 
-          <h3>Welche Daten werden in Supabase verarbeitet?</h3>
-          <div class="data-table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Funktion / Tabelle</th>
-                  <th>Verarbeitete Daten</th>
-                  <th>Speicherdauer</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Verbindung</strong></td>
-                  <td>IP-Adresse, HTTP-/WebSocket-Verbindungsmetadaten</td>
-                  <td>Flüchtig / gemäß System-Log-Richtlinie</td>
-                </tr>
-                <tr>
-                  <td><strong>Online-Status</strong><br /><code>horizon_presence</code></td>
-                  <td><code>playerId</code>, Spielername, Spielstatus (<code>playing</code>), aktuelle Meterzahl</td>
-                  <td>Nur flüchtig im Arbeitsspeicher während aktiver Sitzung</td>
-                </tr>
-                <tr>
-                  <td><strong>Spielerprofil</strong><br /><code>profiles</code> <em>(erst ab eigener Namensvergabe)</em></td>
-                  <td><code>playerId</code>, gewählter <code>username</code> (inkl. Kleinschreibung), <code>best_meters</code>, Figur/Farbe/Schweif, <code>updated_at</code></td>
-                  <td>Bis zur Löschung auf Anfrage</td>
-                </tr>
-                <tr>
-                  <td><strong>Freundschaften</strong><br /><code>friendships</code> <em>(nur bei Nutzung)</em></td>
-                  <td><code>requester_id</code>, <code>addressee_id</code>, Status (<code>pending</code> / <code>accepted</code>)</td>
-                  <td>Bis zur Entfernung im Spiel oder Löschung auf Anfrage</td>
-                </tr>
-                <tr>
-                  <td><strong>Live-Zuschauermodus</strong><br /><code>live:&lt;playerId&gt;</code> <em>(nur bei aktivem Zuschauer)</em></td>
-                  <td>Echtzeit-Spieldaten (Meter, Tempo, Positionen, Hindernisse, Münzen, Power-Ups, Ausrüstung) &amp; Zuschauerstatus</td>
-                  <td>Nur flüchtige Echtzeit-Übertragung (Broadcast); keine Speicherung</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <h3>Welche Daten werden in Supabase verarbeitet?</h3>
+        <div class="data-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Funktion / Tabelle</th>
+                <th>Verarbeitete Daten</th>
+                <th>Speicherdauer</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Verbindung</strong></td>
+                <td>IP-Adresse, HTTP-/WebSocket-Verbindungsmetadaten</td>
+                <td>Flüchtig / gemäß System-Log-Richtlinie</td>
+              </tr>
+              <tr>
+                <td><strong>Online-Status</strong><br /><code>horizon_presence</code></td>
+                <td><code>playerId</code>, Spielername, Spielstatus (<code>playing</code>), aktuelle Meterzahl</td>
+                <td>Nur flüchtig im Arbeitsspeicher während aktiver Sitzung</td>
+              </tr>
+              <tr>
+                <td><strong>Spielerprofil</strong><br /><code>profiles</code> <em>(erst ab eigener Namensvergabe)</em></td>
+                <td><code>playerId</code>, gewählter <code>username</code> (inkl. Kleinschreibung), <code>best_meters</code>, Figur/Farbe/Schweif, <code>updated_at</code></td>
+                <td>Bis zur Löschung auf Anfrage</td>
+              </tr>
+              <tr>
+                <td><strong>Freundschaften</strong><br /><code>friendships</code> <em>(nur bei Nutzung)</em></td>
+                <td><code>requester_id</code>, <code>addressee_id</code>, Status (<code>pending</code> / <code>accepted</code>)</td>
+                <td>Bis zur Entfernung im Spiel oder Löschung auf Anfrage</td>
+              </tr>
+              <tr>
+                <td><strong>Live-Zuschauermodus</strong><br /><code>live:&lt;playerId&gt;</code> <em>(nur bei aktivem Zuschauer)</em></td>
+                <td>Echtzeit-Spieldaten (Meter, Tempo, Positionen, Hindernisse, Münzen, Power-Ups, Ausrüstung) &amp; Zuschauerstatus</td>
+                <td>Nur flüchtige Echtzeit-Übertragung (Broadcast); keine Speicherung</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-          <div class="callout-gold">
-            <strong>Hinweis zur Namenswahl:</strong> Bitte wähle als Spielernamen ein <strong>Pseudonym</strong> und keinen vollständigen Klarnamen oder sensible Daten. Dein Username und Highscore sind auffindbar, wenn andere gezielt nach deinem Username suchen oder mit dir befreundet sind.
-          </div>
+        <div class="callout-gold">
+          <strong>Hinweis zur Namenswahl:</strong> Bitte wähle als Spielernamen ein <strong>Pseudonym</strong> und keinen vollständigen Klarnamen oder sensible Daten. Dein Username und Highscore sind auffindbar, wenn andere gezielt nach deinem Username suchen oder mit dir befreundet sind.
+        </div>
 
-          <div class="meta-list">
-            <div class="meta-item">
-              <div class="meta-key">Auftragsverarbeiter</div>
-              <div class="meta-val">Supabase Pte. Ltd., 65 Chulia Street #38-02/03, OCBC Centre, Singapore 049513 (mit Supabase, Inc., USA &amp; AWS-Infrastruktur) auf Basis eines Auftragsverarbeitungsvertrags (DPA gem. <strong>Art. 28 DSGVO</strong>).</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Rechtsgrundlage</div>
-              <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Bereitstellung der aktiv genutzten Online- &amp; Multiplayer-Funktionen) sowie <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (Echtzeit-Synchronisation, Namenseindeutigkeit, Missbrauchsschutz).</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Drittlandübermittlung</div>
-              <div class="meta-val">Singapur / USA – abgesichert durch <strong>EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO)</strong>, Verschlüsselung sowie ggf. EU-U.S. DPF-Zertifizierung der Unterauftragsverarbeiter.</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Löschung &amp; Info</div>
-              <div class="meta-val">Freunde können jederzeit im Spiel entfernt werden. Vollständige Profillöschung jederzeit formlos per E-Mail an <a href="mailto:lukasprehn02.11+horizon@gmail.com">lukasprehn02.11+horizon@gmail.com</a> (mit Username) · <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase Privacy Policy</a></div>
-            </div>
+        <div class="meta-list">
+          <div class="meta-item">
+            <div class="meta-key">Auftragsverarbeiter</div>
+            <div class="meta-val">Supabase Pte. Ltd., 65 Chulia Street #38-02/03, OCBC Centre, Singapore 049513 (mit Supabase, Inc., USA &amp; AWS-Infrastruktur) auf Basis eines Auftragsverarbeitungsvertrags (DPA gem. <strong>Art. 28 DSGVO</strong>).</div>
           </div>
-        </section>
+          <div class="meta-item">
+            <div class="meta-key">Rechtsgrundlage</div>
+            <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Bereitstellung der aktiv genutzten Online- &amp; Multiplayer-Funktionen) sowie <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (Echtzeit-Synchronisation, Namenseindeutigkeit, Missbrauchsschutz).</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Drittlandübermittlung</div>
+            <div class="meta-val">Singapur / USA – abgesichert durch <strong>EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO)</strong>, Verschlüsselung sowie ggf. EU-U.S. DPF-Zertifizierung der Unterauftragsverarbeiter.</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Löschung &amp; Info</div>
+            <div class="meta-val">Freunde können jederzeit im Spiel entfernt werden. Vollständige Profillöschung jederzeit formlos per E-Mail an <a href="mailto:lukasprehn02.11+horizon@gmail.com">lukasprehn02.11+horizon@gmail.com</a> (mit Username) · <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase Privacy Policy</a></div>
+          </div>
+        </div>
+      </section>
 
-        <!-- 07 -->
-        <section id="teilen" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">07</span>
-            <h2>Herausforderungs-Links, Teilen-Funktion &amp; Backup-Codes</h2>
+      <!-- 07 -->
+      <section id="teilen" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">07</span>
+          <h2>Herausforderungs-Links, Teilen-Funktion &amp; Backup-Codes</h2>
+        </div>
+        <div class="meta-list">
+          <div class="meta-item">
+            <div class="meta-key">Duell-Links (<code>?rival=</code>)</div>
+            <div class="meta-val">Beim freiwilligen Klick auf „Herausfordern“ / „Rekord teilen“ wird ein Link mit Spielername und Meterzahl erzeugt und über <code>navigator.share</code> oder <code>navigator.clipboard</code> bereitgestellt. Beim Öffnen liest der Browser des Empfängers die Werte ausschließlich lokal als Rivale ein.</div>
           </div>
-          <div class="meta-list">
-            <div class="meta-item">
-              <div class="meta-key">Duell-Links (<code>?rival=</code>)</div>
-              <div class="meta-val">Beim freiwilligen Klick auf „Herausfordern“ / „Rekord teilen“ wird ein Link mit Spielername und Meterzahl erzeugt und über <code>navigator.share</code> oder <code>navigator.clipboard</code> bereitgestellt. Beim Öffnen liest der Browser des Empfängers die Werte ausschließlich lokal als Rivale ein.</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Backup-Codes (<code>HZ1-...</code>)</div>
-              <div class="meta-val">Export und Import deines Spielstands in den Einstellungen erfolgen vollständig lokal im Browser ohne Übertragung an Server.</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Rechtsgrundlage</div>
-              <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Ausführung der vom Nutzer aktiv veranlassten Funktion).</div>
-            </div>
+          <div class="meta-item">
+            <div class="meta-key">Backup-Codes (<code>HZ1-...</code>)</div>
+            <div class="meta-val">Export und Import deines Spielstands in den Einstellungen erfolgen vollständig lokal im Browser ohne Übertragung an Server.</div>
           </div>
-        </section>
+          <div class="meta-item">
+            <div class="meta-key">Rechtsgrundlage</div>
+            <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Ausführung der vom Nutzer aktiv veranlassten Funktion).</div>
+          </div>
+        </div>
+      </section>
 
-        <!-- 08 -->
-        <section id="geraet" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">08</span>
-            <h2>Rein lokale Geräte- &amp; Browser-APIs (ohne Serverübertragung)</h2>
+      <!-- 08 -->
+      <section id="geraet" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">08</span>
+          <h2>Rein lokale Geräte- &amp; Browser-APIs (ohne Serverübertragung)</h2>
+        </div>
+        <p>Folgende Browser-Funktionen laufen ausschließlich lokal auf deinem Gerät und senden keinerlei Daten an Dritte:</p>
+        <div class="grid-points">
+          <div class="point-item">
+            <div class="point-title">Web Audio API</div>
+            <p>Prozedurale Erzeugung von Spielmusik und Soundeffekten direkt im Browser.</p>
           </div>
-          <p>Folgende Browser-Funktionen laufen ausschließlich lokal auf deinem Gerät und senden keinerlei Daten an Dritte:</p>
-          <div class="grid-cards">
-            <div class="mini-card">
-              <div class="mini-card-title">Web Audio API</div>
-              <p>Prozedurale Erzeugung von Spielmusik und Soundeffekten direkt im Browser.</p>
-            </div>
-            <div class="mini-card">
-              <div class="mini-card-title">Vibration API</div>
-              <p>Kurzes haptisches Feedback bei Sprüngen und Spielereignissen auf Mobilgeräten.</p>
-            </div>
-            <div class="mini-card">
-              <div class="mini-card-title">Anzeige &amp; Vollbild</div>
-              <p>Auswertung von Bildschirmgröße, Quer-/Hochformat und optionalem Vollbildmodus.</p>
-            </div>
-            <div class="mini-card">
-              <div class="mini-card-title">Web-App (Manifest)</div>
-              <p>Bereitstellung der <code>manifest.json</code> für die optionale Home-Bildschirm-Verknüpfung.</p>
-            </div>
+          <div class="point-item">
+            <div class="point-title">Vibration API</div>
+            <p>Kurzes haptisches Feedback bei Sprüngen und Spielereignissen auf Mobilgeräten.</p>
           </div>
-        </section>
+          <div class="point-item">
+            <div class="point-title">Anzeige &amp; Vollbild</div>
+            <p>Auswertung von Bildschirmgröße, Quer-/Hochformat und optionalem Vollbildmodus.</p>
+          </div>
+          <div class="point-item">
+            <div class="point-title">Web-App (Manifest)</div>
+            <p>Bereitstellung der <code>manifest.json</code> für die optionale Home-Bildschirm-Verknüpfung.</p>
+          </div>
+        </div>
+      </section>
 
-        <!-- 09 -->
-        <section id="kontakt" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">09</span>
-            <h2>Kontaktaufnahme per E-Mail</h2>
+      <!-- 09 -->
+      <section id="kontakt" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">09</span>
+          <h2>Kontaktaufnahme per E-Mail</h2>
+        </div>
+        <p>
+          Bei einer E-Mail an <a href="mailto:lukasprehn02.11+horizon@gmail.com">lukasprehn02.11+horizon@gmail.com</a> verarbeiten wir deine E-Mail-Adresse, den Nachrichteninhalt, Zeitstempel sowie ggf. deinen Namen oder Spielernamen ausschließlich zur Bearbeitung deines Anliegens.
+        </p>
+        <div class="meta-list">
+          <div class="meta-item">
+            <div class="meta-key">Rechtsgrundlage</div>
+            <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Anfragen zur Nutzung oder Betroffenenrechten) bzw. <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (sachgerechte Beantwortung von Anfragen).</div>
           </div>
-          <p>
-            Bei einer E-Mail an <a href="mailto:lukasprehn02.11+horizon@gmail.com">lukasprehn02.11+horizon@gmail.com</a> verarbeiten wir deine E-Mail-Adresse, den Nachrichteninhalt, Zeitstempel sowie ggf. deinen Namen oder Spielernamen ausschließlich zur Bearbeitung deines Anliegens.
-          </p>
-          <div class="meta-list">
-            <div class="meta-item">
-              <div class="meta-key">Rechtsgrundlage</div>
-              <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Anfragen zur Nutzung oder Betroffenenrechten) bzw. <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (sachgerechte Beantwortung von Anfragen).</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">E-Mail-Dienstleister</div>
-              <div class="meta-val">Gmail (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland; Muttergesellschaft Google LLC, USA, zertifiziert nach dem EU-U.S. Data Privacy Framework).</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Speicherdauer</div>
-              <div class="meta-val">Löschung nach abschließender Bearbeitung, sofern keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</div>
-            </div>
+          <div class="meta-item">
+            <div class="meta-key">E-Mail-Dienstleister</div>
+            <div class="meta-val">Gmail (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland; Muttergesellschaft Google LLC, USA, zertifiziert nach dem EU-U.S. Data Privacy Framework).</div>
           </div>
-        </section>
+          <div class="meta-item">
+            <div class="meta-key">Speicherdauer</div>
+            <div class="meta-val">Löschung nach abschließender Bearbeitung, sofern keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</div>
+          </div>
+        </div>
+      </section>
 
-        <!-- 10 -->
-        <section id="minderjaehrige" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">10</span>
-            <h2>Jugendschutz &amp; Freiwilligkeit der Datenbereitstellung</h2>
+      <!-- 10 -->
+      <section id="minderjaehrige" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">10</span>
+          <h2>Jugendschutz &amp; Freiwilligkeit der Datenbereitstellung</h2>
+        </div>
+        <div class="meta-list">
+          <div class="meta-item">
+            <div class="meta-key">Minderjährige (Art. 8 DSGVO)</div>
+            <div class="meta-val">HORIZON erfordert kein Konto mit Klarnamen oder E-Mail. Wenn Personen unter 16 Jahren freiwillig einen Username für Online-Funktionen vergeben, sollte dies unter einem nicht rückverfolgbaren Pseudonym und mit Zustimmung der Erziehungsberechtigten erfolgen. Erziehungsberechtigte können jederzeit die sofortige Löschung per E-Mail verlangen.</div>
           </div>
-          <div class="meta-list">
-            <div class="meta-item">
-              <div class="meta-key">Minderjährige (Art. 8 DSGVO)</div>
-              <div class="meta-val">HORIZON erfordert kein Konto mit Klarnamen oder E-Mail. Wenn Personen unter 16 Jahren freiwillig einen Username für Online-Funktionen vergeben, sollte dies unter einem nicht rückverfolgbaren Pseudonym und mit Zustimmung der Erziehungsberechtigten erfolgen. Erziehungsberechtigte können jederzeit die sofortige Löschung per E-Mail verlangen.</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Keine Bereitstellungspflicht</div>
-              <div class="meta-val">Es besteht weder eine gesetzliche noch eine vertragliche Pflicht zur Bereitstellung personenbezogener Daten (Art. 13 Abs. 2 lit. e DSGVO). Ohne eigene Namensvergabe wird kein Profil in der Online-Datenbank gespeichert; das Spiel ist vollständig ohne Online-Freundesfunktionen spielbar.</div>
-            </div>
+          <div class="meta-item">
+            <div class="meta-key">Keine Bereitstellungspflicht</div>
+            <div class="meta-val">Es besteht weder eine gesetzliche noch eine vertragliche Pflicht zur Bereitstellung personenbezogener Daten (Art. 13 Abs. 2 lit. e DSGVO). Ohne eigene Namensvergabe wird kein Profil in der Online-Datenbank gespeichert; das Spiel ist vollständig ohne Online-Freundesfunktionen spielbar.</div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- 11 -->
-        <section id="rechte" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">11</span>
-            <h2>Deine Rechte als betroffene Person</h2>
+      <!-- 11 -->
+      <section id="rechte" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">11</span>
+          <h2>Deine Rechte als betroffene Person</h2>
+        </div>
+        <p>Dir stehen nach der DSGVO gegenüber dem Verantwortlichen jederzeit folgende Rechte zu:</p>
+        <div class="grid-points">
+          <div class="point-item">
+            <div class="point-title">Auskunft (Art. 15 DSGVO)</div>
+            <p>Recht auf Auskunft über deine verarbeiteten personenbezogenen Daten sowie auf eine Kopie dieser Daten.</p>
           </div>
-          <p>Dir stehen nach der DSGVO gegenüber dem Verantwortlichen jederzeit folgende Rechte zu:</p>
-          <div class="grid-cards">
-            <div class="mini-card">
-              <div class="mini-card-title">Auskunft (Art. 15 DSGVO)</div>
-              <p>Recht auf Auskunft über deine verarbeiteten personenbezogenen Daten sowie auf eine Kopie dieser Daten.</p>
-            </div>
-            <div class="mini-card">
-              <div class="mini-card-title">Berichtigung (Art. 16 DSGVO)</div>
-              <p>Recht auf unverzügliche Berichtigung unrichtiger oder Vervollständigung unvollständiger Daten.</p>
-            </div>
-            <div class="mini-card">
-              <div class="mini-card-title">Löschung (Art. 17 DSGVO)</div>
-              <p>Recht auf unverzügliche Löschung („Recht auf Vergessenwerden“) bei Vorliegen der gesetzlichen Voraussetzungen.</p>
-            </div>
-            <div class="mini-card">
-              <div class="mini-card-title">Einschränkung (Art. 18 DSGVO)</div>
-              <p>Recht auf Einschränkung der Verarbeitung unter den gesetzlichen Voraussetzungen.</p>
-            </div>
-            <div class="mini-card">
-              <div class="mini-card-title">Datenübertragbarkeit (Art. 20 DSGVO)</div>
-              <p>Recht, bereitgestellte Daten in einem strukturierten, gängigen und maschinenlesbaren Format zu erhalten.</p>
-            </div>
-            <div class="mini-card">
-              <div class="mini-card-title">Widerruf (Art. 7 Abs. 3 DSGVO)</div>
-              <p>Eine ggf. erteilte Einwilligung kann jederzeit mit Wirkung für die Zukunft widerrufen werden.</p>
-            </div>
+          <div class="point-item">
+            <div class="point-title">Berichtigung (Art. 16 DSGVO)</div>
+            <p>Recht auf unverzügliche Berichtigung unrichtiger oder Vervollständigung unvollständiger Daten.</p>
           </div>
-          <div class="meta-list">
-            <div class="meta-item">
-              <div class="meta-key">Beschwerderecht (Art. 77 DSGVO)</div>
-              <div class="meta-val">Du hast das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde (z. B. am Ort deines Wohnsitzes, Arbeitsplatzes oder des mutmaßlichen Verstoßes). Zuständig sind u. a. der <em>Hamburgische Beauftragte für Datenschutz und Informationsfreiheit</em> sowie der <em>Hessische Beauftragte für Datenschutz und Informationsfreiheit</em>.</div>
-            </div>
+          <div class="point-item">
+            <div class="point-title">Löschung (Art. 17 DSGVO)</div>
+            <p>Recht auf unverzügliche Löschung („Recht auf Vergessenwerden“) bei Vorliegen der gesetzlichen Voraussetzungen.</p>
           </div>
-        </section>
+          <div class="point-item">
+            <div class="point-title">Einschränkung (Art. 18 DSGVO)</div>
+            <p>Recht auf Einschränkung der Verarbeitung unter den gesetzlichen Voraussetzungen.</p>
+          </div>
+          <div class="point-item">
+            <div class="point-title">Datenübertragbarkeit (Art. 20 DSGVO)</div>
+            <p>Recht, bereitgestellte Daten in einem strukturierten, gängigen und maschinenlesbaren Format zu erhalten.</p>
+          </div>
+          <div class="point-item">
+            <div class="point-title">Widerruf (Art. 7 Abs. 3 DSGVO)</div>
+            <p>Eine ggf. erteilte Einwilligung kann jederzeit mit Wirkung für die Zukunft widerrufen werden.</p>
+          </div>
+        </div>
+        <div class="meta-list">
+          <div class="meta-item">
+            <div class="meta-key">Beschwerderecht (Art. 77 DSGVO)</div>
+            <div class="meta-val">Du hast das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde (z. B. am Ort deines Wohnsitzes, Arbeitsplatzes oder des mutmaßlichen Verstoßes). Zuständig sind u. a. der <em>Hamburgische Beauftragte für Datenschutz und Informationsfreiheit</em> sowie der <em>Hessische Beauftragte für Datenschutz und Informationsfreiheit</em>.</div>
+          </div>
+        </div>
+      </section>
 
-        <!-- 12 -->
-        <section id="widerspruch" class="sec-card accent-card">
-          <div class="sec-head">
-            <span class="sec-num">12</span>
-            <h2>Widerspruchsrecht nach Art. 21 DSGVO</h2>
-          </div>
+      <!-- 12 -->
+      <section id="widerspruch" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">12</span>
+          <h2>Widerspruchsrecht nach Art. 21 DSGVO</h2>
+        </div>
+        <div class="callout-accent">
           <p>
             <strong>Soweit wir personenbezogene Daten auf Grundlage unseres berechtigten Interesses gemäß Art. 6 Abs. 1 lit. f DSGVO verarbeiten, hast du gemäß Art. 21 Abs. 1 DSGVO das Recht, aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit Widerspruch gegen diese Verarbeitung einzulegen.</strong>
           </p>
@@ -985,8 +1016,8 @@
           <p>
             Deinen Widerspruch kannst du jederzeit formlos per E-Mail an <a href="mailto:lukasprehn02.11+horizon@gmail.com">lukasprehn02.11+horizon@gmail.com</a> richten.
           </p>
-        </section>
-      </div>
+        </div>
+      </section>
 
       <div class="update-note">
         <strong>Aktualität &amp; Änderungen:</strong> Diese Datenschutzerklärung hat den Stand <strong>Dezember 2026</strong> und wird bei technischen Erweiterungen von HORIZON oder geänderten Rechtsvorgaben entsprechend aktualisiert. Die jeweils aktuelle Fassung ist jederzeit über das Startmenü sowie die Einstellungen abrufbar.
