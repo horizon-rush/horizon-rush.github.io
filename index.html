@@ -28,9 +28,14 @@
       <p>Drehe dein Handy zur Seite, um <strong>HORIZON</strong> in voller Pracht zu spielen.</p>
       <div class="rotate-tips">
         <span>💡 Dreht sich nichts? Deaktiviere kurz die <strong>Ausrichtungssperre</strong> in den Schnelleinstellungen.</span>
-        <span id="ios-pwa-tip" class="hidden">✨ Safari-Tipp: Über <strong>Teilen → Zum Home-Bildschirm</strong> startet HORIZON komplett ohne Suchleiste.</span>
+        <span id="ios-pwa-tip" class="hidden">✨ Safari-Tipp: Im Querformat kurz nach oben wischen blendet die Leiste aus – über <strong>Teilen → Zum Home-Bildschirm</strong> startet HORIZON dauerhaft im Vollbild.</span>
       </div>
+      <button id="rotate-back-btn" type="button" class="btn btn-secondary rotate-back-btn">Zurück zum Menü</button>
     </div>
+  </div>
+
+  <div id="safari-bar-hint" class="safari-bar-hint hidden">
+    ⬆️ Kurz nach oben wischen, um die Safari-Leiste auszublenden
   </div>
 
   <div id="social-popup" class="social-popup hidden" role="status" aria-live="polite">
@@ -94,7 +99,7 @@
         <div class="controls-pills">
           <span class="pill">Kurz tippen · flach</span>
           <span class="pill">Halten · hoch</span>
-          <span class="pill">Vögel · laufen lassen</span>
+          <span class="pill">Flug-Hindernisse · drunter durch</span>
         </div>
 
         <div id="rank-pill" class="rank-pill hidden"></div>
@@ -267,7 +272,7 @@
           <div class="setting-row column rules-box">
             <div class="setting-title">Regeln &amp; Steuerung</div>
             <ul class="rules-list">
-              <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Nach unten wischen / ↓ = Ducken &amp; schneller Sturzflug · Vögel = laufen lassen oder ducken.</li>
+              <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Flug-Hindernisse (Vögel, Flugzeuge, Möwen, Meteoriten) = am Boden bleiben und einfach drunter durchlaufen.</li>
               <li><strong>Etappen-Risiko (Münzen):</strong> Alle <strong>250 m</strong> wird eine Etappe abgeschlossen. Erst bei Abschluss werden deine gesammelten Münzen dauerhaft gutgeschrieben. Scheiterst du vorher, verlierst du alle ungesicherten Münzen der laufenden Etappe!</li>
               <li><strong>Power-Ups:</strong> ⚡ Turbo-Auto / Raumgleiter (immun &amp; zerstört Hindernisse) · 🧲 Magnet (zieht Münzen an) · 🛡️ Schild (schützt vor 1 Treffer).</li>
               <li><strong>Wettbewerb &amp; Freunde:</strong> Alle Rivalen und Freunde stehen als Markierung auf der Straße. Überholst du sie, gibt es Extra-Münzen. Teile deinen Link für direkte Duelle (+50 Bonus-Münzen).</li>
