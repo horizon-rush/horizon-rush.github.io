@@ -1,0 +1,9 @@
+{
+  "name": "HORIZON",
+  "short_name": "HORIZON",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#080b14",
+  "theme_color": "#080b14"
+}
