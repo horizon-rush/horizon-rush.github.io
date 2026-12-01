@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080b14" />
+  <meta name="robots" content="noindex, follow" />
+  <title>Impressum – HORIZON</title>
+  <style>
+    :root {
+      --bg-card: linear-gradient(180deg, rgba(19, 27, 48, 0.94) 0%, rgba(11, 16, 30, 0.96) 100%);
+      --bg-surface: rgba(255, 255, 255, 0.05);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: rgba(226, 232, 240, 0.76);
+      --gold: #ffd166;
+      --accent: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #162242 0%, #080b14 68%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.65;
+    }
+
+    .legal-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: max(24px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    }
+
+    .legal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: rgba(11, 16, 30, 0.76);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(28, 37, 62, 0.92);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-btn.active {
+      background: #ffffff;
+      color: #0b0f1c;
+      border-color: transparent;
+    }
+
+    .legal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 26px;
+      padding: clamp(24px, 4vw, 40px);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 38px);
+      font-weight: 800;
+      letter-spacing: 1px;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      padding-bottom: 22px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    section {
+      margin-bottom: 24px;
+    }
+
+    section:last-of-type {
+      margin-bottom: 0;
+    }
+
+    h2 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .info-box {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .legal-footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: rgba(226, 232, 240, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <main class="legal-wrap">
+    <nav class="legal-nav" aria-label="Navigation">
+      <a href="index.html" class="nav-btn">← Zurück zu HORIZON</a>
+      <div class="nav-tabs">
+        <a href="impressum.html" class="nav-btn active" aria-current="page">Impressum</a>
+        <a href="datenschutz.html" class="nav-btn">Datenschutz</a>
+      </div>
+    </nav>
+
+    <article class="legal-card">
+      <div class="eyebrow">RECHTLICHE ANGABEN</div>
+      <h1>Impressum</h1>
+      <p class="subtitle">Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG) sowie § 18 Abs. 2 Medienstaatsvertrag (MStV)</p>
+
+      <section>
+        <h2>Diensteanbieter &amp; Verantwortlicher</h2>
+        <div class="info-box">
+          <strong>Lukas Prehn</strong><br />
+          c/o IP-Management #6336<br />
+          Ludwig-Erhard-Straße 18<br />
+          20459 Hamburg<br />
+          Deutschland
+        </div>
+      </section>
+
+      <section>
+        <h2>Kontakt</h2>
+        <p>
+          E-Mail: <a href="mailto:[DEINE-EMAIL@BEISPIEL.DE]">lukasprehn02.11+horizon@gmail.com</a>
+        </p>
+        <p>
+          Hinweis: Anfragen per E-Mail werden schnellstmöglich, in der Regel innerhalb von 24 Stunden, beantwortet.
+        </p>
+      </section>
+
+      <section>
+        <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+        <p>
+          Lukas Prehn<br />
+          c/o IP-Management #6336, Ludwig-Erhard-Straße 18, 20459 Hamburg
+        </p>
+      </section>
+
+      <section>
+        <h2>Verbraucherstreitbeilegung / Universalschlichtungsstelle</h2>
+        <p>
+          Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen (§ 36 VSBG).
+        </p>
+      </section>
+
+      <section>
+        <h2>Urheberrecht &amp; Inhalte</h2>
+        <p>
+          Die durch den Betreiber erstellten Inhalte, Grafiken, Spielmechaniken und der Quellcode von HORIZON unterliegen dem deutschen Urheberrecht. Eine Vervielfältigung, Bearbeitung, Verbreitung oder jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedarf der vorherigen schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.
+        </p>
+        <p>
+          Als Diensteanbieter sind wir für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Bei Bekanntwerden von entsprechenden Rechtsverletzungen werden wir betroffene Inhalte umgehend entfernen.
+        </p>
+      </section>
+
+      <div class="legal-footer">
+        <span>HORIZON – Browser-Spiel</span>
+        <span>Stand: Dezember 2026</span>
+      </div>
+    </article>
+  </main>
+</body>
+</html>
