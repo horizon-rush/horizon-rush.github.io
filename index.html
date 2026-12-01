@@ -236,20 +236,26 @@
 
       <div class="modal-scroll">
         <div class="settings-list">
-          <div class="setting-row">
-            <div class="setting-info">
-              <div class="setting-title">Spielmusik</div>
-              <div class="setting-sub">Dynamischer Soundtrack im Hintergrund</div>
+          <div class="setting-row volume-row">
+            <div class="volume-head">
+              <div class="setting-info">
+                <div class="setting-title">Spielmusik</div>
+                <div class="setting-sub">Dynamischer Soundtrack im Hintergrund</div>
+              </div>
+              <span id="music-vol-label" class="vol-badge">50%</span>
             </div>
-            <button id="music-toggle" type="button" class="switch active" role="switch" aria-checked="true" aria-label="Spielmusik umschalten"></button>
+            <input id="music-volume" type="range" class="vol-slider" min="0" max="100" step="1" value="50" aria-label="Lautstärke Spielmusik" />
           </div>
 
-          <div class="setting-row">
-            <div class="setting-info">
-              <div class="setting-title">Sound- &amp; Menü-Effekte</div>
-              <div class="setting-sub">Sprünge, Münzen, Klicks und Power-Ups</div>
+          <div class="setting-row volume-row">
+            <div class="volume-head">
+              <div class="setting-info">
+                <div class="setting-title">Sound- &amp; Menü-Effekte</div>
+                <div class="setting-sub">Sprünge, Münzen, Klicks und Power-Ups</div>
+              </div>
+              <span id="sfx-vol-label" class="vol-badge">50%</span>
             </div>
-            <button id="sfx-toggle" type="button" class="switch active" role="switch" aria-checked="true" aria-label="Soundeffekte umschalten"></button>
+            <input id="sfx-volume" type="range" class="vol-slider" min="0" max="100" step="1" value="50" aria-label="Lautstärke Soundeffekte" />
           </div>
 
           <div class="setting-row column">
