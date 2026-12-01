@@ -1080,7 +1080,8 @@
   // 3. AUDIO ENGINE: DYNAMISCHE SPIELMUSIK + SFX
   // ==========================================
   let audioCtx = null;
-  let masterCompressor = null;
+  let musicCompressor = null;
+  let sfxCompressor = null;
   let musicGain = null;
   let musicFilter = null;
   let sfxGain = null;
@@ -1107,6 +1108,17 @@
       : (saveData.sfxEnabled === false ? 0 : 50);
   }
 
+  function createLimiter(ctx) {
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -6;
+    comp.knee.value = 10;
+    comp.ratio.value = 5;
+    comp.attack.value = 0.004;
+    comp.release.value = 0.14;
+    comp.connect(ctx.destination);
+    return comp;
+  }
+
   function initAudio() {
     try {
       if (!audioCtx) {
@@ -1114,24 +1126,20 @@
         if (!AudioContext) return;
         audioCtx = new AudioContext();
 
-        masterCompressor = audioCtx.createDynamicsCompressor();
-        masterCompressor.threshold.value = -10;
-        masterCompressor.knee.value = 12;
-        masterCompressor.ratio.value = 6;
-        masterCompressor.attack.value = 0.005;
-        masterCompressor.release.value = 0.15;
-        masterCompressor.connect(audioCtx.destination);
+        // Getrennte Limiter, damit Effekte die Musik nie herunterdrücken
+        musicCompressor = createLimiter(audioCtx);
+        sfxCompressor = createLimiter(audioCtx);
 
         musicFilter = audioCtx.createBiquadFilter();
         musicFilter.type = "lowpass";
-        musicFilter.frequency.value = 1150;
+        musicFilter.frequency.value = 2600;
 
         musicGain = audioCtx.createGain();
         musicFilter.connect(musicGain);
-        musicGain.connect(masterCompressor);
+        musicGain.connect(musicCompressor);
 
         sfxGain = audioCtx.createGain();
-        sfxGain.connect(masterCompressor);
+        sfxGain.connect(sfxCompressor);
 
         updateMusicVolume();
         updateSfxVolume();
@@ -1148,9 +1156,10 @@
       if (!audioCtx || !musicGain || !musicFilter) return;
       const now = audioCtx.currentTime;
       const ratio = Math.max(0, Math.min(1, getMusicVol() / 100));
-      const maxGain = gameState === STATE.PLAYING ? 1.0 : 0.62;
+      // Kräftiger Boost, damit Musik bei 100% richtig laut und bei 50% auf Augenhöhe mit SFX ist
+      const maxGain = gameState === STATE.PLAYING ? 3.2 : 2.6;
       const targetVol = ratio > 0 ? ratio * maxGain : 0.0;
-      const targetFreq = gameState === STATE.PLAYING ? 1500 : 750;
+      const targetFreq = gameState === STATE.PLAYING ? 3000 : 1900;
       musicGain.gain.setTargetAtTime(targetVol, now, 0.08);
       musicFilter.frequency.setTargetAtTime(targetFreq, now, 0.18);
     } catch (_) {}
@@ -1160,7 +1169,7 @@
     try {
       if (!audioCtx || !sfxGain) return;
       const ratio = Math.max(0, Math.min(1, getSfxVol() / 100));
-      sfxGain.gain.setTargetAtTime(ratio * 1.15, audioCtx.currentTime, 0.04);
+      sfxGain.gain.setTargetAtTime(ratio * 0.78, audioCtx.currentTime, 0.04);
     } catch (_) {}
   }
 
@@ -1191,9 +1200,9 @@
       const osc = audioCtx.createOscillator();
       const g = audioCtx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(115, now);
-      osc.frequency.exponentialRampToValueAtTime(38, now + 0.12);
-      g.gain.setValueAtTime(0.24, now);
+      osc.frequency.setValueAtTime(120, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+      g.gain.setValueAtTime(0.34, now);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
       osc.connect(g);
       g.connect(musicGain);
@@ -1214,16 +1223,16 @@
 
       if (stepInChord === 0 || stepInChord === 4) {
         const bassFreq = CHORD_BASS[chordIdx];
-        playMusicNote(bassFreq, inCity ? "sawtooth" : "triangle", 0.42, 0.26);
+        playMusicNote(bassFreq, inCity ? "sawtooth" : "triangle", 0.42, 0.36);
         if (gameState === STATE.PLAYING) playSoftKick();
       }
 
       const arpFreq = CHORD_ARPS[chordIdx][stepInChord] * (inSpace ? 2 : 1);
       const arpWave = inSpace ? "sine" : inCity ? "triangle" : "sine";
-      playMusicNote(arpFreq, arpWave, 0.24, gameState === STATE.PLAYING ? 0.15 : 0.09);
+      playMusicNote(arpFreq, arpWave, 0.24, gameState === STATE.PLAYING ? 0.24 : 0.19);
 
       if (stepInChord === 0) {
-        playMusicNote(CHORD_ARPS[chordIdx][2] * 0.5, "sine", 1.2, 0.11);
+        playMusicNote(CHORD_ARPS[chordIdx][2] * 0.5, "sine", 1.2, 0.17);
       }
 
       musicStep = (musicStep + 1) % 32;
@@ -1249,8 +1258,8 @@
         osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
       }
 
-      // Alle Effekte auf ein ausgeglichenes Lautstärke-Niveau bringen
-      const normalizedVol = Math.min(0.62, 0.22 + volume * 2.1);
+      // Einheitliche, nicht mehr dominante Effekt-Lautstärke
+      const normalizedVol = Math.min(0.46, 0.16 + volume * 1.4);
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(normalizedVol, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
