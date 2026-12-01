@@ -1209,7 +1209,7 @@
         osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
       }
 
-      const sfxVol = volume * 0.68;
+      const sfxVol = Math.min(0.9, volume * 3.5);
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(sfxVol, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
