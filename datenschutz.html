@@ -3,37 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#080b14" />
+  <meta name="theme-color" content="#0ea5e9" />
   <meta name="robots" content="noindex, follow" />
   <title>Datenschutzerklärung – HORIZON</title>
   <style>
     :root {
-      --bg-card: linear-gradient(180deg, rgba(19, 27, 48, 0.94) 0%, rgba(11, 16, 30, 0.96) 100%);
-      --bg-surface: rgba(255, 255, 255, 0.05);
-      --border-subtle: rgba(255, 255, 255, 0.12);
-      --border-strong: rgba(255, 255, 255, 0.22);
-      --text-main: #f8fafc;
-      --text-muted: rgba(226, 232, 240, 0.76);
-      --gold: #ffd166;
-      --accent: #38bdf8;
+      --ink: #0f172a;
+      --ink-soft: #334155;
+      --ink-muted: #64748b;
+      --surface: rgba(255, 255, 255, 0.91);
+      --surface-sub: rgba(240, 249, 255, 0.85);
+      --border: rgba(255, 255, 255, 0.88);
+      --border-soft: rgba(15, 23, 42, 0.08);
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.11);
+      --teal: #0f766e;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --gold: #b45309;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --shadow: 0 24px 60px rgba(14, 116, 144, 0.18), 0 4px 16px rgba(15, 23, 42, 0.06);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     html, body {
       min-height: 100%;
-      background: radial-gradient(circle at 50% 0%, #162242 0%, #080b14 68%);
-      background-attachment: fixed;
-      color: var(--text-main);
+      color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
-      line-height: 1.65;
+      line-height: 1.66;
+      background: linear-gradient(180deg, #0ea5e9 0%, #7dd3fc 42%, #e0f2fe 74%, #bae6fd 100%);
+      background-attachment: fixed;
+    }
+
+    /* Fixierte Biom-Kulisse: Küstenstraße & Strand */
+    .biome-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .biome-sun {
+      position: absolute;
+      top: 5%;
+      right: 11%;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 253, 240, 0.96) 0%, rgba(254, 240, 138, 0.45) 36%, rgba(254, 240, 138, 0) 70%);
+    }
+
+    .biome-svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 46vh;
+      min-height: 240px;
+      display: block;
     }
 
     .legal-wrap {
-      max-width: 780px;
+      position: relative;
+      z-index: 2;
+      max-width: 860px;
       margin: 0 auto;
-      padding: max(24px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+      padding: max(22px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(56px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
     }
 
     .legal-nav {
@@ -41,101 +82,237 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 22px;
+      gap: 10px;
+      margin-bottom: 20px;
     }
 
     .nav-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      height: 38px;
-      padding: 0 16px;
+      height: 40px;
+      padding: 0 18px;
       border-radius: 999px;
-      background: rgba(11, 16, 30, 0.76);
-      border: 1px solid var(--border-strong);
-      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      color: var(--ink);
       text-decoration: none;
       font-size: 13px;
       font-weight: 700;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      transition: transform 0.12s ease, background 0.15s ease;
     }
 
     .nav-btn:hover {
-      background: rgba(28, 37, 62, 0.92);
-      border-color: rgba(255, 255, 255, 0.36);
+      background: #ffffff;
+      transform: translateY(-1px);
     }
 
     .nav-tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
     }
 
-    .nav-btn.active {
-      background: #ffffff;
-      color: #0b0f1c;
-      border-color: transparent;
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      padding: 0 15px;
+      border-radius: 999px;
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink);
+    }
+
+    .nav-tab.active {
+      background: var(--ink);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
     }
 
     .legal-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 26px;
-      padding: clamp(24px, 4vw, 40px);
-      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: clamp(24px, 4.5vw, 44px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-head {
+      padding-bottom: 22px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .eyebrow {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--gold);
-      margin-bottom: 8px;
+      letter-spacing: 1.4px;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .biome-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
     }
 
     h1 {
-      font-size: clamp(26px, 5vw, 36px);
+      font-size: clamp(28px, 5vw, 40px);
       font-weight: 800;
-      letter-spacing: 0.6px;
-      line-height: 1.15;
+      letter-spacing: -0.4px;
+      line-height: 1.12;
+      color: var(--ink);
       margin-bottom: 8px;
     }
 
     .subtitle {
-      font-size: 13.5px;
-      color: var(--text-muted);
-      padding-bottom: 22px;
-      margin-bottom: 24px;
-      border-bottom: 1px solid var(--border-subtle);
+      font-size: 14.5px;
+      color: var(--ink-soft);
+      margin-bottom: 16px;
+    }
+
+    .trust-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .trust-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Inhaltsverzeichnis */
+    .toc-box {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 28px;
+    }
+
+    .toc-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .toc-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .toc-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
     }
 
     section {
       margin-bottom: 26px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-soft);
+      scroll-margin-top: 20px;
     }
 
     section:last-of-type {
       margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
     }
 
     h2 {
-      font-size: 15.5px;
+      font-size: 16.5px;
       font-weight: 800;
-      letter-spacing: 0.4px;
-      color: #ffffff;
-      margin-bottom: 10px;
+      color: var(--ink);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
     }
 
     h3 {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--gold);
-      margin: 14px 0 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 16px 0 8px;
     }
 
     p {
-      font-size: 14px;
-      color: var(--text-muted);
+      font-size: 14.2px;
+      color: var(--ink-soft);
       margin-bottom: 10px;
     }
 
@@ -145,53 +322,30 @@
 
     ul {
       margin: 8px 0 12px 20px;
-      color: var(--text-muted);
-      font-size: 14px;
+      color: var(--ink-soft);
+      font-size: 14.2px;
     }
 
     li {
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
 
     strong {
-      color: var(--text-main);
-    }
-
-    .info-box {
-      padding: 16px 18px;
-      border-radius: 14px;
-      background: var(--bg-surface);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      font-size: 14px;
-      color: var(--text-main);
-      margin: 10px 0 12px;
-    }
-
-    .highlight-box {
-      padding: 16px 18px;
-      border-radius: 14px;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      font-size: 14px;
-      color: var(--text-main);
-      margin: 12px 0;
-    }
-
-    .highlight-box p {
-      color: rgba(241, 245, 249, 0.9);
+      color: var(--ink);
     }
 
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12.5px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(15, 23, 42, 0.06);
       padding: 2px 6px;
       border-radius: 6px;
-      color: #e2e8f0;
+      color: #0f172a;
     }
 
     a {
       color: var(--accent);
+      font-weight: 600;
       text-decoration: none;
     }
 
@@ -199,183 +353,439 @@
       text-decoration: underline;
     }
 
+    .info-box {
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border-soft);
+      margin: 10px 0 14px;
+    }
+
+    .callout-accent {
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: rgba(2, 132, 199, 0.08);
+      border: 1px solid rgba(2, 132, 199, 0.28);
+      margin: 12px 0;
+    }
+
+    .callout-gold {
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: rgba(245, 158, 11, 0.09);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      margin: 12px 0;
+    }
+
+    .data-table-wrap {
+      overflow-x: auto;
+      margin: 12px 0 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(241, 245, 249, 0.9);
+      color: var(--ink);
+      font-weight: 800;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    td {
+      padding: 11px 14px;
+      color: var(--ink-soft);
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
     .legal-footer {
       margin-top: 28px;
       padding-top: 18px;
-      border-top: 1px solid var(--border-subtle);
+      border-top: 1px solid var(--border-soft);
       display: flex;
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      font-size: 12px;
-      color: rgba(226, 232, 240, 0.5);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 640px) {
+      .legal-card {
+        border-radius: 22px;
+        padding: 22px 18px;
+      }
+      th, td {
+        padding: 9px 10px;
+        font-size: 12.5px;
+      }
     }
   </style>
 </head>
 <body>
+  <div class="biome-backdrop" aria-hidden="true">
+    <div class="biome-sun"></div>
+    <svg class="biome-svg" viewBox="0 0 1440 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Küsten-Hügel im Hintergrund -->
+      <path d="M0 225 Q240 160 510 210 T1040 198 T1440 218 L1440 360 L0 360 Z" fill="#0284c7" opacity="0.22" />
+      <!-- Meer -->
+      <rect x="0" y="218" width="1440" height="62" fill="#0e7490" opacity="0.48" />
+      <!-- Wellenlinien -->
+      <path d="M0 242 Q50 235 100 242 T200 242 T300 242 T400 242 T500 242 T600 242 T700 242 T800 242 T900 242 T1000 242 T1100 242 T1200 242 T1300 242 T1440 242" fill="none" stroke="#e0f2fe" stroke-width="2.5" opacity="0.68" />
+      <path d="M-40 262 Q60 255 160 262 T360 262 T560 262 T760 262 T960 262 T1160 262 T1440 262" fill="none" stroke="#e0f2fe" stroke-width="2" opacity="0.52" />
+      <!-- Segelboote wie im Küsten-Biom -->
+      <g fill="#ffffff" opacity="0.78">
+        <polygon points="480,224 480,188 504,224" />
+        <polygon points="1095,222 1095,194 1114,222" />
+      </g>
+      <!-- Sandstrand -->
+      <rect x="0" y="274" width="1440" height="36" fill="#fde68a" opacity="0.75" />
+      <!-- Leuchtturm mit Lichtkegel -->
+      <g>
+        <polygon points="212,150 480,92 480,176" fill="rgba(254, 249, 195, 0.42)" />
+        <polygon points="196,282 204,154 220,154 228,282" fill="#f8fafc" opacity="0.88" />
+        <rect x="202" y="182" width="20" height="18" fill="#ef4444" opacity="0.78" />
+        <rect x="199" y="224" width="26" height="18" fill="#ef4444" opacity="0.78" />
+        <rect x="204" y="142" width="16" height="13" rx="2" fill="#fef08a" />
+        <polygon points="200,142 212,130 224,142" fill="#dc2626" opacity="0.85" />
+      </g>
+      <!-- Küstenstraße am unteren Rand -->
+      <rect x="0" y="310" width="1440" height="50" fill="#1e293b" opacity="0.86" />
+      <rect x="0" y="310" width="1440" height="5" fill="#475569" />
+      <g fill="rgba(255,255,255,0.72)">
+        <rect x="55" y="331" width="68" height="5" rx="2.5" />
+        <rect x="225" y="331" width="68" height="5" rx="2.5" />
+        <rect x="395" y="331" width="68" height="5" rx="2.5" />
+        <rect x="565" y="331" width="68" height="5" rx="2.5" />
+        <rect x="735" y="331" width="68" height="5" rx="2.5" />
+        <rect x="905" y="331" width="68" height="5" rx="2.5" />
+        <rect x="1075" y="331" width="68" height="5" rx="2.5" />
+        <rect x="1245" y="331" width="68" height="5" rx="2.5" />
+      </g>
+    </svg>
+  </div>
+
   <main class="legal-wrap">
     <nav class="legal-nav" aria-label="Navigation">
       <a href="index.html" class="nav-btn">← Zurück zu HORIZON</a>
       <div class="nav-tabs">
-        <a href="impressum.html" class="nav-btn">Impressum</a>
-        <a href="datenschutz.html" class="nav-btn active" aria-current="page">Datenschutz</a>
+        <a href="impressum.html" class="nav-tab">Impressum</a>
+        <a href="datenschutz.html" class="nav-tab active" aria-current="page">Datenschutz</a>
       </div>
     </nav>
 
     <article class="legal-card">
-      <div class="eyebrow">DATENSCHUTZINFORMATIONEN GEM. ART. 13 DSGVO</div>
-      <h1>Datenschutzerklärung</h1>
-      <p class="subtitle">Transparente Informationen darüber, welche Daten beim Spielen von HORIZON lokal und online verarbeitet werden.</p>
+      <header class="hero-head">
+        <div class="badge-row">
+          <span class="eyebrow">DSGVO &amp; TDDDG · ART. 13 INFORMATION</span>
+          <span class="biome-pill">🌊 Küstenstraße &amp; Strand</span>
+        </div>
+        <h1>Datenschutzerklärung</h1>
+        <p class="subtitle">Umfassende Informationen über Art, Umfang, Zwecke, Rechtsgrundlagen und Speicherdauer der Datenverarbeitung bei der Nutzung von HORIZON.</p>
+        <div class="trust-pills">
+          <span class="trust-pill">✓ Keine Werbung</span>
+          <span class="trust-pill">✓ Kein Tracking &amp; keine Analytics</span>
+          <span class="trust-pill">✓ Keine Marketing-Cookies</span>
+          <span class="trust-pill">✓ HTTPS-verschlüsselt</span>
+        </div>
+      </header>
 
-      <section>
-        <h2>1. Verantwortlicher</h2>
-        <p>Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO) und anderer nationaler Datenschutzgesetze ist:</p>
+      <nav class="toc-box" aria-label="Inhaltsverzeichnis">
+        <div class="toc-title">Schnellnavigation</div>
+        <div class="toc-grid">
+          <a href="#verantwortlicher" class="toc-link">1. Verantwortlicher</a>
+          <a href="#ueberblick" class="toc-link">2. Grundsätze</a>
+          <a href="#hosting" class="toc-link">3. GitHub Pages</a>
+          <a href="#cdn" class="toc-link">4. jsDelivr CDN</a>
+          <a href="#lokal" class="toc-link">5. LocalStorage &amp; IndexedDB</a>
+          <a href="#supabase" class="toc-link">6. Online &amp; Supabase</a>
+          <a href="#teilen" class="toc-link">7. Teilen &amp; Backup</a>
+          <a href="#geraet" class="toc-link">8. Lokale Geräte-APIs</a>
+          <a href="#kontakt" class="toc-link">9. E-Mail-Kontakt</a>
+          <a href="#minderjaehrige" class="toc-link">10. Jugendschutz &amp; Pflichten</a>
+          <a href="#rechte" class="toc-link">11. Deine Rechte</a>
+          <a href="#widerspruch" class="toc-link">12. Widerspruchsrecht</a>
+        </div>
+      </nav>
+
+      <section id="verantwortlicher">
+        <h2><span class="sec-num">1</span> Verantwortlicher</h2>
+        <p>Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO), des Bundesdatenschutzgesetzes (BDSG) sowie des Telekommunikation-Digitale-Dienste-Datenschutz-Gesetzes (TDDDG) ist:</p>
         <div class="info-box">
-          <strong>Lukas Prehn</strong><br />
-          c/o IP-Management #6336<br />
-          Ludwig-Erhard-Straße 18<br />
-          20459 Hamburg<br />
-          Deutschland<br />
-          E-Mail: <a href="mailto:[DEINE-EMAIL@BEISPIEL.DE]">[DEINE-EMAIL@BEISPIEL.DE]</a>
+          <p><strong>Lukas Prehn</strong></p>
+          <p>
+            c/o IP-Management #6336<br />
+            Ludwig-Erhard-Straße 18<br />
+            20459 Hamburg<br />
+            Deutschland
+          </p>
+          <p><strong>E-Mail:</strong> <a href="mailto:lukasprehn02.11+horizon@gmail.com">lukasprehn02.11+horizon@gmail.com</a></p>
+        </div>
+        <p>
+          Ein Datenschutzbeauftragter ist mangels gesetzlicher Verpflichtung gemäß Art. 37 DSGVO i. V. m. § 38 BDSG nicht benannt. Alle datenschutzrechtlichen Anfragen können unmittelbar an die oben genannte E-Mail-Adresse gerichtet werden.
+        </p>
+      </section>
+
+      <section id="ueberblick">
+        <h2><span class="sec-num">2</span> Grundsätze, Sicherheit &amp; Verzicht auf Tracking</h2>
+        <p>
+          Der Schutz deiner personenbezogenen Daten hat für uns höchste Priorität. HORIZON ist nach dem Prinzip der Datenminimierung (Art. 5 Abs. 1 lit. c DSGVO) gestaltet:
+        </p>
+        <ul>
+          <li>Es werden <strong>keine Werbenetzwerke</strong>, <strong>keine Reichweiten- oder Analyse-Tools</strong> (wie Google Analytics), <strong>keine Social-Media-Tracker</strong> und <strong>keine Marketing- oder Tracking-Cookies</strong> eingesetzt.</li>
+          <li>Es findet <strong>keine automatisierte Entscheidungsfindung einschließlich Profiling</strong> gemäß Art. 22 DSGVO statt.</li>
+          <li>Eine Registrierung mit Klarnamen, E-Mail-Adresse oder Passwort ist für das Spielen nicht erforderlich.</li>
+          <li><strong>Datensicherheit (Art. 32 DSGVO):</strong> Die gesamte Kommunikation zwischen deinem Browser, dem Webhoster und den Online-Diensten erfolgt ausschließlich verschlüsselt über TLS/HTTPS.</li>
+        </ul>
+      </section>
+
+      <section id="hosting">
+        <h2><span class="sec-num">3</span> Hosting &amp; Server-Logfiles (GitHub Pages)</h2>
+        <p>
+          Diese Website sowie das Browser-Spiel HORIZON (<code>horizon-rush.github.io</code>) werden über den Hosting-Dienst <strong>GitHub Pages</strong> bereitgestellt. Anbieter ist die <strong>GitHub, Inc.</strong>, 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA (Vertretung in der EU: GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande).
+        </p>
+        <p>
+          Bei jedem Aufruf der Website erfasst GitHub automatisiert technisch erforderliche Verbindungsdaten in sogenannten Server-Logfiles:
+        </p>
+        <ul>
+          <li>IP-Adresse des anfragenden Endgeräts</li>
+          <li>Datum, Uhrzeit und Zeitzone des Zugriffs</li>
+          <li>Name und URL der abgerufenen Datei sowie HTTP-Statuscode und übertragene Datenmenge</li>
+          <li>Browsertyp, Browserversion, verwendetes Betriebssystem sowie ggf. Referrer-URL</li>
+        </ul>
+        <p>
+          Wir als Betreiber haben keinen direkten Zugriff auf die vollständigen Server-Logfiles von GitHub und führen diese Daten nicht mit anderen Datenquellen zusammen.
+        </p>
+        <ul>
+          <li><strong>Zweck:</strong> Auslieferung der Website, Gewährleistung der technischen Stabilität, Abwehr von Angriffen (z. B. DDoS) und Fehleranalyse.</li>
+          <li><strong>Rechtsgrundlage:</strong> Berechtigtes Interesse an einer sicheren, stabilen und effizienten Bereitstellung unseres Online-Angebots gemäß <strong>Art. 6 Abs. 1 lit. f DSGVO</strong>.</li>
+          <li><strong>Drittlandübermittlung:</strong> Eine Übermittlung an Server in den USA ist möglich. GitHub, Inc. ist nach dem <strong>EU-U.S. Data Privacy Framework (DPF)</strong> zertifiziert (Angemessenheitsbeschluss gem. Art. 45 DSGVO); ergänzend gelten die EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).</li>
+          <li><strong>Speicherdauer:</strong> Die Logfiles werden von GitHub entsprechend den dortigen Sicherheits- und Löschrichtlinien automatisch gelöscht oder anonymisiert, sobald sie für Sicherheits- und Betriebszwecke nicht mehr erforderlich sind.</li>
+          <li><strong>Datenschutzhinweise des Anbieters:</strong> <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub General Privacy Statement</a>.</li>
+        </ul>
+      </section>
+
+      <section id="cdn">
+        <h2><span class="sec-num">4</span> Auslieferung von Programmbibliotheken über jsDelivr CDN</h2>
+        <p>
+          Zur technischen Bereitstellung der Online-Funktionen bindet unsere <code>index.html</code> die Open-Source-JavaScript-Bibliothek <code>@supabase/supabase-js</code> über das Content Delivery Network <strong>jsDelivr</strong> (<code>cdn.jsdelivr.net</code>) ein. Dienstanbieter ist die <strong>Volentio JSD Limited</strong>, Suite 2a1, Northside House, Mount Pleasant, Barnet, England, EN4 9EB, Vereinigtes Königreich (unter Einsatz technischer CDN-Infrastrukturpartner wie Cloudflare und Fastly zur geografisch nahen Auslieferung).
+        </p>
+        <p>
+          Beim Aufruf des Spiels stellt dein Browser eine Verbindung zu den Servern von jsDelivr her, um die Skriptdatei abzurufen. Dabei werden technisch bedingt deine IP-Adresse sowie übliche HTTP-Request-Header (Browser, Betriebssystem, Zeitpunkt des Abrufs) verarbeitet. Nach Angaben des Anbieters setzt jsDelivr keine Cookies und erstellt keine Nutzerprofile.
+        </p>
+        <ul>
+          <li><strong>Zweck:</strong> Schnelle, ausfallsichere und aktuelle Bereitstellung der technisch erforderlichen Schnittstellen-Bibliothek.</li>
+          <li><strong>Rechtsgrundlage:</strong> Berechtigtes Interesse an einer performanten und sicheren Auslieferung unserer Anwendung gemäß <strong>Art. 6 Abs. 1 lit. f DSGVO</strong>.</li>
+          <li><strong>Drittlandübermittlung:</strong> Für das Vereinigte Königreich besteht ein Angemessenheitsbeschluss der Europäischen Kommission gemäß <strong>Art. 45 DSGVO</strong>. Soweit eingesetzte CDN-Knoten in Drittländern (z. B. USA) genutzt werden, stützt sich die Übermittlung auf das EU-U.S. Data Privacy Framework bzw. EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).</li>
+          <li><strong>Datenschutzhinweise des Anbieters:</strong> <a href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer">jsDelivr Privacy Policy</a>.</li>
+        </ul>
+      </section>
+
+      <section id="lokal">
+        <h2><span class="sec-num">5</span> Lokale Speicherung im Browser (LocalStorage &amp; IndexedDB)</h2>
+        <p>
+          HORIZON nutzt zur lokalen Speicherung deines Spielfortschritts und deiner Einstellungen die browserinternen Speichertechnologien <code>localStorage</code> (Schlüssel <code>horizon_runner_save_v4</code>) sowie spiegelnd <code>IndexedDB</code> (Datenbank <code>horizon_runner_idb_v1</code>). Zudem fragt das Spiel beim Browser optional eine persistente lokale Speicherung (<code>navigator.storage.persist()</code>) an, damit dein Spielstand nicht versehentlich bei Speicherknappheit gelöscht wird.
+        </p>
+        <div class="data-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Gespeicherte Datenkategorie</th>
+                <th>Konkreter Inhalt</th>
+                <th>Zweck</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Pseudonyme Kennung</strong></td>
+                <td>Zufällig erzeugte <code>playerId</code> (UUID)</td>
+                <td>Zuordnung von lokalem Stand &amp; freiwilligen Online-Funktionen</td>
+              </tr>
+              <tr>
+                <td><strong>Spielstand &amp; Fortschritt</strong></td>
+                <td>Highscore (<code>bestMeters</code>), Münzen, Missionen, Tages-Serie (<code>dailyStreak</code>, <code>lastPlayDate</code>)</td>
+                <td>Erhalt des Spielfortschritts auch im Offline-Modus</td>
+              </tr>
+              <tr>
+                <td><strong>Ausrüstung &amp; Rivalen</strong></td>
+                <td>Freigeschaltete/ausgerüstete Figuren, Farben, Schweife, lokal hinzugefügte Rivalen</td>
+                <td>Personalisierung der Spielfigur &amp; Bestenlisten-Anzeige</td>
+              </tr>
+              <tr>
+                <td><strong>Einstellungen</strong></td>
+                <td>Gewählter Spielername, Lautstärke-Regler (Musik &amp; SFX)</td>
+                <td>Speicherung individueller Komfort- und Audioeinstellungen</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>Rechtsgrundlage Endgerätezugriff:</strong> Die Speicherung und das Auslesen dieser Informationen sind unbedingt erforderlich, damit wir den von dir ausdrücklich gewünschten Dienst (Spiel mit Speicher- und Einstellungsfunktion) bereitstellen können (<strong>§ 25 Abs. 2 Nr. 2 TDDDG</strong>). Ein Einwilligungs- bzw. Cookie-Banner ist hierfür gesetzlich nicht erforderlich.</li>
+          <li><strong>Rechtsgrundlage Datenverarbeitung:</strong> <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Bereitstellung des Spiels) sowie <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (berechtigtes Interesse an einer funktionsfähigen, auch offline nutzbaren Web-App).</li>
+          <li><strong>Speicherdauer &amp; Löschung:</strong> Die Daten verbleiben ausschließlich lokal auf deinem Gerät, bis du die Website-Daten/den Browser-Cache für diese Seite in den Einstellungen deines Browsers löschst.</li>
+        </ul>
+      </section>
+
+      <section id="supabase">
+        <h2><span class="sec-num">6</span> Online-Funktionen, Freundesliste &amp; Live-Zuschauermodus (Supabase)</h2>
+        <p>
+          Bei aktiver Internetverbindung stellt HORIZON eine Verbindung zur Backend- und Echtzeit-Plattform <strong>Supabase</strong> her, um eindeutige Spielernamen, Freundschaftsanfragen, die Online-Bestenliste, den Online-Status von Freunden sowie das Live-Zuschauen während laufender Spielrunden zu ermöglichen.
+        </p>
+        <p>
+          <strong>Auftragsverarbeiter:</strong> Supabase Pte. Ltd., 65 Chulia Street #38-02/03, OCBC Centre, Singapore 049513 (unter Einbindung des verbundenen Unternehmens Supabase, Inc., USA, sowie der Cloud-Infrastruktur von Amazon Web Services, Inc.). Mit dem Anbieter besteht ein Auftragsverarbeitungsvertrag (Data Processing Addendum – DPA) gemäß <strong>Art. 28 DSGVO</strong>.
+        </p>
+
+        <h3>Übersicht der über Supabase verarbeiteten Daten</h3>
+        <div class="data-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Funktion / Tabelle</th>
+                <th>Verarbeitete Daten</th>
+                <th>Speicherdauer</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Technische Verbindung</strong></td>
+                <td>IP-Adresse, Verbindungsmetadaten (HTTP/WebSocket)</td>
+                <td>Flüchtig / gemäß System-Log-Aufbewahrung</td>
+              </tr>
+              <tr>
+                <td><strong>Online-Status (<code>horizon_presence</code>)</strong></td>
+                <td><code>playerId</code>, Spielername, Status (<code>playing</code>), aktuelle Meterzahl</td>
+                <td>Ausschließlich flüchtig im Arbeitsspeicher während aktiver Sitzung; keine dauerhafte Speicherung</td>
+              </tr>
+              <tr>
+                <td><strong>Spielerprofil (<code>profiles</code>)</strong><br /><em>Erst nach eigener Namensvergabe</em></td>
+                <td><code>playerId</code>, gewählter <code>username</code> (inkl. Kleinschreibung zur Eindeutigkeitsprüfung), <code>best_meters</code>, ausgerüstete Figur/Farbe/Schweif, <code>updated_at</code></td>
+                <td>Bis zur Löschung auf Anfrage</td>
+              </tr>
+              <tr>
+                <td><strong>Freundschaften (<code>friendships</code>)</strong><br /><em>Nur bei Nutzung der Freundesfunktion</em></td>
+                <td><code>requester_id</code>, <code>addressee_id</code>, Status (<code>pending</code> oder <code>accepted</code>)</td>
+                <td>Bis zur Entfernung des Freundes in der App oder Löschung auf Anfrage</td>
+              </tr>
+              <tr>
+                <td><strong>Live-Zuschauermodus (<code>live:&lt;playerId&gt;</code>)</strong><br /><em>Nur wenn ein Freund aktiv zuschaut</em></td>
+                <td>Echtzeit-Spieldaten der laufenden Runde (Meter, Geschwindigkeit, Spielerposition, Hindernisse, Münzen, Power-Ups, Ausrüstung) sowie Zuschauer-Anwesenheit</td>
+                <td>Ausschließlich flüchtige Echtzeit-Übertragung (Broadcast); keine Speicherung in der Datenbank</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-gold">
+          <p>
+            <strong>Wichtiger Hinweis zur Namenswahl:</strong> Bitte verwende als Spielernamen (Username) ein <strong>Pseudonym</strong> und keinen vollständigen Klarnamen oder sonstige sensible Daten. Dein gewählter Username und dein Highscore sind für andere Spieler auffindbar, wenn diese gezielt nach deinem Username suchen oder mit dir befreundet sind.
+          </p>
+        </div>
+
+        <ul>
+          <li><strong>Zweck &amp; Rechtsgrundlage:</strong> Bereitstellung der Multiplayer-, Freundes-, Ranglisten- und Live-View-Funktionen gemäß <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Vertragserfüllung bzw. Bereitstellung der vom Nutzer aktiv aufgerufenen Spielfunktionen) sowie <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (berechtigtes Interesse an der technischen Echtzeit-Synchronisation, Sicherstellung eindeutiger Benutzernamen und Missbrauchsvermeidung).</li>
+          <li><strong>Drittlandübermittlung:</strong> Soweit Daten in Drittländer außerhalb des EWR (insbesondere Singapur oder USA) übermittelt werden, erfolgt dies auf Grundlage der <strong>EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO)</strong> sowie geeigneter technischer und organisatorischer Schutzmaßnahmen (Transport- und Speicherverschlüsselung) bzw. ggf. bestehender Zertifizierungen der Unterauftragsverarbeiter nach dem EU-U.S. Data Privacy Framework.</li>
+          <li><strong>Löschung deiner Online-Daten:</strong> Du kannst Freunde jederzeit direkt im Menü „Freunde &amp; Live“ entfernen. Die vollständige Löschung deines Online-Profils und aller verknüpften Einträge kannst du jederzeit formlos per E-Mail an <a href="mailto:lukasprehn02.11+horizon@gmail.com">lukasprehn02.11+horizon@gmail.com</a> (unter Angabe deines Usernames) verlangen.</li>
+          <li><strong>Datenschutzhinweise des Anbieters:</strong> <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase Privacy Policy</a>.</li>
+        </ul>
+      </section>
+
+      <section id="teilen">
+        <h2><span class="sec-num">7</span> Herausforderungs-Links, Teilen-Funktion &amp; Backup-Codes</h2>
+        <ul>
+          <li><strong>Herausforderungs-Links (<code>?rival=Name:Meter</code>):</strong> Wenn du freiwillig „Herausfordern“ oder „Rekord teilen“ anklickst, erzeugt das Spiel einen Link mit deinem gewählten Spielernamen und Highscore. Beim Teilen über die systemeigene Teilen-Funktion (<code>navigator.share</code>) oder beim Kopieren in die Zwischenablage (<code>navigator.clipboard</code>) entscheidest allein du, an wen du den Link weitergibst. Öffnet ein Empfänger den Link, werden Name und Meterzahl ausschließlich lokal im Browser des Empfängers ausgelesen und als Rivale gespeichert.</li>
+          <li><strong>Lokale Backup-Codes (<code>HZ1-...</code>):</strong> Die Export- und Import-Funktion in den Einstellungen kodiert bzw. dekodiert deinen lokalen Spielstand vollständig clientseitig in deinem Browser. Es erfolgt hierbei keine Übertragung an unsere Server.</li>
+          <li><strong>Rechtsgrundlage:</strong> <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Bereitstellung der aktiv ausgelösten Funktion).</li>
+        </ul>
+      </section>
+
+      <section id="geraet">
+        <h2><span class="sec-num">8</span> Rein lokale Geräte- &amp; Browser-Funktionen (keine Übermittlung)</h2>
+        <p>
+          Für ein optimales Spielerlebnis nutzt HORIZON verschiedene Standard-Schnittstellen deines Browsers, die <strong>ausschließlich lokal auf deinem Gerät</strong> ausgeführt werden und keinerlei Daten an Server übertragen:
+        </p>
+        <ul>
+          <li><strong>Audio-Synthese (Web Audio API):</strong> Spielmusik und Soundeffekte werden lokal im Browser erzeugt.</li>
+          <li><strong>Haptisches Feedback (Vibration API):</strong> Kurze Vibrationen bei Sprüngen oder Ereignissen auf unterstützten Mobilgeräten.</li>
+          <li><strong>Anzeige, Vollbild &amp; Ausrichtung:</strong> Erkennung von Bildschirmgröße, Quer-/Hochformat sowie optionaler Vollbilddarstellung und Installation als Web-App (<code>manifest.json</code>).</li>
+        </ul>
+      </section>
+
+      <section id="kontakt">
+        <h2><span class="sec-num">9</span> Kontaktaufnahme per E-Mail</h2>
+        <p>
+          Wenn du uns per E-Mail an <a href="mailto:lukasprehn02.11+horizon@gmail.com">lukasprehn02.11+horizon@gmail.com</a> kontaktierst, verarbeiten wir deine E-Mail-Adresse, den Inhalt deiner Nachricht, Zeitstempel sowie ggf. deinen Namen oder Spielernamen ausschließlich zur Bearbeitung deines Anliegens und für etwaige Rückfragen.
+        </p>
+        <ul>
+          <li><strong>Rechtsgrundlage:</strong> <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (sofern die Anfrage im Zusammenhang mit der Nutzung des Spiels oder Betroffenenrechten steht) bzw. <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (berechtigtes Interesse an der sachgerechten Beantwortung von Anfragen).</li>
+          <li><strong>E-Mail-Dienstleister:</strong> Die E-Mail-Kommunikation erfolgt über Gmail (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland; Muttergesellschaft Google LLC, USA, zertifiziert nach dem EU-U.S. Data Privacy Framework).</li>
+          <li><strong>Speicherdauer:</strong> Wir löschen deine E-Mail-Anfrage, sobald dein Anliegen abschließend geklärt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</li>
+        </ul>
+      </section>
+
+      <section id="minderjaehrige">
+        <h2><span class="sec-num">10</span> Minderjährige &amp; Pflicht zur Bereitstellung von Daten</h2>
+        <p>
+          <strong>Hinweis für Eltern und Minderjährige (Art. 8 DSGVO):</strong> HORIZON erfordert keine Kontoeröffnung mit E-Mail-Adresse oder Klarnamen. Sofern Personen unter 16 Jahren freiwillig einen eigenen Spielernamen für die Online-Funktionen vergeben, sollte dies unter Verwendung eines nicht rückverfolgbaren Pseudonyms und mit Einverständnis der Erziehungsberechtigten geschehen. Erziehungsberechtigte können jederzeit die sofortige Löschung eines Online-Profils per E-Mail verlangen.
+        </p>
+        <p>
+          <strong>Keine Verpflichtung zur Datenbereitstellung (Art. 13 Abs. 2 lit. e DSGVO):</strong> Du bist weder gesetzlich noch vertraglich verpflichtet, personenbezogene Daten bereitzustellen. Ohne Vergabe eines eigenen Spielernamens wird kein Profil in der Online-Datenbank angelegt; zudem lässt sich das Spiel vollständig ohne Nutzung der Freundes- und Live-Funktionen spielen.
+        </p>
+      </section>
+
+      <section id="rechte">
+        <h2><span class="sec-num">11</span> Deine Rechte als betroffene Person</h2>
+        <p>Dir stehen nach der DSGVO gegenüber dem Verantwortlichen jederzeit folgende Rechte zu:</p>
+        <ul>
+          <li><strong>Auskunftsrecht (Art. 15 DSGVO):</strong> Recht auf Auskunft über die verarbeiteten personenbezogenen Daten sowie auf eine Kopie dieser Daten.</li>
+          <li><strong>Recht auf Berichtigung (Art. 16 DSGVO):</strong> Recht auf unverzügliche Berichtigung unrichtiger oder Vervollständigung unvollständiger Daten.</li>
+          <li><strong>Recht auf Löschung (Art. 17 DSGVO):</strong> Recht auf unverzügliche Löschung („Recht auf Vergessenwerden“), sofern die gesetzlichen Voraussetzungen vorliegen.</li>
+          <li><strong>Recht auf Einschränkung der Verarbeitung (Art. 18 DSGVO):</strong> Recht auf Einschränkung der Verarbeitung unter den gesetzlichen Voraussetzungen.</li>
+          <li><strong>Recht auf Datenübertragbarkeit (Art. 20 DSGVO):</strong> Recht, bereitgestellte Daten in einem strukturierten, gängigen und maschinenlesbaren Format zu erhalten.</li>
+          <li><strong>Widerruf erteilter Einwilligungen (Art. 7 Abs. 3 DSGVO):</strong> Eine ggf. erteilte Einwilligung kann jederzeit mit Wirkung für die Zukunft widerrufen werden.</li>
+          <li><strong>Beschwerderecht bei einer Aufsichtsbehörde (Art. 77 DSGVO):</strong> Du hast das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren – insbesondere in dem Mitgliedstaat deines gewöhnlichen Aufenthaltsorts, deines Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes. Für unseren Sitz in Hamburg ist u. a. der <em>Hamburgische Beauftragte für Datenschutz und Informationsfreiheit</em>, für Hessen der <em>Hessische Beauftragte für Datenschutz und Informationsfreiheit</em> zuständig.</li>
+        </ul>
+      </section>
+
+      <section id="widerspruch">
+        <h2><span class="sec-num">12</span> Widerspruchsrecht nach Art. 21 DSGVO</h2>
+        <div class="callout-accent">
+          <p>
+            <strong>Soweit wir personenbezogene Daten auf Grundlage unseres berechtigten Interesses gemäß Art. 6 Abs. 1 lit. f DSGVO verarbeiten, hast du gemäß Art. 21 Abs. 1 DSGVO das Recht, aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit Widerspruch gegen die Verarbeitung einzulegen.</strong>
+          </p>
+          <p>
+            Legst du Widerspruch ein, werden wir die betroffenen personenbezogenen Daten nicht mehr verarbeiten, es sei denn, wir können zwingende schutzwürdige Gründe für die Verarbeitung nachweisen, die deine Interessen, Rechte und Freiheiten überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.
+          </p>
+          <p>
+            Deinen Widerspruch kannst du jederzeit formlos per E-Mail an <a href="mailto:lukasprehn02.11+horizon@gmail.com">lukasprehn02.11+horizon@gmail.com</a> richten.
+          </p>
         </div>
       </section>
 
       <section>
-        <h2>2. Überblick &amp; Grundsätze</h2>
+        <h2><span class="sec-num">13</span> Aktualität und Änderung dieser Datenschutzerklärung</h2>
         <p>
-          HORIZON ist ein kostenloses Browser-Spiel. Wir verzichten vollständig auf Werbenetzwerke, Analyse- und Tracking-Dienste sowie Marketing-Cookies. Daten werden ausschließlich insoweit verarbeitet, wie dies für die technische Auslieferung der Website, das lokale Speichern deines Spielstands sowie die freiwilligen Online-Funktionen (Username, Freundesliste, Bestenliste und Live-Zuschauermodus) erforderlich ist.
-        </p>
-        <p>
-          Diese Website nutzt aus Sicherheitsgründen und zum Schutz der Übertragung eine SSL-/TLS-Verschlüsselung (HTTPS).
+          Diese Datenschutzerklärung hat den Stand <strong>Dezember 2026</strong>. Durch die technische Weiterentwicklung von HORIZON (z. B. neue Spielmodi oder Online-Funktionen) oder aufgrund geänderter gesetzlicher bzw. behördlicher Vorgaben kann eine Anpassung dieser Datenschutzerklärung erforderlich werden. Die jeweils aktuelle Fassung ist jederzeit über das Startmenü sowie die Einstellungen im Spiel abrufbar.
         </p>
       </section>
 
-      <section>
-        <h2>3. Hosting &amp; Server-Logfiles (GitHub Pages)</h2>
-        <p>
-          Dieses Online-Angebot wird über <strong>GitHub Pages</strong> bereitgestellt. Dienstanbieter ist die <strong>GitHub, Inc.</strong>, 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA (mit europäischer Niederlassung: GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande).
-        </p>
-        <p>
-          Beim Aufruf der Website erfasst GitHub automatisiert technisch notwendige Zugriffsdaten (sogenannte Server-Logfiles), darunter insbesondere IP-Adresse, Datum und Uhrzeit des Abrufs, abgerufene Datei, Browsertyp/-version, Betriebssystem sowie ggf. die Referrer-URL. Wir selbst haben keinen direkten Zugriff auf diese Server-Logfiles.
-        </p>
-        <ul>
-          <li><strong>Zweck &amp; Rechtsgrundlage:</strong> Sichere, stabile und fehlerfreie Bereitstellung der Website auf Grundlage unseres berechtigten Interesses gemäß Art. 6 Abs. 1 lit. f DSGVO.</li>
-          <li><strong>Drittlandübermittlung:</strong> Eine Übermittlung von Daten in die USA ist möglich. Die Übermittlung erfolgt auf Grundlage der EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO) sowie der Zertifizierung bzw. Datenschutzgarantien von GitHub.</li>
-          <li><strong>Weitere Informationen:</strong> <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von GitHub</a>.</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>4. Einbindung von Programmbibliotheken (jsDelivr CDN)</h2>
-        <p>
-          Zur technischen Bereitstellung der Online-Funktionen wird beim Aufruf des Spiels die JavaScript-Bibliothek <code>@supabase/supabase-js</code> über das Content Delivery Network <strong>jsDelivr</strong> geladen. Anbieter ist die <strong>Volentio JSD Limited</strong>, Suite 2a1, Northside House, Mount Pleasant, Barnet, England, EN4 9EB, Vereinigtes Königreich.
-        </p>
-        <p>
-          Beim Abruf der Datei übermittelt dein Browser technisch bedingt deine IP-Adresse sowie technische Header-Informationen (z. B. Browsertyp, Zeitpunkt des Abrufs) an die Server von jsDelivr. Nach Angaben des Anbieters erfolgt keine Profilbildung und es werden keine Cookies gesetzt.
-        </p>
-        <ul>
-          <li><strong>Zweck &amp; Rechtsgrundlage:</strong> Schnelle und zuverlässige Auslieferung der erforderlichen Skriptdatei auf Grundlage unseres berechtigten Interesses gemäß Art. 6 Abs. 1 lit. f DSGVO.</li>
-          <li><strong>Drittlandübermittlung:</strong> Für das Vereinigte Königreich liegt ein Angemessenheitsbeschluss der Europäischen Kommission gemäß Art. 45 DSGVO vor.</li>
-          <li><strong>Weitere Informationen:</strong> <a href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von jsDelivr</a>.</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>5. Lokale Speicherung im Browser (LocalStorage &amp; IndexedDB)</h2>
-        <p>
-          HORIZON setzt <strong>keine Tracking- oder Werbe-Cookies</strong> ein. Um deinen Spielfortschritt dauerhaft und auch offline auf deinem Gerät zu erhalten, speichert das Spiel bestimmte Daten lokal in deinem Browser (<code>localStorage</code> und spiegelnd in <code>IndexedDB</code>):
-        </p>
-        <ul>
-          <li>Zufällig generierte, pseudonyme Spieler-Kennung (<code>playerId</code> / UUID)</li>
-          <li>Gewählter Spielername, Highscore, Münzstand, Missionsfortschritt und Tages-Serie</li>
-          <li>Freigeschaltete und ausgerüstete Figuren, Farben und Schweife</li>
-          <li>Audio-Einstellungen (Lautstärke für Musik und Soundeffekte) sowie lokal gespeicherte Rivalen</li>
-        </ul>
-        <p>
-          <strong>Rechtsgrundlage:</strong> Der Zugriff auf und die Speicherung im Endgerät sind unbedingt erforderlich, um das von dir ausdrücklich gewünschte Spiel mit Speicher- und Einstellungsfunktion bereitzustellen (§ 25 Abs. 2 Nr. 2 TDDDG i. V. m. Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO). Eine gesonderte Cookie-Einwilligung ist hierfür nicht erforderlich.
-        </p>
-        <p>
-          <strong>Speicherdauer &amp; Kontrolle:</strong> Die Daten verbleiben lokal auf deinem Gerät, bis du die Website-Daten/den Cache in deinen Browser-Einstellungen löschst. Die optionale Backup-Funktion („Backup kopieren / laden“) kodiert deinen Spielstand rein lokal in deinem Browser ohne Serverübertragung.
-        </p>
-      </section>
-
-      <section>
-        <h2>6. Online-Funktionen, Freundesliste &amp; Live-Zuschauermodus (Supabase)</h2>
-        <p>
-          Sofern eine Internetverbindung besteht, verbindet sich HORIZON mit der Backend-Plattform <strong>Supabase</strong>, um eindeutige Spielernamen, Freundschaftsanfragen, Bestenlisten-Abgleiche, Online-Status („Presence“) und den Live-Zuschauermodus zu ermöglichen.
-        </p>
-        <p>
-          Auftragsverarbeiter ist die <strong>Supabase Pte. Ltd.</strong>, 65 Chulia Street #38-02/03, OCBC Centre, Singapore 049513 (unter Einbindung des verbundenen Unternehmens Supabase, Inc., USA für technischen Support und Betrieb sowie Cloud-Infrastruktur über Amazon Web Services). Mit dem Anbieter besteht ein Auftragsverarbeitungsvertrag (Data Processing Addendum) gemäß Art. 28 DSGVO.
-        </p>
-
-        <h3>Verarbeitete Daten im Einzelnen</h3>
-        <ul>
-          <li><strong>Automatische Verbindung &amp; Online-Status:</strong> Beim Aufruf des Spiels wird deine zufällige <code>playerId</code> zusammen mit deinem aktuellen Status (online / spielt gerade, aktuelle Meterzahl) über einen flüchtigen Echtzeit-Kanal („Presence“) übermittelt, solange die Seite geöffnet ist. Diese Statusdaten werden nicht dauerhaft gespeichert.</li>
-          <li><strong>Spielerprofil (nur bei eigener Namensvergabe):</strong> Erst wenn du in den Einstellungen einen eigenen Spielernamen (abweichend vom Standardnamen „Spieler“) speicherst, werden <code>playerId</code>, gewählter <code>username</code>, dein Highscore (<code>best_meters</code>), deine gewählte Spiel-Ausrüstung (Figur, Farbe, Schweif) sowie ein Aktualisierungszeitstempel in der Datenbank gespeichert.</li>
-          <li><strong>Freundschaften:</strong> Bei Nutzung der Freundesfunktion werden die Verknüpfungen zwischen deiner <code>playerId</code> und der <code>playerId</code> deiner Freunde sowie der Anfragestatus (<code>pending</code> / <code>accepted</code>) gespeichert.</li>
-          <li><strong>Live-Zuschauermodus:</strong> Schaut ein bestätigter Freund deiner laufenden Runde live zu, werden flüchtige Spieldaten (Positionen, Geschwindigkeit, Hindernisse, Ausrüstung) in Echtzeit übertragen, jedoch nicht dauerhaft in der Datenbank gespeichert.</li>
-        </ul>
-
-        <h3>Rechtsgrundlage, Drittlandtransfer &amp; Speicherdauer</h3>
-        <ul>
-          <li><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der angeforderten Online- und Multiplayer-Funktionen) sowie Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der technischen Bereitstellung und Missbrauchsvermeidung).</li>
-          <li><strong>Drittlandübermittlung:</strong> Datenübermittlungen in Drittländer (z. B. Singapur oder USA) erfolgen auf Grundlage der EU-Standardvertragsklauseln gemäß Art. 46 Abs. 2 lit. c DSGVO in Verbindung mit zusätzlichen technischen Schutzmaßnahmen (u. a. Verschlüsselung).</li>
-          <li><strong>Speicherdauer &amp; Löschung:</strong> Gespeicherte Profil- und Freundschaftsdaten verbleiben bis auf deinen Löschwunsch in der Datenbank. Du kannst jederzeit formlos per E-Mail an die oben genannte Adresse die vollständige Löschung deines Online-Profils (unter Angabe deines gewählten Usernames) verlangen.</li>
-          <li><strong>Weitere Informationen:</strong> <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von Supabase</a>.</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>7. Herausforderungs-Links („Teilen“-Funktion)</h2>
-        <p>
-          Wenn du freiwillig die Funktion „Herausfordern“ bzw. „Rekord teilen“ nutzt, wird ein Link erzeugt, der deinen gewählten Spielernamen und deinen Highscore als URL-Parameter enthält (z. B. <code>?rival=Name:Meter</code>). Öffnet eine andere Person diesen Link, werden Name und Meterzahl ausschließlich lokal im Browser dieser Person ausgelesen und dort als Rivale angezeigt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (durch dich veranlasste Funktion).
-        </p>
-      </section>
-
-      <section>
-        <h2>8. Kontaktaufnahme per E-Mail</h2>
-        <p>
-          Wenn du uns per E-Mail kontaktierst, werden deine Angaben (insbesondere E-Mail-Adresse, Inhalt der Nachricht und ggf. dein Name) zwecks Bearbeitung der Anfrage und für eventuelle Anschlussfragen gespeichert. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (sofern sich die Anfrage auf die Nutzung des Dienstes bezieht) oder Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der effektiven Bearbeitung an uns gerichteter Anfragen). Die Daten werden gelöscht, sobald sie für die Erreichung des Zwecks nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.
-        </p>
-      </section>
-
-      <section>
-        <h2>9. Deine Rechte als betroffene Person</h2>
-        <p>Dir stehen nach der DSGVO gegenüber dem Verantwortlichen folgende Rechte zu:</p>
-        <ul>
-          <li><strong>Auskunftsrecht (Art. 15 DSGVO):</strong> Du hast das Recht, Auskunft über deine von uns verarbeiteten personenbezogenen Daten zu verlangen.</li>
-          <li><strong>Recht auf Berichtigung (Art. 16 DSGVO):</strong> Du kannst unverzüglich die Berichtigung unrichtiger oder die Vervollständigung gespeicherter Daten verlangen.</li>
-          <li><strong>Recht auf Löschung (Art. 17 DSGVO):</strong> Du kannst die Löschung deiner gespeicherten personenbezogenen Daten verlangen, soweit keine gesetzlichen Ausnahmen greifen.</li>
-          <li><strong>Recht auf Einschränkung der Verarbeitung (Art. 18 DSGVO):</strong> Unter den gesetzlichen Voraussetzungen kannst du die Einschränkung der Verarbeitung verlangen.</li>
-          <li><strong>Recht auf Datenübertragbarkeit (Art. 20 DSGVO):</strong> Du hast das Recht, Daten, die wir auf Grundlage deiner Einwilligung oder eines Vertrags automatisiert verarbeiten, in einem gängigen, maschinenlesbaren Format zu erhalten.</li>
-          <li><strong>Widerruf von Einwilligungen (Art. 7 Abs. 3 DSGVO):</strong> Eine erteilte Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen.</li>
-          <li><strong>Beschwerderecht bei einer Aufsichtsbehörde (Art. 77 DSGVO):</strong> Du hast das Recht, dich bei einer Datenschutz-Aufsichtsbehörde (z. B. der für deinen Wohnsitz, Arbeitsplatz oder den Ort des mutmaßlichen Verstoßes zuständigen Landesdatenschutzbehörde) zu beschweren.</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>10. Widerspruchsrecht nach Art. 21 DSGVO</h2>
-        <div class="highlight-box">
-          <p>
-            <strong>Soweit wir personenbezogene Daten auf Grundlage unseres berechtigten Interesses gemäß Art. 6 Abs. 1 lit. f DSGVO verarbeiten, hast du das Recht, aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit Widerspruch gegen diese Verarbeitung einzulegen.</strong>
-          </p>
-          <p>
-            Legst du Widerspruch ein, werden wir die betroffenen personenbezogenen Daten nicht mehr verarbeiten, es sei denn, wir können zwingende schutzwürdige Gründe für die Verarbeitung nachweisen, die deine Interessen, Rechte und Freiheiten überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen. Den Widerspruch kannst du formlos per E-Mail an die oben genannte Adresse richten.
-          </p>
-        </div>
-      </section>
-
-      <section>
-        <h2>11. Aktualität und Änderung dieser Datenschutzerklärung</h2>
-        <p>
-          Diese Datenschutzerklärung ist aktuell gültig und hat den Stand <strong>Dezember 2026</strong>. Durch die Weiterentwicklung von HORIZON oder aufgrund geänderter gesetzlicher bzw. behördlicher Vorgaben kann es notwendig werden, diese Datenschutzerklärung anzupassen.
-        </p>
-      </section>
-
-      <div class="legal-footer">
-        <span>HORIZON – Datenschutz</span>
+      <footer class="legal-footer">
+        <span>HORIZON · Datenschutz</span>
         <span>Stand: Dezember 2026</span>
-      </div>
+      </footer>
     </article>
   </main>
 </body>
