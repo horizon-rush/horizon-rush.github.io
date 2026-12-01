@@ -51,8 +51,10 @@
   const leaderboardListEl = document.getElementById("leaderboard-list");
 
   const settingsModal = document.getElementById("settings-modal");
-  const musicToggleBtn = document.getElementById("music-toggle");
-  const sfxToggleBtn = document.getElementById("sfx-toggle");
+  const musicVolumeSlider = document.getElementById("music-volume");
+  const musicVolLabel = document.getElementById("music-vol-label");
+  const sfxVolumeSlider = document.getElementById("sfx-volume");
+  const sfxVolLabel = document.getElementById("sfx-vol-label");
   const playerNameInput = document.getElementById("player-name-input");
   const saveNameBtn = document.getElementById("save-name-btn");
   const toastEl = document.getElementById("toast");
@@ -236,6 +238,8 @@
     lastPlayDate: "",
     musicEnabled: true,
     sfxEnabled: true,
+    musicVolume: 50,
+    sfxVolume: 50,
     rivals: [],
     unlockedCharacters: ["runner"],
     equippedCharacter: "runner",
@@ -1076,8 +1080,10 @@
   // 3. AUDIO ENGINE: DYNAMISCHE SPIELMUSIK + SFX
   // ==========================================
   let audioCtx = null;
+  let masterCompressor = null;
   let musicGain = null;
   let musicFilter = null;
+  let sfxGain = null;
   let musicStep = 0;
   let musicInterval = null;
 
@@ -1089,6 +1095,18 @@
     [196.0, 246.94, 293.66, 392.0, 293.66, 246.94, 440.0, 293.66]
   ];
 
+  function getMusicVol() {
+    return typeof saveData.musicVolume === "number"
+      ? saveData.musicVolume
+      : (saveData.musicEnabled === false ? 0 : 50);
+  }
+
+  function getSfxVol() {
+    return typeof saveData.sfxVolume === "number"
+      ? saveData.sfxVolume
+      : (saveData.sfxEnabled === false ? 0 : 50);
+  }
+
   function initAudio() {
     try {
       if (!audioCtx) {
@@ -1096,15 +1114,27 @@
         if (!AudioContext) return;
         audioCtx = new AudioContext();
 
+        masterCompressor = audioCtx.createDynamicsCompressor();
+        masterCompressor.threshold.value = -10;
+        masterCompressor.knee.value = 12;
+        masterCompressor.ratio.value = 6;
+        masterCompressor.attack.value = 0.005;
+        masterCompressor.release.value = 0.15;
+        masterCompressor.connect(audioCtx.destination);
+
         musicFilter = audioCtx.createBiquadFilter();
         musicFilter.type = "lowpass";
         musicFilter.frequency.value = 1150;
 
         musicGain = audioCtx.createGain();
-        musicGain.gain.value = saveData.musicEnabled ? 0.31 : 0.0;
-
         musicFilter.connect(musicGain);
-        musicGain.connect(audioCtx.destination);
+        musicGain.connect(masterCompressor);
+
+        sfxGain = audioCtx.createGain();
+        sfxGain.connect(masterCompressor);
+
+        updateMusicVolume();
+        updateSfxVolume();
         startMusicLoop();
       }
       if (audioCtx.state === "suspended") {
@@ -1117,15 +1147,25 @@
     try {
       if (!audioCtx || !musicGain || !musicFilter) return;
       const now = audioCtx.currentTime;
-      const targetVol = saveData.musicEnabled ? (gameState === STATE.PLAYING ? 0.31 : 0.18) : 0.0;
-      const targetFreq = gameState === STATE.PLAYING ? 1450 : 650;
-      musicGain.gain.setTargetAtTime(targetVol, now, 0.12);
-      musicFilter.frequency.setTargetAtTime(targetFreq, now, 0.2);
+      const ratio = Math.max(0, Math.min(1, getMusicVol() / 100));
+      const maxGain = gameState === STATE.PLAYING ? 1.0 : 0.62;
+      const targetVol = ratio > 0 ? ratio * maxGain : 0.0;
+      const targetFreq = gameState === STATE.PLAYING ? 1500 : 750;
+      musicGain.gain.setTargetAtTime(targetVol, now, 0.08);
+      musicFilter.frequency.setTargetAtTime(targetFreq, now, 0.18);
+    } catch (_) {}
+  }
+
+  function updateSfxVolume() {
+    try {
+      if (!audioCtx || !sfxGain) return;
+      const ratio = Math.max(0, Math.min(1, getSfxVol() / 100));
+      sfxGain.gain.setTargetAtTime(ratio * 1.15, audioCtx.currentTime, 0.04);
     } catch (_) {}
   }
 
   function playMusicNote(freq, type, duration, vol, delay = 0) {
-    if (!audioCtx || !saveData.musicEnabled || isPortraitBlocked) return;
+    if (!audioCtx || getMusicVol() <= 0 || isPortraitBlocked) return;
     try {
       const now = audioCtx.currentTime + delay;
       const osc = audioCtx.createOscillator();
@@ -1145,7 +1185,7 @@
   }
 
   function playSoftKick() {
-    if (!audioCtx || !saveData.musicEnabled || isPortraitBlocked) return;
+    if (!audioCtx || getMusicVol() <= 0 || isPortraitBlocked) return;
     try {
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -1165,7 +1205,7 @@
   function startMusicLoop() {
     if (musicInterval) return;
     musicInterval = setInterval(() => {
-      if (!audioCtx || audioCtx.state !== "running" || !saveData.musicEnabled || isPortraitBlocked) return;
+      if (!audioCtx || audioCtx.state !== "running" || getMusicVol() <= 0 || isPortraitBlocked) return;
 
       const chordIdx = Math.floor(musicStep / 8) % 4;
       const stepInChord = musicStep % 8;
@@ -1197,7 +1237,7 @@
   }
 
   function playTone({ freq = 440, endFreq = null, type = "sine", duration = 0.12, volume = 0.14, delay = 0 }) {
-    if (!saveData.sfxEnabled || !audioCtx) return;
+    if (getSfxVol() <= 0 || !audioCtx || !sfxGain) return;
     try {
       const now = audioCtx.currentTime + delay;
       const osc = audioCtx.createOscillator();
@@ -1209,13 +1249,14 @@
         osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
       }
 
-      const sfxVol = Math.min(0.9, volume * 3.5);
+      // Alle Effekte auf ein ausgeglichenes Lautstärke-Niveau bringen
+      const normalizedVol = Math.min(0.62, 0.22 + volume * 2.1);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(sfxVol, now + 0.008);
+      gain.gain.linearRampToValueAtTime(normalizedVol, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(sfxGain);
       osc.start(now);
       osc.stop(now + duration + 0.02);
     } catch (_) {}
@@ -1997,15 +2038,20 @@ let safeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
   }
 
   function syncSettingsUI() {
-    musicToggleBtn.classList.toggle("active", saveData.musicEnabled);
-    musicToggleBtn.setAttribute("aria-checked", String(saveData.musicEnabled));
+    const mVol = getMusicVol();
+    const sVol = getSfxVol();
 
-    sfxToggleBtn.classList.toggle("active", saveData.sfxEnabled);
-    sfxToggleBtn.setAttribute("aria-checked", String(saveData.sfxEnabled));
+    musicVolumeSlider.value = String(mVol);
+    musicVolLabel.textContent = mVol === 0 ? "Aus" : `${mVol}%`;
+
+    sfxVolumeSlider.value = String(sVol);
+    sfxVolLabel.textContent = sVol === 0 ? "Aus" : `${sVol}%`;
 
     if (document.activeElement !== playerNameInput) {
       playerNameInput.value = saveData.playerName || "Spieler";
     }
+    updateMusicVolume();
+    updateSfxVolume();
   }
   syncSettingsUI();
 
@@ -2197,23 +2243,35 @@ let safeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
     shareChallengeLink();
   });
 
-  musicToggleBtn.addEventListener("click", (e) => {
+  musicVolumeSlider.addEventListener("input", (e) => {
     e.stopPropagation();
     initAudio();
-    saveData.musicEnabled = !saveData.musicEnabled;
-    SFX.uiClick();
-    persistSave();
-    syncSettingsUI();
+    const val = Math.max(0, Math.min(100, parseInt(musicVolumeSlider.value, 10) || 0));
+    saveData.musicVolume = val;
+    saveData.musicEnabled = val > 0;
+    musicVolLabel.textContent = val === 0 ? "Aus" : `${val}%`;
     updateMusicVolume();
   });
 
-  sfxToggleBtn.addEventListener("click", (e) => {
+  musicVolumeSlider.addEventListener("change", (e) => {
+    e.stopPropagation();
+    persistSave();
+  });
+
+  sfxVolumeSlider.addEventListener("input", (e) => {
     e.stopPropagation();
     initAudio();
-    saveData.sfxEnabled = !saveData.sfxEnabled;
-    if (saveData.sfxEnabled) SFX.uiClick();
+    const val = Math.max(0, Math.min(100, parseInt(sfxVolumeSlider.value, 10) || 0));
+    saveData.sfxVolume = val;
+    saveData.sfxEnabled = val > 0;
+    sfxVolLabel.textContent = val === 0 ? "Aus" : `${val}%`;
+    updateSfxVolume();
+  });
+
+  sfxVolumeSlider.addEventListener("change", (e) => {
+    e.stopPropagation();
     persistSave();
-    syncSettingsUI();
+    if (saveData.sfxVolume > 0) SFX.coin(2);
   });
 
   saveNameBtn.addEventListener("click", (e) => {
