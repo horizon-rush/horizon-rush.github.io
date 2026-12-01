@@ -1281,3 +1281,68 @@ canvas {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   cursor: pointer;
 }
+
+.credit-footer {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  color: rgba(255, 255, 255, 0.36);
+}
+
+.credit-footer a {
+  color: rgba(226, 232, 240, 0.5);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.credit-footer a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.settings-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.36);
+  flex-shrink: 0;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-links a {
+  color: rgba(226, 232, 240, 0.56);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+
+.footer-links a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .credit-footer {
+    margin-top: 8px;
+  }
+  .settings-footer {
+    margin-top: 10px;
+    padding-top: 9px;
+  }
+}
