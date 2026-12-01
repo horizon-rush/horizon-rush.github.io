@@ -3,37 +3,72 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#080b14" />
+  <meta name="theme-color" content="#3b82f6" />
   <meta name="robots" content="noindex, follow" />
   <title>Impressum – HORIZON</title>
   <style>
     :root {
-      --bg-card: linear-gradient(180deg, rgba(19, 27, 48, 0.94) 0%, rgba(11, 16, 30, 0.96) 100%);
-      --bg-surface: rgba(255, 255, 255, 0.05);
-      --border-subtle: rgba(255, 255, 255, 0.12);
-      --border-strong: rgba(255, 255, 255, 0.22);
-      --text-main: #f8fafc;
-      --text-muted: rgba(226, 232, 240, 0.76);
-      --gold: #ffd166;
-      --accent: #38bdf8;
+      --ink: #0f172a;
+      --ink-soft: #334155;
+      --ink-muted: #64748b;
+      --surface: rgba(255, 255, 255, 0.9);
+      --surface-sub: rgba(241, 245, 249, 0.85);
+      --border: rgba(255, 255, 255, 0.85);
+      --border-soft: rgba(15, 23, 42, 0.08);
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --gold: #d97706;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --shadow: 0 24px 60px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.06);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       min-height: 100%;
-      background: radial-gradient(circle at 50% 0%, #162242 0%, #080b14 68%);
-      background-attachment: fixed;
-      color: var(--text-main);
+      color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
       line-height: 1.65;
+      background: linear-gradient(180deg, #3b82f6 0%, #7dd3fc 42%, #fde68a 82%, #cbd5e1 100%);
+      background-attachment: fixed;
+    }
+
+    /* Fixierte Biom-Kulisse: Stadt & Highway */
+    .biome-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .biome-sun {
+      position: absolute;
+      top: 6%;
+      right: 12%;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 251, 235, 0.95) 0%, rgba(254, 240, 138, 0.45) 38%, rgba(254, 240, 138, 0) 72%);
+    }
+
+    .biome-svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 48vh;
+      min-height: 240px;
+      display: block;
     }
 
     .legal-wrap {
-      max-width: 780px;
+      position: relative;
+      z-index: 2;
+      max-width: 840px;
       margin: 0 auto;
-      padding: max(24px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+      padding: max(22px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(56px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
     }
 
     .legal-nav {
@@ -41,94 +76,209 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 22px;
+      gap: 10px;
+      margin-bottom: 20px;
     }
 
     .nav-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      height: 38px;
-      padding: 0 16px;
+      height: 40px;
+      padding: 0 18px;
       border-radius: 999px;
-      background: rgba(11, 16, 30, 0.76);
-      border: 1px solid var(--border-strong);
-      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      color: var(--ink);
       text-decoration: none;
       font-size: 13px;
       font-weight: 700;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      transition: transform 0.12s ease, background 0.15s ease;
     }
 
     .nav-btn:hover {
-      background: rgba(28, 37, 62, 0.92);
-      border-color: rgba(255, 255, 255, 0.36);
+      background: #ffffff;
+      transform: translateY(-1px);
     }
 
     .nav-tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
     }
 
-    .nav-btn.active {
-      background: #ffffff;
-      color: #0b0f1c;
-      border-color: transparent;
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      padding: 0 15px;
+      border-radius: 999px;
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink);
+    }
+
+    .nav-tab.active {
+      background: var(--ink);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
     }
 
     .legal-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 26px;
-      padding: clamp(24px, 4vw, 40px);
-      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: clamp(24px, 4.5vw, 44px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-head {
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .eyebrow {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
       color: var(--gold);
-      margin-bottom: 8px;
+      background: var(--gold-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .biome-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
     }
 
     h1 {
-      font-size: clamp(28px, 5vw, 38px);
+      font-size: clamp(30px, 5vw, 42px);
       font-weight: 800;
-      letter-spacing: 1px;
-      line-height: 1.15;
+      letter-spacing: -0.4px;
+      line-height: 1.12;
+      color: var(--ink);
       margin-bottom: 8px;
     }
 
     .subtitle {
-      font-size: 13.5px;
-      color: var(--text-muted);
-      padding-bottom: 22px;
-      margin-bottom: 24px;
-      border-bottom: 1px solid var(--border-subtle);
+      font-size: 14.5px;
+      color: var(--ink-soft);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .info-box {
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border-soft);
+    }
+
+    .info-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .info-box p {
+      font-size: 14px;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .info-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .info-note {
+      font-size: 12.5px !important;
+      color: var(--ink-muted) !important;
+      margin-top: 8px;
     }
 
     section {
       margin-bottom: 24px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border-soft);
     }
 
     section:last-of-type {
       margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
     }
 
     h2 {
-      font-size: 15px;
+      font-size: 16.5px;
       font-weight: 800;
-      letter-spacing: 0.6px;
-      color: #ffffff;
+      color: var(--ink);
       margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
     }
 
     p {
-      font-size: 14px;
-      color: var(--text-muted);
+      font-size: 14.2px;
+      color: var(--ink-soft);
       margin-bottom: 10px;
     }
 
@@ -136,17 +286,23 @@
       margin-bottom: 0;
     }
 
-    .info-box {
-      padding: 16px 18px;
-      border-radius: 14px;
-      background: var(--bg-surface);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      font-size: 14px;
-      color: var(--text-main);
+    ul {
+      margin: 8px 0 10px 20px;
+      color: var(--ink-soft);
+      font-size: 14.2px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    strong {
+      color: var(--ink);
     }
 
     a {
       color: var(--accent);
+      font-weight: 600;
       text-decoration: none;
     }
 
@@ -157,81 +313,200 @@
     .legal-footer {
       margin-top: 28px;
       padding-top: 18px;
-      border-top: 1px solid var(--border-subtle);
+      border-top: 1px solid var(--border-soft);
       display: flex;
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      font-size: 12px;
-      color: rgba(226, 232, 240, 0.5);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 640px) {
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+      .legal-card {
+        border-radius: 22px;
+        padding: 22px 18px;
+      }
     }
   </style>
 </head>
 <body>
+  <div class="biome-backdrop" aria-hidden="true">
+    <div class="biome-sun"></div>
+    <svg class="biome-svg" viewBox="0 0 1440 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Ferne Hügel / Horizont -->
+      <path d="M0 245 Q180 185 380 230 T780 215 T1180 235 T1440 205 L1440 360 L0 360 Z" fill="#64748b" opacity="0.32" />
+      <!-- Skyline-Gebäude (Stadt-Biom) -->
+      <g fill="#334155" opacity="0.58">
+        <rect x="40" y="140" width="66" height="175" rx="3" />
+        <rect x="122" y="95" width="78" height="220" rx="3" />
+        <rect x="216" y="155" width="58" height="160" rx="3" />
+        <rect x="330" y="110" width="84" height="205" rx="3" />
+        <rect x="430" y="160" width="62" height="155" rx="3" />
+        <rect x="570" y="86" width="88" height="229" rx="3" />
+        <rect x="676" y="138" width="68" height="177" rx="3" />
+        <rect x="815" y="118" width="76" height="197" rx="3" />
+        <rect x="910" y="76" width="92" height="239" rx="3" />
+        <rect x="1020" y="148" width="64" height="167" rx="3" />
+        <rect x="1150" y="102" width="82" height="213" rx="3" />
+        <rect x="1250" y="142" width="70" height="173" rx="3" />
+        <rect x="1338" y="120" width="76" height="195" rx="3" />
+      </g>
+      <!-- Baukran wie im Stadt-Biom -->
+      <g stroke="#eab308" stroke-width="3" opacity="0.65">
+        <line x1="774" y1="310" x2="774" y2="82" />
+        <line x1="752" y1="88" x2="852" y2="88" />
+        <line x1="774" y1="70" x2="844" y2="88" stroke-width="2" />
+      </g>
+      <!-- Warme Fensterlichter -->
+      <g fill="#fef08a" opacity="0.62">
+        <rect x="138" y="118" width="8" height="10" /><rect x="158" y="118" width="8" height="10" /><rect x="178" y="118" width="8" height="10" />
+        <rect x="138" y="144" width="8" height="10" /><rect x="178" y="144" width="8" height="10" />
+        <rect x="348" y="134" width="9" height="10" /><rect x="372" y="134" width="9" height="10" /><rect x="394" y="134" width="9" height="10" />
+        <rect x="590" y="112" width="9" height="11" /><rect x="614" y="112" width="9" height="11" /><rect x="636" y="112" width="9" height="11" />
+        <rect x="590" y="140" width="9" height="11" /><rect x="636" y="140" width="9" height="11" />
+        <rect x="930" y="100" width="9" height="11" /><rect x="954" y="100" width="9" height="11" /><rect x="978" y="100" width="9" height="11" />
+        <rect x="1168" y="126" width="8" height="10" /><rect x="1192" y="126" width="8" height="10" />
+      </g>
+      <!-- Hochbrücke / Highway -->
+      <rect x="0" y="274" width="1440" height="8" fill="#1e293b" opacity="0.52" />
+      <rect x="210" y="268" width="18" height="6" rx="2" fill="#f8fafc" opacity="0.85" />
+      <rect x="640" y="268" width="18" height="6" rx="2" fill="#ef4444" opacity="0.82" />
+      <rect x="1080" y="268" width="18" height="6" rx="2" fill="#f8fafc" opacity="0.85" />
+      <!-- Straße am unteren Rand -->
+      <rect x="0" y="310" width="1440" height="50" fill="#1e293b" opacity="0.88" />
+      <rect x="0" y="310" width="1440" height="5" fill="#475569" />
+      <g fill="rgba(255,255,255,0.72)">
+        <rect x="40" y="331" width="68" height="5" rx="2.5" />
+        <rect x="210" y="331" width="68" height="5" rx="2.5" />
+        <rect x="380" y="331" width="68" height="5" rx="2.5" />
+        <rect x="550" y="331" width="68" height="5" rx="2.5" />
+        <rect x="720" y="331" width="68" height="5" rx="2.5" />
+        <rect x="890" y="331" width="68" height="5" rx="2.5" />
+        <rect x="1060" y="331" width="68" height="5" rx="2.5" />
+        <rect x="1230" y="331" width="68" height="5" rx="2.5" />
+      </g>
+    </svg>
+  </div>
+
   <main class="legal-wrap">
     <nav class="legal-nav" aria-label="Navigation">
       <a href="index.html" class="nav-btn">← Zurück zu HORIZON</a>
       <div class="nav-tabs">
-        <a href="impressum.html" class="nav-btn active" aria-current="page">Impressum</a>
-        <a href="datenschutz.html" class="nav-btn">Datenschutz</a>
+        <a href="impressum.html" class="nav-tab active" aria-current="page">Impressum</a>
+        <a href="datenschutz.html" class="nav-tab">Datenschutz</a>
       </div>
     </nav>
 
     <article class="legal-card">
-      <div class="eyebrow">RECHTLICHE ANGABEN</div>
-      <h1>Impressum</h1>
-      <p class="subtitle">Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG) sowie § 18 Abs. 2 Medienstaatsvertrag (MStV)</p>
-
-      <section>
-        <h2>Diensteanbieter &amp; Verantwortlicher</h2>
-        <div class="info-box">
-          <strong>Lukas Prehn</strong><br />
-          c/o IP-Management #6336<br />
-          Ludwig-Erhard-Straße 18<br />
-          20459 Hamburg<br />
-          Deutschland
+      <header class="hero-head">
+        <div class="badge-row">
+          <span class="eyebrow">RECHTLICHE ANGABEN</span>
+          <span class="biome-pill">🏙️ Stadt &amp; Highway</span>
         </div>
-      </section>
+        <h1>Impressum</h1>
+        <p class="subtitle">Pflichtangaben gemäß § 5 Digitale-Dienste-Gesetz (DDG) sowie § 18 Abs. 2 Medienstaatsvertrag (MStV)</p>
+      </header>
 
-      <section>
-        <h2>Kontakt</h2>
-        <p>
-          E-Mail: <a href="mailto:[DEINE-EMAIL@BEISPIEL.DE]">lukasprehn02.11+horizon@gmail.com</a>
-        </p>
-        <p>
-          Hinweis: Anfragen per E-Mail werden schnellstmöglich, in der Regel innerhalb von 24 Stunden, beantwortet.
-        </p>
-      </section>
+      <div class="contact-grid">
+        <div class="info-box">
+          <div class="info-label">Diensteanbieter &amp; Verantwortlicher</div>
+          <p><strong>Lukas Prehn</strong></p>
+          <p>
+            c/o IP-Management #6336<br />
+            Ludwig-Erhard-Straße 18<br />
+            20459 Hamburg<br />
+            Deutschland
+          </p>
+          <p class="info-note">Ladungsfähige Anschrift für Post- und Rechtssendungen.</p>
+        </div>
 
-      <section>
-        <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
-        <p>
-          Lukas Prehn<br />
-          c/o IP-Management #6336, Ludwig-Erhard-Straße 18, 20459 Hamburg
-        </p>
-      </section>
-
-      <section>
-        <h2>Verbraucherstreitbeilegung / Universalschlichtungsstelle</h2>
-        <p>
-          Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen (§ 36 VSBG).
-        </p>
-      </section>
-
-      <section>
-        <h2>Urheberrecht &amp; Inhalte</h2>
-        <p>
-          Die durch den Betreiber erstellten Inhalte, Grafiken, Spielmechaniken und der Quellcode von HORIZON unterliegen dem deutschen Urheberrecht. Eine Vervielfältigung, Bearbeitung, Verbreitung oder jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedarf der vorherigen schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.
-        </p>
-        <p>
-          Als Diensteanbieter sind wir für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Bei Bekanntwerden von entsprechenden Rechtsverletzungen werden wir betroffene Inhalte umgehend entfernen.
-        </p>
-      </section>
-
-      <div class="legal-footer">
-        <span>HORIZON – Browser-Spiel</span>
-        <span>Stand: Dezember 2026</span>
+        <div class="info-box">
+          <div class="info-label">Schnelle elektronische Kontaktaufnahme</div>
+          <p>
+            <strong>E-Mail:</strong><br />
+            <a href="mailto:lukasprehn02.11+horizon@gmail.com">lukasprehn02.11+horizon@gmail.com</a>
+          </p>
+          <p class="info-note">
+            Anfragen per E-Mail (inkl. Datenschutz- und Löschungsanfragen) werden unverzüglich, in der Regel innerhalb von 24 Stunden, bearbeitet.
+          </p>
+        </div>
       </div>
+
+      <section>
+        <h2><span class="sec-num">1</span> Geltungsbereich &amp; Art des Angebots</h2>
+        <p>
+          Dieses Impressum gilt für das kostenlose Browser-Spiel <strong>HORIZON</strong> unter der Domain <strong>horizon-rush.github.io</strong> einschließlich aller Unterseiten sowie bei Nutzung als installierte Web-App (Progressive Web App / Home-Bildschirm-Verknüpfung).
+        </p>
+        <p>
+          HORIZON ist ein rein kostenfreies Freizeit- und Hobbyprojekt ohne kostenpflichtige Inhalte, ohne In-App-Käufe, ohne Werbung und ohne Abonnements.
+        </p>
+      </section>
+
+      <section>
+        <h2><span class="sec-num">2</span> Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+        <p>
+          <strong>Lukas Prehn</strong><br />
+          c/o IP-Management #6336, Ludwig-Erhard-Straße 18, 20459 Hamburg, Deutschland
+        </p>
+      </section>
+
+      <section>
+        <h2><span class="sec-num">3</span> Haftung für eigene Inhalte &amp; Verfügbarkeit</h2>
+        <p>
+          Als Diensteanbieter sind wir für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Wir bemühen uns, alle Funktionen, Spielinhalte und Informationen sorgfältig, aktuell und fehlerfrei bereitzustellen. Eine Gewähr für die ununterbrochene technische Verfügbarkeit, Vollständigkeit oder dauerhafte Speicherung von Online-Spielständen oder Highscores wird jedoch nicht übernommen.
+        </p>
+        <p>
+          Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen sowie den Vorgaben der Verordnung (EU) 2022/2065 (Digital Services Act – DSA) bleiben hiervon unberührt. Eine entsprechende Haftung ist erst ab dem Zeitpunkt der Kenntnis einer konkreten Rechtsverletzung möglich. Bei Bekanntwerden von Rechtsverletzungen werden wir betroffene Inhalte oder Nutzerprofile umgehend entfernen.
+        </p>
+      </section>
+
+      <section>
+        <h2><span class="sec-num">4</span> Haftung für externe Links</h2>
+        <p>
+          Soweit dieses Angebot Links zu externen Websites Dritter (z. B. Datenschutzhinweise von Infrastruktur- und Hosting-Dienstleistern) enthält, haben wir auf deren Inhalte keinen Einfluss. Deshalb können wir für diese fremden Inhalte auch keine Gewähr übernehmen. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Bei Bekanntwerden von Rechtsverletzungen werden wir derartige Links umgehend entfernen.
+        </p>
+      </section>
+
+      <section>
+        <h2><span class="sec-num">5</span> Urheberrecht &amp; Nutzungsrechte</h2>
+        <p>
+          Die durch den Betreiber erstellten Inhalte, der Quellcode, das Spieldesign, die prozedural erzeugten Grafiken und Audio-Synthesen sowie sämtliche Texte auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der engen Grenzen des Urheberrechts bedürfen der vorherigen schriftlichen Zustimmung des Betreibers.
+        </p>
+        <p>
+          Downloads und Kopien dieser Seite sind nur für den privaten, nicht kommerziellen Gebrauch gestattet. Soweit Inhalte auf dieser Seite nicht vom Betreiber erstellt wurden (z. B. eingebundene Open-Source-Bibliotheken), werden die Urheberrechte und Lizenzbedingungen Dritter beachtet.
+        </p>
+      </section>
+
+      <section>
+        <h2><span class="sec-num">6</span> Verbraucherstreitbeilegung (§ 36 VSBG)</h2>
+        <p>
+          Wir sind weder bereit noch verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen (§ 36 Verbraucherstreitbeilegungsgesetz – VSBG).
+        </p>
+      </section>
+
+      <section>
+        <h2><span class="sec-num">7</span> Widerspruch gegen Werbe-E-Mails</h2>
+        <p>
+          Der Nutzung der im Rahmen der Impressumspflicht veröffentlichten Kontaktdaten zur Übersendung von nicht ausdrücklich angeforderter Werbung, Spam-E-Mails oder Informationsmaterialien wird hiermit ausdrücklich widersprochen. Der Betreiber behält sich rechtliche Schritte im Falle der unverlangten Zusendung von Werbeinformationen vor.
+        </p>
+      </section>
+
+      <section>
+        <h2><span class="sec-num">8</span> Datenschutz</h2>
+        <p>
+          Ausführliche Informationen zur Verarbeitung personenbezogener Daten, zu lokalen Browser-Speichern, Online-Funktionen (Supabase) sowie zu deinen Rechten nach der DSGVO findest du in unserer <a href="datenschutz.html">Datenschutzerklärung</a>.
+        </p>
+      </section>
+
+      <footer class="legal-footer">
+        <span>HORIZON · by Lukas Prehn</span>
+        <span>Stand: Dezember 2026</span>
+      </footer>
     </article>
   </main>
 </body>
