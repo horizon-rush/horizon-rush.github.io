@@ -9,52 +9,59 @@
   <style>
     :root {
       --ink: #0f172a;
-      --ink-soft: #334155;
-      --ink-muted: #64748b;
-      --surface: rgba(255, 255, 255, 0.92);
-      --surface-card: rgba(248, 250, 252, 0.92);
-      --surface-white: #ffffff;
-      --border: rgba(255, 255, 255, 0.9);
-      --border-soft: rgba(15, 23, 42, 0.08);
-      --border-mid: rgba(15, 23, 42, 0.13);
-      --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.1);
-      --gold: #b45309;
-      --gold-soft: rgba(245, 158, 11, 0.14);
-      --shadow: 0 24px 60px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.06);
+      --ink-soft: #1e293b;
+      --ink-muted: #475569;
+      --glass: rgba(255, 255, 255, 0.68);
+      --glass-soft: rgba(255, 255, 255, 0.42);
+      --glass-strong: rgba(255, 255, 255, 0.78);
+      --border-glass: rgba(255, 255, 255, 0.75);
+      --divider: rgba(15, 23, 42, 0.1);
+      --accent: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.13);
+      --gold: #92400e;
+      --gold-soft: rgba(245, 158, 11, 0.18);
+      --shadow: 0 24px 60px rgba(15, 23, 42, 0.14), 0 4px 16px rgba(15, 23, 42, 0.05);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      background: #3b82f6;
+    }
 
-    html, body {
-      min-height: 100%;
+    body {
+      min-height: 100dvh;
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
-      line-height: 1.65;
-      background: linear-gradient(180deg, #3b82f6 0%, #7dd3fc 42%, #fde68a 82%, #cbd5e1 100%);
-      background-attachment: fixed;
+      line-height: 1.68;
+      background: transparent;
+      overflow-x: hidden;
     }
 
-    /* Fixierte Biom-Kulisse: Stadt & Highway */
+    /* Vollständig fixierter Hintergrund (Desktop, iOS & Android) */
     .biome-backdrop {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
+      background: linear-gradient(180deg, #3b82f6 0%, #7dd3fc 42%, #fde68a 82%, #cbd5e1 100%);
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
     }
 
     .biome-sun {
       position: absolute;
-      top: 6%;
-      right: 12%;
-      width: 220px;
-      height: 220px;
+      top: 5%;
+      right: 10%;
+      width: 240px;
+      height: 240px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 251, 235, 0.95) 0%, rgba(254, 240, 138, 0.45) 38%, rgba(254, 240, 138, 0) 72%);
+      background: radial-gradient(circle, rgba(255, 251, 235, 0.96) 0%, rgba(254, 240, 138, 0.48) 38%, rgba(254, 240, 138, 0) 72%);
     }
 
     .biome-svg {
@@ -62,17 +69,17 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 48vh;
-      min-height: 240px;
+      height: 52%;
+      min-height: 260px;
       display: block;
     }
 
     .legal-wrap {
       position: relative;
       z-index: 2;
-      max-width: 880px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: max(22px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(56px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+      padding: max(20px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(52px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
     }
 
     /* Obere Navigationsleiste */
@@ -82,20 +89,21 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .nav-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       height: 40px;
       padding: 0 18px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.82);
+      background: var(--glass-strong);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-glass);
       color: var(--ink);
       text-decoration: none;
       font-size: 13px;
@@ -105,25 +113,26 @@
     }
 
     .nav-btn:hover {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.95);
       transform: translateY(-1px);
       text-decoration: none;
     }
 
     .nav-tabs {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       padding: 4px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.56);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-glass);
     }
 
     .nav-tab {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       height: 32px;
       padding: 0 16px;
       border-radius: 999px;
@@ -142,14 +151,14 @@
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
     }
 
-    /* Hauptkarte */
-    .legal-card {
-      background: var(--surface);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid var(--border);
+    /* Luftige, transparente Haupt-Glasscheibe */
+    .legal-sheet {
+      background: var(--glass);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      border: 1px solid var(--border-glass);
       border-radius: 28px;
-      padding: clamp(24px, 4.5vw, 44px);
+      padding: clamp(26px, 4.5vw, 48px);
       box-shadow: var(--shadow);
     }
 
@@ -207,13 +216,50 @@
       color: var(--ink-soft);
     }
 
-    /* Zentrierte Schnellnavigation im symmetrischen Raster */
-    .toc-box {
+    /* Kontakt-Zeile (dezent & durchscheinend) */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .info-box {
       padding: 18px 20px;
-      border-radius: 20px;
-      background: var(--surface-card);
-      border: 1px solid var(--border-soft);
-      margin-bottom: 28px;
+      border-radius: 18px;
+      background: var(--glass-soft);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .info-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .info-box p {
+      font-size: 14px;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .info-box p:last-child { margin-bottom: 0; }
+
+    .info-note {
+      font-size: 12.5px !important;
+      color: var(--ink-muted) !important;
+      margin-top: 8px;
+    }
+
+    /* Zentrierte Schnellnavigation */
+    .toc-box {
+      padding: 18px 0 24px;
+      margin-bottom: 8px;
+      border-top: 1px solid var(--divider);
+      border-bottom: 1px solid var(--divider);
       text-align: center;
     }
 
@@ -240,21 +286,21 @@
       min-height: 38px;
       padding: 7px 10px;
       border-radius: 11px;
-      background: var(--surface-white);
-      border: 1px solid var(--border-soft);
+      background: var(--glass-soft);
+      border: 1px solid rgba(255, 255, 255, 0.72);
       color: var(--ink-soft);
       font-size: 12.5px;
       font-weight: 600;
       text-decoration: none;
       text-align: center;
-      transition: border-color 0.15s ease, color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.12s ease;
     }
 
     .toc-link:hover {
+      background: rgba(255, 255, 255, 0.82);
       border-color: var(--accent);
       color: var(--accent);
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.1);
       text-decoration: none;
     }
 
@@ -265,117 +311,69 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Kontakt-Karten oben */
-    .contact-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 28px;
+    /* Luftige Abschnitte ohne einzelne Kästen */
+    .legal-sec {
+      padding: 26px 0;
+      border-bottom: 1px solid var(--divider);
+      scroll-margin-top: 18px;
     }
 
-    .info-box {
-      padding: 20px 22px;
-      border-radius: 18px;
-      background: var(--surface-white);
-      border: 1px solid var(--border-soft);
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
-    }
-
-    .info-label {
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    .info-box p {
-      font-size: 14px;
-      color: var(--ink);
-      margin-bottom: 6px;
-    }
-
-    .info-box p:last-child { margin-bottom: 0; }
-
-    .info-note {
-      font-size: 12.5px !important;
-      color: var(--ink-muted) !important;
-      margin-top: 8px;
-    }
-
-    /* Einheitliche Abschnittskarten */
-    .sections-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .sec-card {
-      padding: 22px 24px;
-      border-radius: 18px;
-      background: var(--surface-white);
-      border: 1px solid var(--border-soft);
-      scroll-margin-top: 20px;
+    .legal-sec:last-of-type {
+      border-bottom: none;
+      padding-bottom: 10px;
     }
 
     .sec-head {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 12px;
     }
 
     .sec-num {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 30px;
-      height: 30px;
+      min-width: 28px;
+      height: 28px;
       padding: 0 7px;
-      border-radius: 9px;
+      border-radius: 8px;
       background: var(--accent-soft);
       color: var(--accent);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
 
     h2 {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
       color: var(--ink);
-      letter-spacing: -0.1px;
+      letter-spacing: -0.15px;
     }
 
     p {
-      font-size: 14px;
+      font-size: 14.3px;
       color: var(--ink-soft);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     p:last-child { margin-bottom: 0; }
 
-    /* Strukturierte Fakten-Zeilen */
+    /* Offene Key-Value-Zeilen mit feinen Trennlinien */
     .meta-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
       margin-top: 12px;
+      border-top: 1px solid var(--divider);
     }
 
     .meta-item {
       display: grid;
-      grid-template-columns: 165px minmax(0, 1fr);
+      grid-template-columns: 175px minmax(0, 1fr);
       gap: 12px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: var(--surface-card);
-      border: 1px solid var(--border-soft);
-      font-size: 13.5px;
+      padding: 11px 4px;
+      border-bottom: 1px solid var(--divider);
+      font-size: 13.8px;
     }
 
     .meta-key {
@@ -393,17 +391,18 @@
       color: var(--accent);
       font-weight: 600;
       text-decoration: none;
+      word-break: break-word;
     }
 
     a:hover { text-decoration: underline; }
 
-    /* Querverweis-Banner zum Datenschutz */
+    /* Querverweis zum Datenschutz */
     .cross-link-box {
-      margin-top: 22px;
-      padding: 18px 22px;
+      margin-top: 24px;
+      padding: 18px 20px;
       border-radius: 18px;
-      background: rgba(2, 132, 199, 0.08);
-      border: 1px solid rgba(2, 132, 199, 0.24);
+      background: rgba(2, 132, 199, 0.11);
+      border: 1px solid rgba(2, 132, 199, 0.25);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -412,7 +411,7 @@
     }
 
     .cross-link-box p {
-      font-size: 13.5px;
+      font-size: 13.8px;
       color: var(--ink-soft);
       margin: 0;
     }
@@ -420,9 +419,10 @@
     .cross-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      height: 36px;
-      padding: 0 16px;
+      height: 38px;
+      padding: 0 18px;
       border-radius: 999px;
       background: var(--ink);
       color: #ffffff !important;
@@ -437,7 +437,7 @@
     .legal-footer {
       margin-top: 26px;
       padding-top: 18px;
-      border-top: 1px solid var(--border-soft);
+      border-top: 1px solid var(--divider);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -454,60 +454,88 @@
     }
 
     @media (max-width: 540px) {
-      .legal-card { border-radius: 22px; padding: 22px 16px; }
-      .sec-card { padding: 18px 16px; }
+      .legal-wrap {
+        padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(42px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      }
+      .legal-nav {
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .nav-btn {
+        flex: 1 1 auto;
+        height: 38px;
+        padding: 0 14px;
+        font-size: 12.5px;
+      }
+      .nav-tabs {
+        width: 100%;
+        justify-content: center;
+      }
+      .nav-tab {
+        flex: 1;
+      }
+      .legal-sheet {
+        border-radius: 22px;
+        padding: 24px 18px;
+      }
+      .legal-sec {
+        padding: 22px 0;
+      }
+      .cross-btn {
+        width: 100%;
+      }
     }
   </style>
 </head>
 <body id="top">
   <div class="biome-backdrop" aria-hidden="true">
     <div class="biome-sun"></div>
-    <svg class="biome-svg" viewBox="0 0 1440 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M0 245 Q180 185 380 230 T780 215 T1180 235 T1440 205 L1440 360 L0 360 Z" fill="#64748b" opacity="0.32" />
-      <g fill="#334155" opacity="0.58">
-        <rect x="40" y="140" width="66" height="175" rx="3" />
-        <rect x="122" y="95" width="78" height="220" rx="3" />
-        <rect x="216" y="155" width="58" height="160" rx="3" />
-        <rect x="330" y="110" width="84" height="205" rx="3" />
-        <rect x="430" y="160" width="62" height="155" rx="3" />
-        <rect x="570" y="86" width="88" height="229" rx="3" />
-        <rect x="676" y="138" width="68" height="177" rx="3" />
-        <rect x="815" y="118" width="76" height="197" rx="3" />
-        <rect x="910" y="76" width="92" height="239" rx="3" />
-        <rect x="1020" y="148" width="64" height="167" rx="3" />
-        <rect x="1150" y="102" width="82" height="213" rx="3" />
-        <rect x="1250" y="142" width="70" height="173" rx="3" />
-        <rect x="1338" y="120" width="76" height="195" rx="3" />
+    <svg class="biome-svg" viewBox="0 0 1440 380" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 265 Q180 205 380 250 T780 235 T1180 255 T1440 225 L1440 380 L0 380 Z" fill="#64748b" opacity="0.32" />
+      <g fill="#334155" opacity="0.62">
+        <rect x="40" y="160" width="66" height="175" rx="3" />
+        <rect x="122" y="115" width="78" height="220" rx="3" />
+        <rect x="216" y="175" width="58" height="160" rx="3" />
+        <rect x="330" y="130" width="84" height="205" rx="3" />
+        <rect x="430" y="180" width="62" height="155" rx="3" />
+        <rect x="570" y="106" width="88" height="229" rx="3" />
+        <rect x="676" y="158" width="68" height="177" rx="3" />
+        <rect x="815" y="138" width="76" height="197" rx="3" />
+        <rect x="910" y="96" width="92" height="239" rx="3" />
+        <rect x="1020" y="168" width="64" height="167" rx="3" />
+        <rect x="1150" y="122" width="82" height="213" rx="3" />
+        <rect x="1250" y="162" width="70" height="173" rx="3" />
+        <rect x="1338" y="140" width="76" height="195" rx="3" />
       </g>
-      <g stroke="#eab308" stroke-width="3" opacity="0.65">
-        <line x1="774" y1="310" x2="774" y2="82" />
-        <line x1="752" y1="88" x2="852" y2="88" />
-        <line x1="774" y1="70" x2="844" y2="88" stroke-width="2" />
+      <g stroke="#eab308" stroke-width="3" opacity="0.72">
+        <line x1="774" y1="330" x2="774" y2="102" />
+        <line x1="752" y1="108" x2="852" y2="108" />
+        <line x1="774" y1="90" x2="844" y2="108" stroke-width="2" />
       </g>
-      <g fill="#fef08a" opacity="0.62">
-        <rect x="138" y="118" width="8" height="10" /><rect x="158" y="118" width="8" height="10" /><rect x="178" y="118" width="8" height="10" />
-        <rect x="138" y="144" width="8" height="10" /><rect x="178" y="144" width="8" height="10" />
-        <rect x="348" y="134" width="9" height="10" /><rect x="372" y="134" width="9" height="10" /><rect x="394" y="134" width="9" height="10" />
-        <rect x="590" y="112" width="9" height="11" /><rect x="614" y="112" width="9" height="11" /><rect x="636" y="112" width="9" height="11" />
-        <rect x="590" y="140" width="9" height="11" /><rect x="636" y="140" width="9" height="11" />
-        <rect x="930" y="100" width="9" height="11" /><rect x="954" y="100" width="9" height="11" /><rect x="978" y="100" width="9" height="11" />
-        <rect x="1168" y="126" width="8" height="10" /><rect x="1192" y="126" width="8" height="10" />
+      <g fill="#fef08a" opacity="0.7">
+        <rect x="138" y="138" width="8" height="10" /><rect x="158" y="138" width="8" height="10" /><rect x="178" y="138" width="8" height="10" />
+        <rect x="138" y="164" width="8" height="10" /><rect x="178" y="164" width="8" height="10" />
+        <rect x="348" y="154" width="9" height="10" /><rect x="372" y="154" width="9" height="10" /><rect x="394" y="154" width="9" height="10" />
+        <rect x="590" y="132" width="9" height="11" /><rect x="614" y="132" width="9" height="11" /><rect x="636" y="132" width="9" height="11" />
+        <rect x="590" y="160" width="9" height="11" /><rect x="636" y="160" width="9" height="11" />
+        <rect x="930" y="120" width="9" height="11" /><rect x="954" y="120" width="9" height="11" /><rect x="978" y="120" width="9" height="11" />
+        <rect x="1168" y="146" width="8" height="10" /><rect x="1192" y="146" width="8" height="10" />
       </g>
-      <rect x="0" y="274" width="1440" height="8" fill="#1e293b" opacity="0.52" />
-      <rect x="210" y="268" width="18" height="6" rx="2" fill="#f8fafc" opacity="0.85" />
-      <rect x="640" y="268" width="18" height="6" rx="2" fill="#ef4444" opacity="0.82" />
-      <rect x="1080" y="268" width="18" height="6" rx="2" fill="#f8fafc" opacity="0.85" />
-      <rect x="0" y="310" width="1440" height="50" fill="#1e293b" opacity="0.88" />
-      <rect x="0" y="310" width="1440" height="5" fill="#475569" />
-      <g fill="rgba(255,255,255,0.72)">
-        <rect x="40" y="331" width="68" height="5" rx="2.5" />
-        <rect x="210" y="331" width="68" height="5" rx="2.5" />
-        <rect x="380" y="331" width="68" height="5" rx="2.5" />
-        <rect x="550" y="331" width="68" height="5" rx="2.5" />
-        <rect x="720" y="331" width="68" height="5" rx="2.5" />
-        <rect x="890" y="331" width="68" height="5" rx="2.5" />
-        <rect x="1060" y="331" width="68" height="5" rx="2.5" />
-        <rect x="1230" y="331" width="68" height="5" rx="2.5" />
+      <rect x="0" y="294" width="1440" height="8" fill="#1e293b" opacity="0.54" />
+      <rect x="210" y="288" width="18" height="6" rx="2" fill="#f8fafc" opacity="0.88" />
+      <rect x="640" y="288" width="18" height="6" rx="2" fill="#ef4444" opacity="0.86" />
+      <rect x="1080" y="288" width="18" height="6" rx="2" fill="#f8fafc" opacity="0.88" />
+      <rect x="0" y="330" width="1440" height="50" fill="#1e293b" opacity="0.9" />
+      <rect x="0" y="330" width="1440" height="5" fill="#475569" />
+      <g fill="rgba(255,255,255,0.75)">
+        <rect x="40" y="351" width="68" height="5" rx="2.5" />
+        <rect x="210" y="351" width="68" height="5" rx="2.5" />
+        <rect x="380" y="351" width="68" height="5" rx="2.5" />
+        <rect x="550" y="351" width="68" height="5" rx="2.5" />
+        <rect x="720" y="351" width="68" height="5" rx="2.5" />
+        <rect x="890" y="351" width="68" height="5" rx="2.5" />
+        <rect x="1060" y="351" width="68" height="5" rx="2.5" />
+        <rect x="1230" y="351" width="68" height="5" rx="2.5" />
       </g>
     </svg>
   </div>
@@ -521,7 +549,7 @@
       </div>
     </nav>
 
-    <article class="legal-card">
+    <article class="legal-sheet">
       <header class="hero-head">
         <div class="badge-row">
           <span class="eyebrow">RECHTLICHE ANGABEN</span>
@@ -567,97 +595,95 @@
         </div>
       </nav>
 
-      <div class="sections-stack">
-        <section id="geltungsbereich" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">01</span>
-            <h2>Geltungsbereich &amp; Art des Angebots</h2>
+      <section id="geltungsbereich" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">01</span>
+          <h2>Geltungsbereich &amp; Art des Angebots</h2>
+        </div>
+        <p>
+          Dieses Impressum gilt für das kostenlose Browser-Spiel <strong>HORIZON</strong> einschließlich aller Unterseiten sowie bei Nutzung als installierte Web-App (Progressive Web App / Home-Bildschirm-Verknüpfung).
+        </p>
+        <div class="meta-list">
+          <div class="meta-item">
+            <div class="meta-key">Domain</div>
+            <div class="meta-val"><strong>horizon-rush.github.io</strong></div>
           </div>
-          <p>
-            Dieses Impressum gilt für das kostenlose Browser-Spiel <strong>HORIZON</strong> einschließlich aller Unterseiten sowie bei Nutzung als installierte Web-App (Progressive Web App / Home-Bildschirm-Verknüpfung).
-          </p>
-          <div class="meta-list">
-            <div class="meta-item">
-              <div class="meta-key">Domain</div>
-              <div class="meta-val"><strong>horizon-rush.github.io</strong></div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Nutzungsmodell</div>
-              <div class="meta-val">Rein kostenfreies Freizeit- und Hobbyprojekt ohne kostenpflichtige Inhalte, ohne In-App-Käufe, ohne Werbung und ohne Abonnements.</div>
-            </div>
+          <div class="meta-item">
+            <div class="meta-key">Nutzungsmodell</div>
+            <div class="meta-val">Rein kostenfreies Freizeit- und Hobbyprojekt ohne kostenpflichtige Inhalte, ohne In-App-Käufe, ohne Werbung und ohne Abonnements.</div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="verantwortung" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">02</span>
-            <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+      <section id="verantwortung" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">02</span>
+          <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+        </div>
+        <div class="meta-list">
+          <div class="meta-item">
+            <div class="meta-key">Name</div>
+            <div class="meta-val"><strong>Lukas Prehn</strong></div>
           </div>
-          <div class="meta-list">
-            <div class="meta-item">
-              <div class="meta-key">Name</div>
-              <div class="meta-val"><strong>Lukas Prehn</strong></div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Anschrift</div>
-              <div class="meta-val">c/o IP-Management #6336, Ludwig-Erhard-Straße 18, 20459 Hamburg, Deutschland</div>
-            </div>
+          <div class="meta-item">
+            <div class="meta-key">Anschrift</div>
+            <div class="meta-val">c/o IP-Management #6336, Ludwig-Erhard-Straße 18, 20459 Hamburg, Deutschland</div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="haftung-inhalte" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">03</span>
-            <h2>Haftung für eigene Inhalte &amp; Verfügbarkeit</h2>
-          </div>
-          <p>
-            Als Diensteanbieter sind wir für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Wir bemühen uns, alle Spielfunktionen und Informationen sorgfältig und fehlerfrei bereitzustellen. Eine Gewähr für die ununterbrochene technische Verfügbarkeit, Vollständigkeit oder dauerhafte Speicherung von Online-Spielständen oder Highscores wird jedoch nicht übernommen.
-          </p>
-          <p>
-            Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen sowie der Verordnung (EU) 2022/2065 (Digital Services Act – DSA) bleiben hiervon unberührt. Eine entsprechende Haftung ist erst ab dem Zeitpunkt der Kenntnis einer konkreten Rechtsverletzung möglich. Bei Bekanntwerden von Rechtsverletzungen entfernen wir betroffene Inhalte oder Profile umgehend.
-          </p>
-        </section>
+      <section id="haftung-inhalte" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">03</span>
+          <h2>Haftung für eigene Inhalte &amp; Verfügbarkeit</h2>
+        </div>
+        <p>
+          Als Diensteanbieter sind wir für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Wir bemühen uns, alle Spielfunktionen und Informationen sorgfältig und fehlerfrei bereitzustellen. Eine Gewähr für die ununterbrochene technische Verfügbarkeit, Vollständigkeit oder dauerhafte Speicherung von Online-Spielständen oder Highscores wird jedoch nicht übernommen.
+        </p>
+        <p>
+          Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen sowie der Verordnung (EU) 2022/2065 (Digital Services Act – DSA) bleiben hiervon unberührt. Eine entsprechende Haftung ist erst ab dem Zeitpunkt der Kenntnis einer konkreten Rechtsverletzung möglich. Bei Bekanntwerden von Rechtsverletzungen entfernen wir betroffene Inhalte oder Profile umgehend.
+        </p>
+      </section>
 
-        <section id="haftung-links" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">04</span>
-            <h2>Haftung für externe Links</h2>
-          </div>
-          <p>
-            Soweit dieses Angebot Links zu externen Websites Dritter (z. B. Datenschutzhinweise von Hosting- oder Infrastruktur-Dienstleistern) enthält, haben wir auf deren Inhalte keinen Einfluss und übernehmen hierfür keine Gewähr. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Bei Bekanntwerden von Rechtsverletzungen entfernen wir entsprechende Links umgehend.
-          </p>
-        </section>
+      <section id="haftung-links" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">04</span>
+          <h2>Haftung für externe Links</h2>
+        </div>
+        <p>
+          Soweit dieses Angebot Links zu externen Websites Dritter (z. B. Datenschutzhinweise von Hosting- oder Infrastruktur-Dienstleistern) enthält, haben wir auf deren Inhalte keinen Einfluss und übernehmen hierfür keine Gewähr. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Bei Bekanntwerden von Rechtsverletzungen entfernen wir entsprechende Links umgehend.
+        </p>
+      </section>
 
-        <section id="urheberrecht" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">05</span>
-            <h2>Urheberrecht &amp; Nutzungsrechte</h2>
-          </div>
-          <p>
-            Die durch den Betreiber erstellten Inhalte, der Quellcode, das Spieldesign, die prozedural erzeugten Grafiken und Audio-Synthesen sowie sämtliche Texte auf diesen Seiten unterliegen dem deutschen Urheberrecht. Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen der vorherigen schriftlichen Zustimmung des Betreibers.
-          </p>
-          <p>
-            Downloads und Kopien dieser Seite sind nur für den privaten, nicht kommerziellen Gebrauch gestattet. Soweit Inhalte nicht vom Betreiber erstellt wurden (z. B. eingebundene Open-Source-Bibliotheken), werden die Urheberrechte und Lizenzbedingungen Dritter beachtet.
-          </p>
-        </section>
+      <section id="urheberrecht" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">05</span>
+          <h2>Urheberrecht &amp; Nutzungsrechte</h2>
+        </div>
+        <p>
+          Die durch den Betreiber erstellten Inhalte, der Quellcode, das Spieldesign, die prozedural erzeugten Grafiken und Audio-Synthesen sowie sämtliche Texte auf diesen Seiten unterliegen dem deutschen Urheberrecht. Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen der vorherigen schriftlichen Zustimmung des Betreibers.
+        </p>
+        <p>
+          Downloads und Kopien dieser Seite sind nur für den privaten, nicht kommerziellen Gebrauch gestattet. Soweit Inhalte nicht vom Betreiber erstellt wurden (z. B. eingebundene Open-Source-Bibliotheken), werden die Urheberrechte und Lizenzbedingungen Dritter beachtet.
+        </p>
+      </section>
 
-        <section id="streitbeilegung" class="sec-card">
-          <div class="sec-head">
-            <span class="sec-num">06</span>
-            <h2>Verbraucherstreitbeilegung &amp; Werbewiderspruch</h2>
+      <section id="streitbeilegung" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">06</span>
+          <h2>Verbraucherstreitbeilegung &amp; Werbewiderspruch</h2>
+        </div>
+        <div class="meta-list">
+          <div class="meta-item">
+            <div class="meta-key">Streitbeilegung (§ 36 VSBG)</div>
+            <div class="meta-val">Wir sind weder bereit noch verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</div>
           </div>
-          <div class="meta-list">
-            <div class="meta-item">
-              <div class="meta-key">Streitbeilegung (§ 36 VSBG)</div>
-              <div class="meta-val">Wir sind weder bereit noch verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-key">Werbewiderspruch</div>
-              <div class="meta-val">Der Nutzung der hier veröffentlichten Kontaktdaten zur Übersendung nicht ausdrücklich angeforderter Werbung oder Spam-E-Mails wird ausdrücklich widersprochen. Rechtliche Schritte im Falle unverlangter Zusendungen bleiben vorbehalten.</div>
-            </div>
+          <div class="meta-item">
+            <div class="meta-key">Werbewiderspruch</div>
+            <div class="meta-val">Der Nutzung der hier veröffentlichten Kontaktdaten zur Übersendung nicht ausdrücklich angeforderter Werbung oder Spam-E-Mails wird ausdrücklich widersprochen. Rechtliche Schritte im Falle unverlangter Zusendungen bleiben vorbehalten.</div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       <div class="cross-link-box">
         <p><strong>Informationen zum Datenschutz:</strong> Alle Details zu lokalen Browser-Speichern, Supabase und deinen DSGVO-Rechten.</p>
