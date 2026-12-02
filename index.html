@@ -7,12 +7,12 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#061224" />
+  <meta name="theme-color" content="#081224" />
   <meta name="apple-mobile-web-app-title" content="HORIZON" />
-  <meta name="description" content="HORIZON von LP-SWIM – Tauche vom Freibad-Horizont bis in 11 km Tiefe, sammle Perlen und erspiele dir Aktionsrabatte." />
+  <meta name="description" content="HORIZON von LP-SWIM – Weite Horizonte, Küste & Wasser, steigender Anspruch und echte Aktions-Ranglisten." />
   <link rel="manifest" href="manifest.json" />
   <title>HORIZON · LP-SWIM</title>
-  <link rel="stylesheet" href="style.css?v=3.0.0" />
+  <link rel="stylesheet" href="style.css?v=4.0.0" />
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -95,13 +95,13 @@
   <div id="overlay" class="overlay">
     <div class="panel panel-start" id="start-panel">
       <div class="panel-main">
-        <div class="eyebrow">LP-SWIM EDITION · VOM BECKEN BIS 11 KM TIEFE</div>
+        <div class="eyebrow">LP-SWIM · WEITE HORIZONTE</div>
         <h1 class="title">HORIZON</h1>
 
         <div class="controls-pills">
           <span class="pill">Kurz tippen · flach</span>
           <span class="pill">Halten · hoch</span>
-          <span class="pill">Oben · drunter durch</span>
+          <span class="pill">Obere Gefahr · unten bleiben</span>
         </div>
 
         <div id="season-banner" class="season-banner hidden"></div>
@@ -111,17 +111,16 @@
 
       <div class="panel-side">
         <div id="quick-name-box" class="quick-name-box hidden">
-          <label for="quick-name-input" class="quick-name-label">Dein Pseudonym für die Rangliste</label>
-          <input id="quick-name-input" type="text" maxlength="14" placeholder="z. B. Schwimmprofi" autocomplete="off" spellcheck="false" />
+          <label for="quick-name-input" class="quick-name-label">Dein Name für die Rangliste</label>
+          <input id="quick-name-input" type="text" maxlength="14" placeholder="z. B. Schwimmfan" autocomplete="off" spellcheck="false" />
         </div>
 
         <div class="actions">
           <button id="start-btn" type="button" class="btn btn-primary">SPIELEN</button>
           <div class="btn-row">
-            <button id="open-shop-start" type="button" class="btn btn-secondary">Ausrüstung</button>
             <button id="open-lb-start" type="button" class="btn btn-secondary">Rangliste</button>
+            <button id="open-set-start" type="button" class="btn btn-secondary">Ton &amp; Name</button>
           </div>
-          <button id="open-set-start" type="button" class="btn btn-ghost">Ton &amp; Spielername</button>
         </div>
 
         <div class="credit-footer">
@@ -136,19 +135,18 @@
 
     <div class="panel panel-gameover hidden" id="gameover-panel">
       <div class="panel-main">
-        <div class="eyebrow" id="go-badge">FREIBAD &amp; BECKEN</div>
+        <div class="eyebrow" id="go-badge">SONNIGER HORIZONT</div>
         <h2 class="score-big" id="go-score">0 m</h2>
         <p class="score-sub" id="go-record-diff">Noch 0 m bis zum Rekord</p>
         <div id="go-season-status" class="season-banner hidden"></div>
 
         <div class="journey-box">
           <div class="journey-labels">
-            <span>Becken</span>
-            <span>Sand</span>
-            <span>Riff</span>
-            <span>Wracks</span>
-            <span>Nacht</span>
-            <span>11 km</span>
+            <span>Strand</span>
+            <span>Hafen</span>
+            <span>Leuchtturm</span>
+            <span>Abend</span>
+            <span>Nordlicht</span>
           </div>
           <div class="journey-track">
             <div class="journey-fill" id="journey-fill"></div>
@@ -188,43 +186,14 @@
           <button id="restart-btn" type="button" class="btn btn-primary">NOCHMAL SPIELEN</button>
           <div class="btn-row">
             <button id="share-challenge-btn" type="button" class="btn btn-accent">Herausfordern</button>
-            <button id="open-shop-go" type="button" class="btn btn-secondary">Ausrüstung</button>
+            <button id="open-lb-go" type="button" class="btn btn-secondary">Rangliste</button>
           </div>
-          <button id="open-lb-go" type="button" class="btn btn-ghost">Rangliste ansehen</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- AUSRÜSTUNG -->
-  <div id="shop-modal" class="overlay modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
-    <div class="panel modal-panel">
-      <div class="modal-header">
-        <div>
-          <h3 id="shop-title">AUSRÜSTUNG</h3>
-          <p class="modal-sub">6 Boden-Tiere mit eigenem Sprungstil, plus Farben und Wasserspuren – alle mit fairer, gleicher Physik.</p>
-        </div>
-        <button id="close-shop" type="button" class="close-btn" aria-label="Schließen">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-
-      <div class="shop-tabs">
-        <button type="button" class="tab-btn active" data-tab="characters">Tier</button>
-        <button type="button" class="tab-btn" data-tab="colors">Farbe</button>
-        <button type="button" class="tab-btn" data-tab="trails">Spur</button>
-      </div>
-
-      <div class="modal-scroll">
-        <div class="grid" id="shop-grid"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GLOBALE UNENDLICHE RANGLISTE -->
+  <!-- RANGLISTE (UNENDLICHE SEITEN & FREUNDE) -->
   <div id="leaderboard-modal" class="overlay modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lb-title">
     <div class="panel modal-panel">
       <div class="modal-header">
@@ -274,7 +243,7 @@
       <div class="modal-header">
         <div>
           <h3 id="settings-title">EINSTELLUNGEN</h3>
-          <p class="modal-sub">Audio und Spielername für die globale Rangliste.</p>
+          <p class="modal-sub">Audio und Spielername für die Rangliste.</p>
         </div>
         <button id="close-settings" type="button" class="close-btn" aria-label="Schließen">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -290,7 +259,7 @@
             <div class="volume-head">
               <div class="setting-info">
                 <div class="setting-title">Spielmusik</div>
-                <div class="setting-sub">Dynamischer Soundtrack, der mit der Tiefe ruhiger wird</div>
+                <div class="setting-sub">Dynamischer Soundtrack im Hintergrund</div>
               </div>
               <span id="music-vol-label" class="vol-badge">50%</span>
             </div>
@@ -320,17 +289,17 @@
           <div class="setting-row column rules-box">
             <div class="setting-title">Regeln &amp; Steuerung</div>
             <ul class="rules-list">
-              <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Hohe Schwimm-Hindernisse (Ringe, Rochen, Quallen, Drohnen) = am Boden bleiben und drunter durch.</li>
-              <li><strong>Etappen-Risiko (Perlen):</strong> Alle <strong>250 m</strong> wird eine Tauch-Etappe gesichert. Erst dann werden gesammelte Perlen dauerhaft gutgeschrieben – scheiterst du vorher, verlierst du die Beute der laufenden Etappe.</li>
-              <li><strong>Power-Ups:</strong> ⚡ Tauch-Scooter / Mini-U-Boot (immun &amp; räumt Hindernisse weg) · 🧲 Perlen-Magnet · 🛡️ Luftblasen-Schild (1 Treffer frei).</li>
-              <li><strong>LP-SWIM Aktionen &amp; Fairness:</strong> Alle Tiere haben identische Sprungphysik. Online-Läufe werden serverseitig auf Plausibilität geprüft.</li>
+              <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Obere Gefahren (Bojen, Seile, Drohnen) = unten am Boden bleiben und drunter durch.</li>
+              <li><strong>Etappen-Risiko (Perlen):</strong> Alle <strong>250 m</strong> wird eine Etappe gesichert. Nur gesicherte Perlen bleiben bei einem Sturz dauerhaft erhalten.</li>
+              <li><strong>Power-Ups:</strong> ⚡ Strömungs-Boost (immun &amp; räumt Hindernisse weg) · 🧲 Perlen-Magnet · 🫧 Schutzblase (1 Treffer frei).</li>
+              <li><strong>Fairness &amp; Aktionen:</strong> Alle Läufe werden serverseitig auf Plausibilität geprüft.</li>
             </ul>
           </div>
         </div>
       </div>
 
       <div class="settings-footer">
-        <span>HORIZON · by <a href="https://lp-swim.github.io/" target="_blank" rel="noopener noreferrer">LP-SWIM</a></span>
+        <span>HORIZON · <a href="https://lp-swim.github.io/" target="_blank" rel="noopener noreferrer">LP-SWIM</a></span>
         <div class="footer-links">
           <a href="impressum.html">Impressum</a>
           <span aria-hidden="true">·</span>
@@ -378,6 +347,6 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=3.0.0"></script>
+  <script src="app.js?v=4.0.0"></script>
 </body>
 </html>
