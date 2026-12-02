@@ -1,10 +1,10 @@
 :root {
-  --bg-card: rgba(10, 20, 38, 0.9);
-  --bg-surface: rgba(255, 255, 255, 0.055);
+  --bg-card: rgba(10, 22, 42, 0.9);
+  --bg-surface: rgba(255, 255, 255, 0.06);
   --border-subtle: rgba(255, 255, 255, 0.12);
   --border-strong: rgba(255, 255, 255, 0.22);
   --text-main: #f8fafc;
-  --text-muted: rgba(226, 232, 240, 0.68);
+  --text-muted: rgba(226, 232, 240, 0.7);
   --gold: #ffd166;
   --accent: #38bdf8;
   --success: #4ade80;
@@ -32,7 +32,7 @@ body {
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
-  background: #061224;
+  background: #081224;
 }
 
 html.ios-safari-landscape,
@@ -72,7 +72,7 @@ canvas {
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: radial-gradient(circle at 50% 35%, #0c2748 0%, #050d1c 100%);
+  background: radial-gradient(circle at 50% 35%, #0e294d 0%, #050d1c 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -85,7 +85,7 @@ canvas {
   max-width: 335px;
   padding: 30px 24px;
   border-radius: 26px;
-  background: rgba(10, 22, 42, 0.84);
+  background: rgba(10, 22, 42, 0.86);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-strong);
@@ -141,7 +141,7 @@ canvas {
   gap: 8px;
   font-size: 11.5px;
   line-height: 1.45;
-  color: rgba(226, 232, 240, 0.8);
+  color: rgba(226, 232, 240, 0.82);
   text-align: left;
 }
 
@@ -241,7 +241,7 @@ canvas {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #061224;
+  border: 2px solid #081224;
   box-shadow: 0 0 10px rgba(239, 68, 68, 0.7);
 }
 
@@ -251,7 +251,7 @@ canvas {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(4, 11, 24, 0.56);
+  background: rgba(4, 11, 24, 0.54);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
@@ -540,7 +540,7 @@ canvas {
 
 .btn-primary {
   background: #ffffff;
-  color: #061224;
+  color: #081224;
   font-weight: 800;
   letter-spacing: 1.2px;
 }
@@ -560,20 +560,6 @@ canvas {
   border-color: rgba(255, 255, 255, 0.24);
 }
 
-.btn-secondary.has-unlock {
-  border-color: rgba(255, 209, 102, 0.58);
-  box-shadow: 0 0 18px rgba(255, 209, 102, 0.16);
-}
-
-.btn-secondary.has-unlock::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 8px var(--gold);
-}
-
 .btn-accent {
   background: linear-gradient(135deg, #0ea5e9, #0284c7);
   color: #ffffff;
@@ -581,19 +567,6 @@ canvas {
 
 .btn-accent:hover {
   filter: brightness(1.08);
-}
-
-.btn-ghost {
-  height: 36px;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.btn-ghost:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.05);
 }
 
 .btn-save {
@@ -622,7 +595,7 @@ canvas {
    MODALS & EXAKT ZENTRIERTER SCHLIESSBUTTON
    ========================================== */
 .modal-panel {
-  max-width: 600px;
+  max-width: 580px;
   text-align: left;
   padding: 26px 28px;
 }
@@ -707,20 +680,16 @@ canvas {
 }
 
 /* ==========================================
-   SHOP & TABS
+   RANGLISTEN-TABS, SUCHE & PAGINIERUNG
    ========================================== */
-.shop-tabs {
+.shop-tabs.lb-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 6px;
   padding: 4px;
   border-radius: 13px;
   background: rgba(255, 255, 255, 0.06);
   margin-bottom: 14px;
-}
-
-.shop-tabs.lb-tabs {
-  grid-template-columns: repeat(2, 1fr);
 }
 
 .tab-btn {
@@ -738,81 +707,9 @@ canvas {
 
 .tab-btn.active {
   background: #ffffff;
-  color: #061224;
+  color: #081224;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.item-card {
-  padding: 14px;
-  border-radius: 14px;
-  background: var(--bg-surface);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
-}
-
-.item-card:hover {
-  background: rgba(255, 255, 255, 0.09);
-}
-
-.item-card:active {
-  transform: scale(0.97);
-}
-
-.item-card.equipped {
-  border-color: var(--gold);
-  background: rgba(255, 209, 102, 0.12);
-}
-
-.item-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.swatch {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-}
-
-.item-name {
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.item-sub {
-  font-size: 11px;
-  color: var(--text-muted);
-  margin-top: -3px;
-}
-
-.item-status {
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--gold);
-}
-
-.item-status.owned {
-  color: var(--text-muted);
-}
-
-/* ==========================================
-   GLOBALE UNENDLICHE RANGLISTE & PAGINIERUNG
-   ========================================== */
 .lb-my-summary {
   margin-bottom: 10px;
   padding: 9px 13px;
@@ -880,7 +777,7 @@ canvas {
   padding: 2px 7px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.92);
   font-weight: 800;
   letter-spacing: 0.4px;
 }
@@ -1380,7 +1277,6 @@ canvas {
    ========================================== */
 @media (max-width: 540px) {
   .panel { padding: 24px 20px; }
-  .grid { grid-template-columns: repeat(2, 1fr); }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -1393,7 +1289,7 @@ canvas {
     max-height: 82dvh;
   }
   .modal-scroll {
-    max-height: 52dvh;
+    max-height: 50dvh;
   }
 }
 
@@ -1415,11 +1311,9 @@ canvas {
   .stats-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
   .stat-box { padding: 8px 6px; }
   .btn { height: 40px; font-size: 12.5px; }
-  .btn-ghost { height: 30px; }
-  .credit-footer { margin-top: 8px; }
   .modal-panel { max-width: 640px; padding: 18px 22px; }
   .modal-header { padding-bottom: 10px; margin-bottom: 10px; }
-  .modal-scroll { max-height: 44dvh; }
+  .modal-scroll { max-height: 42dvh; }
   .settings-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .setting-row.column { grid-column: 1 / -1; }
   .settings-footer { margin-top: 10px; padding-top: 9px; }
