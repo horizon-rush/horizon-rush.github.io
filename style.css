@@ -369,7 +369,6 @@ canvas {
   color: #bae6fd;
 }
 
-/* Schnell-Namensfeld im Startmenü */
 .quick-name-box {
   margin-bottom: 12px;
   text-align: left;
@@ -404,7 +403,6 @@ canvas {
   border-color: var(--accent);
 }
 
-/* Game-Over Bereich */
 .score-big {
   font-size: clamp(40px, 6vw, 52px);
   font-weight: 800;
