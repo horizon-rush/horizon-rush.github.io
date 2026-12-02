@@ -2,15 +2,17 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self' https://zaemooqoutyugaamifoa.supabase.co wss://zaemooqoutyugaamifoa.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#080b14" />
+  <meta name="theme-color" content="#061224" />
   <meta name="apple-mobile-web-app-title" content="HORIZON" />
+  <meta name="description" content="HORIZON von LP-SWIM – Tauche vom Freibad-Horizont bis in 11 km Tiefe, sammle Perlen und erspiele dir Aktionsrabatte." />
   <link rel="manifest" href="manifest.json" />
-  <title>HORIZON</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>HORIZON · LP-SWIM</title>
+  <link rel="stylesheet" href="style.css?v=3.0.0" />
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -25,7 +27,7 @@
       </div>
       <div class="rotate-badge">QUERFORMAT ERFORDERLICH</div>
       <h2>Bitte Gerät drehen</h2>
-      <p>Drehe dein Handy zur Seite, um <strong>HORIZON</strong> in voller Pracht zu spielen.</p>
+      <p>Drehe dein Handy zur Seite, um <strong>HORIZON</strong> in voller Breite zu spielen.</p>
       <div class="rotate-tips">
         <span>💡 Dreht sich nichts? Deaktiviere kurz die <strong>Ausrichtungssperre</strong> in den Schnelleinstellungen.</span>
         <span id="ios-pwa-tip" class="hidden">✨ Safari-Tipp: Im Querformat kurz nach oben wischen blendet die Leiste aus – über <strong>Teilen → Zum Home-Bildschirm</strong> startet HORIZON dauerhaft im Vollbild.</span>
@@ -51,11 +53,11 @@
   </div>
 
   <div class="top-bar">
-    <div class="coin-pill" id="coin-pill" title="Gesammelte Münzen">
+    <div class="coin-pill" id="coin-pill" title="Gesammelte Perlen">
       <span class="coin-dot"></span>
       <span id="coin-count">0</span>
     </div>
-    <button id="fullscreen-btn" class="icon-btn" aria-label="Vollbild" title="Vollbild umschalten">
+    <button id="fullscreen-btn" type="button" class="icon-btn" aria-label="Vollbild" title="Vollbild umschalten">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="15 3 21 3 21 9"></polyline>
         <polyline points="9 21 3 21 3 15"></polyline>
@@ -63,7 +65,7 @@
         <line x1="3" y1="21" x2="10" y2="14"></line>
       </svg>
     </button>
-    <button id="open-leaderboard-top" class="icon-btn" aria-label="Bestenliste" title="Bestenliste">
+    <button id="open-leaderboard-top" type="button" class="icon-btn" aria-label="Rangliste" title="Rangliste">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
         <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
@@ -73,7 +75,7 @@
         <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
       </svg>
     </button>
-    <button id="open-friends-top" class="icon-btn has-badge-host" aria-label="Freunde & Kontakte" title="Freunde & Live-Ansicht">
+    <button id="open-friends-top" type="button" class="icon-btn has-badge-host" aria-label="Freunde &amp; Live-Ansicht" title="Freunde &amp; Live-Ansicht">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
         <circle cx="9" cy="7" r="4"></circle>
@@ -82,7 +84,7 @@
       </svg>
       <span id="friends-badge" class="icon-badge hidden">0</span>
     </button>
-    <button id="open-settings-top" class="icon-btn" aria-label="Einstellungen" title="Ton & Profil">
+    <button id="open-settings-top" type="button" class="icon-btn" aria-label="Einstellungen" title="Ton &amp; Profil">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"></circle>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
@@ -93,20 +95,26 @@
   <div id="overlay" class="overlay">
     <div class="panel panel-start" id="start-panel">
       <div class="panel-main">
-        <div class="eyebrow">VOM DORF BIS INS WELTALL</div>
+        <div class="eyebrow">LP-SWIM EDITION · VOM BECKEN BIS 11 KM TIEFE</div>
         <h1 class="title">HORIZON</h1>
 
         <div class="controls-pills">
           <span class="pill">Kurz tippen · flach</span>
           <span class="pill">Halten · hoch</span>
-          <span class="pill">Flug-Hindernisse · drunter durch</span>
+          <span class="pill">Oben · drunter durch</span>
         </div>
 
+        <div id="season-banner" class="season-banner hidden"></div>
         <div id="rank-pill" class="rank-pill hidden"></div>
         <div id="challenge-banner" class="challenge-banner hidden"></div>
       </div>
 
       <div class="panel-side">
+        <div id="quick-name-box" class="quick-name-box hidden">
+          <label for="quick-name-input" class="quick-name-label">Dein Pseudonym für die Rangliste</label>
+          <input id="quick-name-input" type="text" maxlength="14" placeholder="z. B. Schwimmprofi" autocomplete="off" spellcheck="false" />
+        </div>
+
         <div class="actions">
           <button id="start-btn" type="button" class="btn btn-primary">SPIELEN</button>
           <div class="btn-row">
@@ -115,7 +123,10 @@
           </div>
           <button id="open-set-start" type="button" class="btn btn-ghost">Ton &amp; Spielername</button>
         </div>
+
         <div class="credit-footer">
+          <a href="https://lp-swim.github.io/" target="_blank" rel="noopener noreferrer" class="brand-link">LP-SWIM</a>
+          <span aria-hidden="true">·</span>
           <a href="impressum.html">Impressum</a>
           <span aria-hidden="true">·</span>
           <a href="datenschutz.html">Datenschutz</a>
@@ -125,17 +136,19 @@
 
     <div class="panel panel-gameover hidden" id="gameover-panel">
       <div class="panel-main">
-        <div class="eyebrow" id="go-badge">DORF &amp; BAUERNHOF</div>
+        <div class="eyebrow" id="go-badge">FREIBAD &amp; BECKEN</div>
         <h2 class="score-big" id="go-score">0 m</h2>
         <p class="score-sub" id="go-record-diff">Noch 0 m bis zum Rekord</p>
+        <div id="go-season-status" class="season-banner hidden"></div>
 
         <div class="journey-box">
           <div class="journey-labels">
-            <span>Dorf</span>
-            <span>Stadt</span>
-            <span>Küste</span>
-            <span>Berge</span>
-            <span>All</span>
+            <span>Becken</span>
+            <span>Sand</span>
+            <span>Riff</span>
+            <span>Wracks</span>
+            <span>Nacht</span>
+            <span>11 km</span>
           </div>
           <div class="journey-track">
             <div class="journey-fill" id="journey-fill"></div>
@@ -177,25 +190,32 @@
             <button id="share-challenge-btn" type="button" class="btn btn-accent">Herausfordern</button>
             <button id="open-shop-go" type="button" class="btn btn-secondary">Ausrüstung</button>
           </div>
+          <button id="open-lb-go" type="button" class="btn btn-ghost">Rangliste ansehen</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="shop-modal" class="overlay modal-backdrop hidden">
+  <!-- AUSRÜSTUNG -->
+  <div id="shop-modal" class="overlay modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
     <div class="panel modal-panel">
       <div class="modal-header">
         <div>
-          <h3>AUSRÜSTUNG</h3>
-          <p class="modal-sub">Schalte Figuren, Farben und Schweife mit deinen Münzen frei.</p>
+          <h3 id="shop-title">AUSRÜSTUNG</h3>
+          <p class="modal-sub">6 Boden-Tiere mit eigenem Sprungstil, plus Farben und Wasserspuren – alle mit fairer, gleicher Physik.</p>
         </div>
-        <button id="close-shop" type="button" class="close-btn" aria-label="Schließen">✕</button>
+        <button id="close-shop" type="button" class="close-btn" aria-label="Schließen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
 
       <div class="shop-tabs">
-        <button type="button" class="tab-btn active" data-tab="characters">Figur</button>
+        <button type="button" class="tab-btn active" data-tab="characters">Tier</button>
         <button type="button" class="tab-btn" data-tab="colors">Farbe</button>
-        <button type="button" class="tab-btn" data-tab="trails">Schweif</button>
+        <button type="button" class="tab-btn" data-tab="trails">Spur</button>
       </div>
 
       <div class="modal-scroll">
@@ -204,38 +224,64 @@
     </div>
   </div>
 
-  <div id="leaderboard-modal" class="overlay modal-backdrop hidden">
+  <!-- GLOBALE UNENDLICHE RANGLISTE -->
+  <div id="leaderboard-modal" class="overlay modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lb-title">
     <div class="panel modal-panel">
       <div class="modal-header">
         <div>
-          <h3>BESTENLISTE</h3>
-          <p class="modal-sub">Alle Rivalen erscheinen als Markierung direkt auf der Straße.</p>
+          <h3 id="lb-title">RANGLISTE</h3>
+          <p class="modal-sub" id="lb-season-sub">Alle Spieler der aktuellen LP-SWIM Runde.</p>
         </div>
-        <button id="close-leaderboard" type="button" class="close-btn" aria-label="Schließen">✕</button>
+        <button id="close-leaderboard" type="button" class="close-btn" aria-label="Schließen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
+
+      <div class="shop-tabs lb-tabs">
+        <button type="button" class="tab-btn lb-tab-btn active" data-lb-tab="global">Alle Spieler</button>
+        <button type="button" class="tab-btn lb-tab-btn" data-lb-tab="friends">Freunde</button>
+      </div>
+
+      <div id="lb-search-row" class="friend-add-row">
+        <input id="lb-search-input" type="text" maxlength="14" placeholder="Nach Spieler suchen..." autocomplete="off" spellcheck="false" />
+        <button id="lb-my-rank-btn" type="button" class="btn btn-secondary btn-compact">Mein Platz</button>
+      </div>
+
+      <div id="lb-my-summary" class="lb-my-summary hidden"></div>
 
       <div class="modal-scroll">
         <div id="leaderboard-list" class="lb-list"></div>
       </div>
 
+      <div id="lb-pagination" class="lb-pagination hidden">
+        <button id="lb-prev-btn" type="button" class="btn btn-secondary btn-page" aria-label="Vorherige Seite">‹ Zurück</button>
+        <span id="lb-page-info" class="lb-page-info">Seite 1 / 1</span>
+        <button id="lb-next-btn" type="button" class="btn btn-secondary btn-page" aria-label="Nächste Seite">Weiter ›</button>
+      </div>
+
       <div class="modal-footer">
-        <div class="friend-add-row">
-          <input id="friend-code-input" type="text" placeholder="Freundes-Code (z. B. Max:1450)" autocomplete="off" spellcheck="false" />
-          <button id="add-friend-btn" type="button" class="btn btn-secondary btn-compact">Hinzufügen</button>
-        </div>
         <button id="share-lb-btn" type="button" class="btn btn-accent">Freund per Link herausfordern</button>
       </div>
     </div>
   </div>
 
-  <div id="settings-modal" class="overlay modal-backdrop hidden">
+  <!-- EINSTELLUNGEN -->
+  <div id="settings-modal" class="overlay modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="panel modal-panel modal-narrow">
       <div class="modal-header">
         <div>
-          <h3>EINSTELLUNGEN</h3>
-          <p class="modal-sub">Audio und Spielername für die Bestenliste.</p>
+          <h3 id="settings-title">EINSTELLUNGEN</h3>
+          <p class="modal-sub">Audio und Spielername für die globale Rangliste.</p>
         </div>
-        <button id="close-settings" type="button" class="close-btn" aria-label="Schließen">✕</button>
+        <button id="close-settings" type="button" class="close-btn" aria-label="Schließen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
 
       <div class="modal-scroll">
@@ -244,7 +290,7 @@
             <div class="volume-head">
               <div class="setting-info">
                 <div class="setting-title">Spielmusik</div>
-                <div class="setting-sub">Dynamischer Soundtrack im Hintergrund</div>
+                <div class="setting-sub">Dynamischer Soundtrack, der mit der Tiefe ruhiger wird</div>
               </div>
               <span id="music-vol-label" class="vol-badge">50%</span>
             </div>
@@ -255,7 +301,7 @@
             <div class="volume-head">
               <div class="setting-info">
                 <div class="setting-title">Sound- &amp; Menü-Effekte</div>
-                <div class="setting-sub">Sprünge, Münzen, Klicks und Power-Ups</div>
+                <div class="setting-sub">Sprünge, Perlen, Klicks und Power-Ups</div>
               </div>
               <span id="sfx-vol-label" class="vol-badge">50%</span>
             </div>
@@ -263,36 +309,28 @@
           </div>
 
           <div class="setting-row column">
-            <label for="player-name-input" class="setting-title">Spielername (Username)</label>
+            <label for="player-name-input" class="setting-title">Spielername (Pseudonym)</label>
+            <div class="setting-sub">Eindeutiger Name für die Rangliste &amp; Aktionen (bitte keinen Klarnamen nutzen).</div>
             <div class="name-row">
               <input id="player-name-input" type="text" maxlength="14" placeholder="z. B. Lukas" autocomplete="off" spellcheck="false" />
               <button id="save-name-btn" type="button" class="btn btn-primary btn-save">Speichern</button>
             </div>
           </div>
 
-          <div class="setting-row column">
-            <div class="setting-title">Offline-Speicher &amp; Sicherungscode</div>
-            <div class="setting-sub">Dein Stand wird doppelt lokal gesichert. Für Gerätewechsel oder Cache-Löschung kannst du hier ein Backup kopieren oder laden.</div>
-            <div class="btn-row">
-              <button id="export-save-btn" type="button" class="btn btn-secondary btn-compact">Backup kopieren</button>
-              <button id="import-save-btn" type="button" class="btn btn-secondary btn-compact">Backup laden</button>
-            </div>
-          </div>
-
           <div class="setting-row column rules-box">
             <div class="setting-title">Regeln &amp; Steuerung</div>
             <ul class="rules-list">
-              <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Flug-Hindernisse (Vögel, Flugzeuge, Möwen, Meteoriten) = am Boden bleiben und einfach drunter durchlaufen.</li>
-              <li><strong>Etappen-Risiko (Münzen):</strong> Alle <strong>250 m</strong> wird eine Etappe abgeschlossen. Erst bei Abschluss werden deine gesammelten Münzen dauerhaft gutgeschrieben. Scheiterst du vorher, verlierst du alle ungesicherten Münzen der laufenden Etappe!</li>
-              <li><strong>Power-Ups:</strong> ⚡ Turbo-Auto / Raumgleiter (immun &amp; zerstört Hindernisse) · 🧲 Magnet (zieht Münzen an) · 🛡️ Schild (schützt vor 1 Treffer).</li>
-              <li><strong>Wettbewerb &amp; Freunde:</strong> Alle Rivalen und Freunde stehen als Markierung auf der Straße. Überholst du sie, gibt es Extra-Münzen. Teile deinen Link für direkte Duelle (+50 Bonus-Münzen).</li>
+              <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Hohe Schwimm-Hindernisse (Ringe, Rochen, Quallen, Drohnen) = am Boden bleiben und drunter durch.</li>
+              <li><strong>Etappen-Risiko (Perlen):</strong> Alle <strong>250 m</strong> wird eine Tauch-Etappe gesichert. Erst dann werden gesammelte Perlen dauerhaft gutgeschrieben – scheiterst du vorher, verlierst du die Beute der laufenden Etappe.</li>
+              <li><strong>Power-Ups:</strong> ⚡ Tauch-Scooter / Mini-U-Boot (immun &amp; räumt Hindernisse weg) · 🧲 Perlen-Magnet · 🛡️ Luftblasen-Schild (1 Treffer frei).</li>
+              <li><strong>LP-SWIM Aktionen &amp; Fairness:</strong> Alle Tiere haben identische Sprungphysik. Online-Läufe werden serverseitig auf Plausibilität geprüft.</li>
             </ul>
           </div>
         </div>
       </div>
 
       <div class="settings-footer">
-        <span>HORIZON</span>
+        <span>HORIZON · by <a href="https://lp-swim.github.io/" target="_blank" rel="noopener noreferrer">LP-SWIM</a></span>
         <div class="footer-links">
           <a href="impressum.html">Impressum</a>
           <span aria-hidden="true">·</span>
@@ -302,14 +340,20 @@
     </div>
   </div>
 
-  <div id="friends-modal" class="overlay modal-backdrop hidden">
+  <!-- FREUNDE & LIVE -->
+  <div id="friends-modal" class="overlay modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="friends-title">
     <div class="panel modal-panel">
       <div class="modal-header">
         <div>
-          <h3>FREUNDE &amp; LIVE</h3>
+          <h3 id="friends-title">FREUNDE &amp; LIVE</h3>
           <p class="modal-sub" id="friends-status-sub">Füge Freunde per Username hinzu und schaue live zu.</p>
         </div>
-        <button id="close-friends" type="button" class="close-btn" aria-label="Schließen">✕</button>
+        <button id="close-friends" type="button" class="close-btn" aria-label="Schließen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
 
       <div class="friend-add-row">
@@ -331,9 +375,9 @@
     </div>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=3.0.0"></script>
 </body>
 </html>
