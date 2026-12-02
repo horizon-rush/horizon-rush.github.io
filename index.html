@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#081224" />
   <meta name="apple-mobile-web-app-title" content="HORIZON" />
-  <meta name="description" content="HORIZON von LP-SWIM – Weite Horizonte, Küste & Wasser, steigender Anspruch und echte Aktions-Ranglisten." />
+  <meta name="description" content="HORIZON von LP-SWIM – Lauf über weite Straßen-Horizonte, spüre alle 1.000 m das steigende Tempo und sichere dir Aktionsrabatte." />
   <link rel="manifest" href="manifest.json" />
   <title>HORIZON · LP-SWIM</title>
-  <link rel="stylesheet" href="style.css?v=4.0.0" />
+  <link rel="stylesheet" href="style.css?v=5.0.0" />
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -53,7 +53,7 @@
   </div>
 
   <div class="top-bar">
-    <div class="coin-pill" id="coin-pill" title="Gesammelte Perlen">
+    <div class="coin-pill" id="coin-pill" title="Gesammelte Münzen">
       <span class="coin-dot"></span>
       <span id="coin-count">0</span>
     </div>
@@ -95,13 +95,13 @@
   <div id="overlay" class="overlay">
     <div class="panel panel-start" id="start-panel">
       <div class="panel-main">
-        <div class="eyebrow">LP-SWIM · WEITE HORIZONTE</div>
+        <div class="eyebrow">LP-SWIM · STRAßE &amp; WEITER HORIZONT</div>
         <h1 class="title">HORIZON</h1>
 
         <div class="controls-pills">
           <span class="pill">Kurz tippen · flach</span>
           <span class="pill">Halten · hoch</span>
-          <span class="pill">Obere Gefahr · unten bleiben</span>
+          <span class="pill">Oben · unten bleiben</span>
         </div>
 
         <div id="season-banner" class="season-banner hidden"></div>
@@ -135,17 +135,18 @@
 
     <div class="panel panel-gameover hidden" id="gameover-panel">
       <div class="panel-main">
-        <div class="eyebrow" id="go-badge">SONNIGER HORIZONT</div>
+        <div class="eyebrow" id="go-badge">BADESTELLE &amp; SEEWEG</div>
         <h2 class="score-big" id="go-score">0 m</h2>
         <p class="score-sub" id="go-record-diff">Noch 0 m bis zum Rekord</p>
         <div id="go-season-status" class="season-banner hidden"></div>
 
         <div class="journey-box">
           <div class="journey-labels">
-            <span>Strand</span>
-            <span>Hafen</span>
-            <span>Leuchtturm</span>
-            <span>Abend</span>
+            <span>Bad</span>
+            <span>Dorf</span>
+            <span>Stadt</span>
+            <span>Küste</span>
+            <span>Wüste</span>
             <span>Nordlicht</span>
           </div>
           <div class="journey-track">
@@ -193,7 +194,7 @@
     </div>
   </div>
 
-  <!-- RANGLISTE (UNENDLICHE SEITEN & FREUNDE) -->
+  <!-- RANGLISTE -->
   <div id="leaderboard-modal" class="overlay modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lb-title">
     <div class="panel modal-panel">
       <div class="modal-header">
@@ -270,7 +271,7 @@
             <div class="volume-head">
               <div class="setting-info">
                 <div class="setting-title">Sound- &amp; Menü-Effekte</div>
-                <div class="setting-sub">Sprünge, Perlen, Klicks und Power-Ups</div>
+                <div class="setting-sub">Sprünge, Münzen, Klicks und Power-Ups</div>
               </div>
               <span id="sfx-vol-label" class="vol-badge">50%</span>
             </div>
@@ -289,10 +290,10 @@
           <div class="setting-row column rules-box">
             <div class="setting-title">Regeln &amp; Steuerung</div>
             <ul class="rules-list">
-              <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Obere Gefahren (Bojen, Seile, Drohnen) = unten am Boden bleiben und drunter durch.</li>
-              <li><strong>Etappen-Risiko (Perlen):</strong> Alle <strong>250 m</strong> wird eine Etappe gesichert. Nur gesicherte Perlen bleiben bei einem Sturz dauerhaft erhalten.</li>
-              <li><strong>Power-Ups:</strong> ⚡ Strömungs-Boost (immun &amp; räumt Hindernisse weg) · 🧲 Perlen-Magnet · 🫧 Schutzblase (1 Treffer frei).</li>
-              <li><strong>Fairness &amp; Aktionen:</strong> Alle Läufe werden serverseitig auf Plausibilität geprüft.</li>
+              <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Obere Gefahren (Brücken-Leitungen, Seile, Drohnen) = unten bleiben und drunter durch.</li>
+              <li><strong>Tempo alle 1.000 m:</strong> Jede 1.000-m-Marke zieht das Straßentempo spürbar an und macht die Taktung anspruchsvoller.</li>
+              <li><strong>Etappen-Risiko (Münzen):</strong> Alle <strong>250 m</strong> werden Münzen dauerhaft gesichert. Bei einem Sturz vorher gehen ungesicherte Münzen der laufenden Etappe verloren.</li>
+              <li><strong>Power-Ups:</strong> ⚡ Tempo-Boost (immun &amp; räumt Hindernisse weg) · 🧲 Münz-Magnet · 🛡️ Schild (1 Treffer frei).</li>
             </ul>
           </div>
         </div>
@@ -347,6 +348,6 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=4.0.0"></script>
+  <script src="app.js?v=5.0.0"></script>
 </body>
 </html>
