@@ -103,7 +103,7 @@
     try { window.localStorage.setItem(key, value); } catch (_) {}
   }
 
-  const IDB_NAME = "horizon_road_idb_v1";
+  const IDB_NAME = "horizon_stages_idb_v1";
   const IDB_STORE = "saves";
 
   function openSaveDB() {
@@ -158,7 +158,7 @@
   // ==========================================
   // 1. LOKALER STAND
   // ==========================================
-  const SAVE_KEY = "horizon_road_save_v1";
+  const SAVE_KEY = "horizon_stages_save_v1";
 
   let saveData = {
     version: 1,
@@ -593,7 +593,7 @@
         py: Math.round(player.y - groundY), vy: Math.round(player.vy), gr: player.grounded,
         rc: Number(player.runCycle.toFixed(2)),
         pw: { t: Number(powerState.turboTimer.toFixed(1)), mg: Number(powerState.magnetTimer.toFixed(1)), sh: powerState.hasShield },
-        obs: obstacles.slice(0, 8).map((o) => ({ t: o.type, v: o.variant || 0, x: Math.round(o.x - player.x), y: Math.round(o.y - groundY), w: o.w, h: o.h })),
+        obs: obstacles.slice(0, 8).map((o) => ({ t: o.type, v: o.variant || 0, b: o.biomeId, x: Math.round(o.x - player.x), y: Math.round(o.y - groundY), w: o.w, h: o.h })),
         cns: coins.slice(0, 14).map((c) => ({ x: Math.round(c.x - player.x), y: Math.round(c.y - groundY) }))
       }
     });
@@ -618,7 +618,7 @@
       meters = payload.m; speed = payload.spd || BASE_SPEED; worldOffset = payload.wo || worldOffset;
       player.y = groundY + (payload.py || 0); player.vy = payload.vy || 0; player.grounded = Boolean(payload.gr); player.runCycle = payload.rc || 0;
       if (payload.pw) { powerState.turboTimer = payload.pw.t || 0; powerState.magnetTimer = payload.pw.mg || 0; powerState.hasShield = Boolean(payload.pw.sh); }
-      obstacles = (payload.obs || []).map((o) => ({ type: o.t, variant: o.v, x: player.x + o.x, y: groundY + o.y, w: o.w, h: o.h, seed: 1 }));
+      obstacles = (payload.obs || []).map((o) => ({ type: o.t, variant: o.v, biomeId: o.b, x: player.x + o.x, y: groundY + o.y, w: o.w, h: o.h, seed: 1 }));
       coins = (payload.cns || []).map((c) => ({ x: player.x + c.x, y: groundY + c.y, bob: performance.now() * 0.006 }));
       spectateLabel.textContent = `LIVE · ${friend.username} · ${payload.m} m`;
     });
@@ -639,7 +639,7 @@
 
   function renderFriendsModal() {
     friendsStatusSub.textContent = isCloudReady()
-      ? `Angemeldet als "${saveData.playerName}" · Freunde erscheinen als Markierung auf der Straße.`
+      ? `Angemeldet als "${saveData.playerName}" · Freunde erscheinen als Markierung auf der Strecke.`
       : "Offline – Freunde & Live-View sind mit Internetverbindung verfügbar.";
 
     friendRequestsListEl.innerHTML = "";
@@ -997,7 +997,9 @@
     jump() { playTone({ freq: 260, endFreq: 590, type: "sine", duration: 0.11, volume: 0.13 }); haptic(8); },
     land() { playTone({ freq: 120, endFreq: 52, type: "triangle", duration: 0.07, volume: 0.1 }); },
     slam() { playTone({ freq: 380, endFreq: 90, type: "sawtooth", duration: 0.1, volume: 0.09 }); haptic(10); },
-    upperWhoosh() { playTone({ freq: 290, endFreq: 165, type: "sine", duration: 0.18, volume: 0.06 }); },
+    upperWhoosh(isMeteor = false) {
+      playTone({ freq: isMeteor ? 190 : 540, endFreq: isMeteor ? 75 : 340, type: isMeteor ? "sawtooth" : "sine", duration: 0.18, volume: 0.065 });
+    },
     coin(streak) {
       const f = PENTATONIC[streak % PENTATONIC.length];
       playTone({ freq: f, endFreq: f * 1.12, type: "sine", duration: 0.15, volume: 0.13 });
@@ -1018,7 +1020,7 @@
   };
 
   // ==========================================
-  // 4. LOGISCHE ETAPPEN MIT WASSER-BEZUG & WEITEM HORIZONT
+  // 4. 6 KLARE ETAPPEN VON BAD/WASSER BIS INS WELTALL
   // ==========================================
   function lerp(a, b, t) { return a + (b - a) * t; }
   function smoothstep(e0, e1, x) {
@@ -1033,56 +1035,56 @@
 
   const BIOMES = [
     {
-      id: "poolroad", name: "Badestelle & Seeweg",
-      skyTop: [46, 142, 226], skyBot: [194, 236, 255],
-      hor1: [96, 168, 176], hor2: [20, 148, 178],
-      roadTop: [82, 92, 104], roadBody: [42, 48, 58], subGround: [24, 34, 46],
-      laneColor: "rgba(255, 255, 255, 0.72)", sunY: 0.22, stars: 0.0, aurora: 0.0
+      id: "pool", name: "Badestelle & Seeweg",
+      skyTop: [46, 146, 232], skyBot: [192, 236, 255],
+      hor1: [84, 168, 184], hor2: [14, 148, 178],
+      roadTop: [226, 232, 240], roadBody: [51, 65, 85], subGround: [22, 48, 68],
+      laneColor: "rgba(255, 255, 255, 0.72)", sunY: 0.22, stars: 0.0, isSpace: false
     },
     {
-      id: "village", name: "Dorf & Mühlenstraße",
-      skyTop: [62, 132, 204], skyBot: [212, 234, 245],
-      hor1: [112, 152, 134], hor2: [86, 128, 92],
-      roadTop: [92, 86, 76], roadBody: [54, 48, 42], subGround: [34, 46, 30],
-      laneColor: "rgba(255, 248, 220, 0.6)", sunY: 0.28, stars: 0.0, aurora: 0.0
+      id: "village", name: "Dorf & Mühlenland",
+      skyTop: [74, 142, 212], skyBot: [218, 236, 246],
+      hor1: [118, 162, 132], hor2: [86, 134, 88],
+      roadTop: [122, 104, 82], roadBody: [68, 56, 44], subGround: [36, 52, 32],
+      laneColor: "rgba(255, 248, 220, 0.6)", sunY: 0.28, stars: 0.0, isSpace: false
     },
     {
       id: "city", name: "Stadt & Highway",
-      skyTop: [54, 88, 148], skyBot: [176, 204, 232],
-      hor1: [84, 104, 136], hor2: [56, 70, 96],
-      roadTop: [64, 70, 84], roadBody: [30, 34, 44], subGround: [18, 22, 32],
-      laneColor: "rgba(255, 255, 255, 0.75)", sunY: 0.34, stars: 0.0, aurora: 0.0
+      skyTop: [56, 86, 146], skyBot: [176, 204, 232],
+      hor1: [84, 102, 134], hor2: [52, 66, 92],
+      roadTop: [74, 80, 94], roadBody: [30, 34, 44], subGround: [18, 22, 32],
+      laneColor: "rgba(255, 255, 255, 0.76)", sunY: 0.34, stars: 0.0, isSpace: false
     },
     {
-      id: "coast", name: "Küstenstraße & Hafen",
+      id: "coast", name: "Küstenstraße & Strand",
       skyTop: [34, 118, 204], skyBot: [164, 222, 248],
       hor1: [76, 124, 156], hor2: [12, 126, 168],
-      roadTop: [78, 86, 98], roadBody: [38, 42, 52], subGround: [20, 44, 62],
-      laneColor: "rgba(255, 255, 255, 0.65)", sunY: 0.25, stars: 0.0, aurora: 0.0
+      roadTop: [248, 224, 164], roadBody: [88, 78, 64], subGround: [20, 56, 78],
+      laneColor: "rgba(255, 255, 255, 0.65)", sunY: 0.25, stars: 0.0, isSpace: false
     },
     {
-      id: "desert", name: "Wüste & Canyon-Straße",
-      skyTop: [56, 126, 186], skyBot: [252, 212, 148],
-      hor1: [214, 148, 92], hor2: [184, 112, 62],
-      roadTop: [198, 158, 108], roadBody: [118, 84, 52], subGround: [78, 52, 32],
-      laneColor: "rgba(255, 245, 214, 0.62)", sunY: 0.18, stars: 0.0, aurora: 0.0
+      id: "desert", name: "Wüste & Pyramiden",
+      skyTop: [46, 118, 182], skyBot: [252, 206, 136],
+      hor1: [216, 144, 86], hor2: [186, 108, 56],
+      roadTop: [228, 178, 114], roadBody: [132, 92, 54], subGround: [84, 54, 30],
+      laneColor: "rgba(255, 246, 218, 0.62)", sunY: 0.18, stars: 0.0, isSpace: false
     },
     {
-      id: "aurora", name: "Hochland & Nordlicht",
-      skyTop: [6, 13, 32], skyBot: [18, 44, 78],
-      hor1: [24, 46, 76], hor2: [14, 28, 52],
-      roadTop: [62, 86, 120], roadBody: [24, 34, 54], subGround: [10, 16, 30],
-      laneColor: "rgba(45, 212, 191, 0.72)", sunY: 1.2, stars: 1.0, aurora: 0.9
+      id: "space", name: "Weltall · Endstufe",
+      skyTop: [4, 7, 18], skyBot: [14, 22, 48],
+      hor1: [16, 24, 52], hor2: [24, 36, 76],
+      roadTop: [56, 189, 248], roadBody: [15, 23, 46], subGround: [6, 10, 24],
+      laneColor: "rgba(56, 189, 248, 0.82)", sunY: 1.5, stars: 1.0, isSpace: true
     }
   ];
 
+  // Sanfter Übergang nur im letzten Viertel jeder 2.000-m-Etappe, damit der Etappenstart sauber bleibt
   function getEnvironment(m) {
-    const cycleMeters = m % (BIOME_LENGTH * BIOMES.length);
-    const rawIdx = Math.floor(cycleMeters / BIOME_LENGTH);
-    const biomeIdx = rawIdx % BIOMES.length;
-    const nextBiomeIdx = (biomeIdx + 1) % BIOMES.length;
-    const progress = (cycleMeters % BIOME_LENGTH) / BIOME_LENGTH;
-    const blend = smoothstep(0.7, 1.0, progress);
+    const rawIdx = Math.floor(m / BIOME_LENGTH);
+    const biomeIdx = Math.min(rawIdx, BIOMES.length - 1);
+    const nextBiomeIdx = Math.min(rawIdx + 1, BIOMES.length - 1);
+    const progress = (m % BIOME_LENGTH) / BIOME_LENGTH;
+    const blend = biomeIdx === nextBiomeIdx ? 0 : smoothstep(0.84, 1.0, progress);
 
     const b1 = BIOMES[biomeIdx]; const b2 = BIOMES[nextBiomeIdx];
     const skyTop = lerpRGB(b1.skyTop, b2.skyTop, blend);
@@ -1093,14 +1095,16 @@
     const roadBody = lerpRGB(b1.roadBody, b2.roadBody, blend);
     const subGround = lerpRGB(b1.subGround, b2.subGround, blend);
 
+    const activeBiomeId = blend > 0.5 ? b2.id : b1.id;
+    const activeBiomeName = blend > 0.5 ? b2.name : b1.name;
+    const isSpace = lerp(b1.isSpace ? 1 : 0, b2.isSpace ? 1 : 0, blend) > 0.5;
+
     return {
       biomeIndex: biomeIdx, b1Id: b1.id, b2Id: b2.id,
-      biomeId: blend > 0.5 ? b2.id : b1.id,
-      biomeName: blend > 0.5 ? b2.name : b1.name,
-      blend,
+      biomeId: activeBiomeId, biomeName: activeBiomeName, blend,
       sunY: lerp(b1.sunY, b2.sunY, blend),
       stars: lerp(b1.stars, b2.stars, blend),
-      aurora: lerp(b1.aurora, b2.aurora, blend),
+      isSpace,
       skyTop: `rgb(${skyTop[0]},${skyTop[1]},${skyTop[2]})`,
       skyBot: `rgb(${skyBot[0]},${skyBot[1]},${skyBot[2]})`,
       hor1: `rgb(${hor1[0]},${hor1[1]},${hor1[2]})`,
@@ -1145,16 +1149,16 @@
     hasShield: false, graceTimer: 0
   };
 
-  // Jede 1.000 m steigt das Tempo deutlich spürbar an
+  // Alle 1.000 m spürbar schneller; ab 10.000 m im Weltall auf Endstufe
   const BASE_SPEED = 430;
-  const STEP_SPEED_PER_1000M = 85;
-  const MAX_SPEED = 1350;
+  const STEP_SPEED_PER_1000M = 88;
+  const ENDGAME_SPACE_SPEED = 1340;
+  const MAX_SPEED = 1480;
 
   let speed = BASE_SPEED;
   let worldOffset = 0;
   let shakeTime = 0;
   let shakeStrength = 0;
-  let shootingStar = null;
 
   const player = {
     x: 0, y: 0, w: 28, h: 42, vy: 0,
@@ -1269,8 +1273,8 @@
     if (player.grounded || gameState === STATE.START) player.y = groundY;
 
     if (stars.length === 0) {
-      for (let i = 0; i < 95; i++) {
-        stars.push({ x: Math.random(), y: Math.random() * 0.56, r: Math.random() * 1.5 + 0.4, twinkle: Math.random() * Math.PI * 2 });
+      for (let i = 0; i < 110; i++) {
+        stars.push({ x: Math.random(), y: Math.random() * 0.72, r: Math.random() * 1.6 + 0.4, twinkle: Math.random() * Math.PI * 2 });
       }
     }
 
@@ -1414,7 +1418,7 @@
     const scoreToShare = Math.max(50, saveData.bestMeters, Math.floor(meters));
     const myName = saveData.playerName || "Spieler";
     const shareUrl = `${window.location.origin}${window.location.pathname}?rival=${encodeURIComponent(myName)}:${scoreToShare}`;
-    const shareText = `Ich habe bei HORIZON (LP-SWIM) ${scoreToShare.toLocaleString("de-DE")} m geschafft! Schlägst du meine Markierung auf der Straße?`;
+    const shareText = `Ich habe bei HORIZON (LP-SWIM) ${scoreToShare.toLocaleString("de-DE")} m geschafft! Schlägst du meine Markierung?`;
 
     if (navigator.share) navigator.share({ title: "HORIZON · LP-SWIM", text: shareText, url: shareUrl }).catch(() => {});
     else if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1584,7 +1588,7 @@
   }
 
   // ==========================================
-  // 9. HINDERNISSE & KOMBINATIONEN
+  // 9. ETAPPEN-EXKLUSIVE HINDERNISSE
   // ==========================================
   function spawnCoinArc(centerX, peakY, count = 3, spreadX = 44, curve = 22) {
     for (let i = 0; i < count; i++) {
@@ -1596,19 +1600,20 @@
   function spawnObstacle(env) {
     const x = width + 80;
     const seed = Math.random() * 100;
-    const hardFactor = Math.min(1, meters / 7000);
+    const b = env.biomeId;
+    const tierFactor = Math.min(1, speedTierLevel / 8);
 
-    // Nicht-überspringbare obere Gefahr: reicht bis oben hin (top = groundY - 210),
-    // lässt am Boden (groundY - 48 bis groundY) freien Durchgang.
-    if (meters > 180 && lastObstacleKind !== "upper" && Math.random() < (0.22 + hardFactor * 0.1)) {
+    // Obere nicht-überspringbare Gefahren: an der Küste Möwen, im Weltall Meteoriten, sonst obere Sperr-Boje
+    const hasUpperHere = b === "coast" || b === "space" || meters > 600;
+    if (hasUpperHere && lastObstacleKind !== "upper" && Math.random() < (0.22 + tierFactor * 0.1)) {
       lastObstacleKind = "upper";
       obstacles.push({
         type: "upper",
-        variant: Math.floor(Math.random() * 3),
-        biomeId: env.biomeId,
+        variant: Math.floor(Math.random() * 2),
+        biomeId: b,
         seed,
         x, y: groundY - 48, w: 46, h: 162,
-        extraSpeed: 35 + hardFactor * 45,
+        extraSpeed: b === "space" ? 95 : 42,
         whooshed: false,
         cleared: false
       });
@@ -1616,12 +1621,12 @@
       return 32;
     }
 
-    if (Math.random() < (0.62 - hardFactor * 0.1)) {
+    if (Math.random() < (0.62 - tierFactor * 0.1)) {
       lastObstacleKind = "small";
       obstacles.push({
         type: "small",
         variant: Math.floor(Math.random() * 3),
-        biomeId: env.biomeId,
+        biomeId: b,
         seed,
         x, y: groundY, w: 44, h: 30,
         cleared: false
@@ -1634,12 +1639,12 @@
     obstacles.push({
       type: "tall",
       variant: Math.floor(Math.random() * 2),
-      biomeId: env.biomeId,
+      biomeId: b,
       seed,
-      x, y: groundY, w: 38, h: 58,
+      x, y: groundY, w: 42, h: 58,
       cleared: false
     });
-    if (Math.random() < 0.74) spawnCoinArc(x + 19, groundY - 102, 3, 46, 24);
+    if (Math.random() < 0.74) spawnCoinArc(x + 21, groundY - 102, 3, 46, 24);
     return 70;
   }
 
@@ -1658,14 +1663,6 @@
     if (hudPulse > 0) hudPulse = Math.max(0, hudPulse - dt * 2.2);
 
     const env = getEnvironment(meters);
-
-    if (env.stars > 0.3 && !shootingStar && Math.random() < dt * 0.35) {
-      shootingStar = { x: width * (0.35 + Math.random() * 0.6), y: groundY * (0.06 + Math.random() * 0.22), vx: -480, vy: 170, life: 0.6 };
-    }
-    if (shootingStar) {
-      shootingStar.x += shootingStar.vx * dt; shootingStar.y += shootingStar.vy * dt; shootingStar.life -= dt;
-      if (shootingStar.life <= 0) shootingStar = null;
-    }
 
     if (spectating.active) {
       worldOffset += speed * dt; player.runCycle += dt * (speed * 0.034);
@@ -1694,16 +1691,19 @@
     if (powerState.magnetTimer > 0) powerState.magnetTimer = Math.max(0, powerState.magnetTimer - dt);
     if (powerState.graceTimer > 0) powerState.graceTimer = Math.max(0, powerState.graceTimer - dt);
 
-    // Nach jeder 1.000 m steigt das Tempo spürbar an
+    // Nach jeder 1.000 m steigt das Tempo an; ab 10.000 m im Weltall läuft Endstufe
     if (meters >= nextSpeedTier) {
       speedTierLevel += 1;
       nextSpeedTier += 1000;
       SFX.speedUp();
-      addFloatingText(`⚡ TEMPO-STUFE ${speedTierLevel} (${nextSpeedTier - 1000} m)!`, width * 0.5, height * 0.2, "#38bdf8");
+      addFloatingText(`⚡ TEMPO-STUFE ${speedTierLevel + 1}!`, width * 0.5, height * 0.2, "#38bdf8");
     }
 
-    const tierSpeed = Math.min(MAX_SPEED, BASE_SPEED + speedTierLevel * STEP_SPEED_PER_1000M);
-    speed = powerState.turboTimer > 0 ? tierSpeed * 1.32 : tierSpeed;
+    const baseTierSpeed = env.isSpace
+      ? Math.max(ENDGAME_SPACE_SPEED, BASE_SPEED + speedTierLevel * STEP_SPEED_PER_1000M)
+      : BASE_SPEED + speedTierLevel * STEP_SPEED_PER_1000M;
+    const cappedSpeed = Math.min(MAX_SPEED, baseTierSpeed);
+    speed = powerState.turboTimer > 0 ? cappedSpeed * 1.28 : cappedSpeed;
 
     const stepPx = speed * dt;
     worldOffset += stepPx;
@@ -1727,11 +1727,11 @@
       }
     }
 
-    const currentBiomeIdx = Math.floor((meters % (BIOME_LENGTH * BIOMES.length)) / BIOME_LENGTH);
-    if (currentBiomeIdx !== lastBiomeIndex) {
+    const currentBiomeIdx = Math.min(Math.floor(meters / BIOME_LENGTH), BIOMES.length - 1);
+    if (currentBiomeIdx > lastBiomeIndex) {
       lastBiomeIndex = currentBiomeIdx;
       SFX.newZone(); addStageCoins(30);
-      addFloatingText(`${env.biomeName.toUpperCase()} (+30 ●)`, width * 0.5, height * 0.32, "#ffffff");
+      addFloatingText(`${BIOMES[currentBiomeIdx].name.toUpperCase()} (+30 ●)`, width * 0.5, height * 0.32, "#ffffff");
     }
 
     if (meters >= nextMilestone) {
@@ -1785,7 +1785,7 @@
       const tierTighten = Math.min(0.24, speedTierLevel * 0.035);
       const minFactor = Math.max(0.64, 0.84 - tierTighten);
       const maxFactor = Math.max(0.98, 1.26 - tierTighten);
-      const gap = speed * minFactor + extraRec + Math.random() * (speed * (maxFactor - minFactor));
+      const gap = speed * minFactor + extraRec + Math.random() * (speed * (maxFactor - gapFactorDiff(minFactor, maxFactor)));
       nextSpawnDist = gap;
 
       if (meters >= nextPowerupMeters) {
@@ -1838,7 +1838,9 @@
       const obs = obstacles[i];
       obs.x -= (speed + (obs.extraSpeed || 0)) * dt;
 
-      if (obs.type === "upper" && !obs.whooshed && obs.x < width * 0.85) { obs.whooshed = true; SFX.upperWhoosh(); }
+      if (obs.type === "upper" && !obs.whooshed && obs.x < width * 0.85) {
+        obs.whooshed = true; SFX.upperWhoosh(obs.biomeId === "space");
+      }
 
       const oBox = { left: obs.x + 5, right: obs.x + obs.w - 5, top: obs.y - obs.h, bottom: obs.y - 2 };
 
@@ -1880,6 +1882,10 @@
       const ft = floatingTexts[i]; ft.y += ft.vy * dt; ft.life -= dt;
       if (ft.life <= 0) floatingTexts.splice(i, 1);
     }
+  }
+
+  function gapFactorDiff(minF, maxF) {
+    return Math.max(0.08, maxF - minF);
   }
 
   function triggerGameOver(env) {
@@ -1968,89 +1974,98 @@
   }
 
   // ==========================================
-  // 11. ETAPPEN-SZENERIE & REALISTISCHE STRAßE
+  // 11. INDIVIDUELLE ETAPPEN-HINTERGRÜNDE & STRAßE
   // ==========================================
-  function drawStageDetails(biomeId, alpha) {
+  function drawBiomeScenery(biomeId, alpha) {
     if (alpha <= 0.01) return;
     ctx.save();
     ctx.globalAlpha = alpha;
     const now = performance.now();
 
-    if (biomeId === "poolroad") {
-      // Schwimmbad- & See-Flair am Straßenrand: glitzerndes Wasserband, Fahnen & Bojen
-      const waterY = groundY - 46;
-      ctx.fillStyle = "rgba(14, 165, 233, 0.35)";
-      ctx.fillRect(0, waterY, width, 22);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+    if (biomeId === "pool") {
+      // Badestelle am See: Wasserfläche, Schwimmbojen & Badesteg am Horizont
+      const waterY = groundY - 52;
+      ctx.fillStyle = "rgba(14, 165, 233, 0.45)";
+      ctx.fillRect(0, waterY, width, 24);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
       ctx.lineWidth = 1.6;
       const wShift = (now * 0.03 + worldOffset * 0.14) % 80;
       ctx.beginPath();
       for (let wx = -80; wx <= width + 80; wx += 80) {
-        ctx.moveTo(wx - wShift, waterY + 9);
-        ctx.quadraticCurveTo(wx - wShift + 20, waterY + 6, wx - wShift + 40, waterY + 9);
+        ctx.moveTo(wx - wShift, waterY + 10);
+        ctx.quadraticCurveTo(wx - wShift + 20, waterY + 7, wx - wShift + 40, waterY + 10);
       }
       ctx.stroke();
 
       const slotW = 360; const shift = (worldOffset * 0.22) % slotW;
       for (let x = -slotW; x <= width + slotW; x += slotW) {
-        const fx = x - shift + 110;
-        const wave = Math.sin(now * 0.008 + fx * 0.02) * 3;
-        ctx.strokeStyle = "rgba(248, 250, 252, 0.7)";
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(fx, groundY); ctx.lineTo(fx, groundY - 58); ctx.stroke();
-        ctx.fillStyle = "#38bdf8";
-        ctx.beginPath(); ctx.moveTo(fx, groundY - 58); ctx.lineTo(fx + 22, groundY - 51 + wave); ctx.lineTo(fx, groundY - 44); ctx.closePath(); ctx.fill();
+        const px = x - shift + 120;
+        // Badesteg ins Wasser + schwimmende Boje
+        ctx.fillStyle = "rgba(146, 64, 14, 0.72)";
+        ctx.fillRect(px, waterY + 6, 68, 5);
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.arc(px + 86, waterY + 14 + Math.sin(now * 0.005 + px) * 2, 5.5, 0, Math.PI * 2); ctx.fill();
       }
     } else if (biomeId === "village") {
-      // Häuser mit aufsteigendem Schornsteinrauch, Windrad & Feldwegen
-      const slotW = 340; const shift = (worldOffset * 0.22) % slotW;
+      // Nur Landschaft, Häuschen mit Schornstein-Dampf, Windmühlen & winkendes Volk
+      const slotW = 380; const shift = (worldOffset * 0.22) % slotW;
       for (let x = -slotW; x <= width + slotW; x += slotW) {
         const idx = Math.floor((worldOffset * 0.22 + x) / slotW);
-        const hx = x - shift + 60;
-        const h = 34 + (idx % 2) * 10;
+        const hx = x - shift + 55;
 
-        // Haus + Dach
-        ctx.fillStyle = "rgba(248, 250, 252, 0.78)";
-        ctx.fillRect(hx, groundY - h, 46, h);
-        ctx.fillStyle = "rgba(185, 28, 28, 0.78)";
-        ctx.beginPath(); ctx.moveTo(hx - 4, groundY - h); ctx.lineTo(hx + 23, groundY - h - 18); ctx.lineTo(hx + 50, groundY - h); ctx.closePath(); ctx.fill();
+        // Häuschen mit rotem Dach
+        ctx.fillStyle = "rgba(255, 250, 240, 0.85)";
+        ctx.fillRect(hx, groundY - 34, 48, 34);
+        ctx.fillStyle = "rgba(185, 28, 28, 0.82)";
+        ctx.beginPath(); ctx.moveTo(hx - 4, groundY - 34); ctx.lineTo(hx + 24, groundY - 52); ctx.lineTo(hx + 52, groundY - 34); ctx.closePath(); ctx.fill();
 
-        // Schornstein + aufsteigender Rauch
-        ctx.fillStyle = "rgba(71, 85, 105, 0.85)";
-        ctx.fillRect(hx + 34, groundY - h - 22, 7, 14);
+        // Schornstein + aufsteigender Dampf/Rauch
+        ctx.fillStyle = "rgba(100, 116, 139, 0.85)";
+        ctx.fillRect(hx + 35, groundY - 56, 7, 14);
         for (let r = 0; r < 4; r++) {
-          const t = ((now * 0.00055 + idx * 0.23 + r * 0.25) % 1);
-          const ry = groundY - h - 24 - t * 38;
-          const rx = hx + 37.5 + Math.sin(t * 6 + idx) * 7 + t * 10;
-          ctx.fillStyle = `rgba(241, 245, 249, ${(0.45 * (1 - t)).toFixed(2)})`;
-          ctx.beginPath(); ctx.arc(rx, ry, 4 + t * 7, 0, Math.PI * 2); ctx.fill();
+          const t = ((now * 0.0005 + idx * 0.27 + r * 0.25) % 1);
+          const ry = groundY - 58 - t * 40;
+          const rx = hx + 38.5 + Math.sin(t * 5 + idx) * 6 + t * 12;
+          ctx.fillStyle = `rgba(255, 255, 255, ${(0.52 * (1 - t)).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(rx, ry, 4 + t * 7.5, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Windrad daneben
-        const wx = hx + 165; const wy = groundY - 64;
-        ctx.strokeStyle = "rgba(248, 250, 252, 0.55)"; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(wx, groundY); ctx.lineTo(wx, wy); ctx.stroke();
-        ctx.save(); ctx.translate(wx, wy); ctx.rotate(now * 0.0016 + idx);
-        for (let b = 0; b < 3; b++) { ctx.rotate((Math.PI * 2) / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -22); ctx.stroke(); }
+        // Winkender Dorfbewohner am Wegrand
+        const vx = hx + 74;
+        const wave = Math.sin(now * 0.009 + idx) * 5;
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath(); ctx.arc(vx, groundY - 21, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0284c7";
+        ctx.fillRect(vx - 3, groundY - 17, 6, 11);
+        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(vx + 3, groundY - 15); ctx.lineTo(vx + 9, groundY - 22 + wave); ctx.stroke();
+
+        // Windmühle mit drehenden Flügeln
+        const wx = hx + 215; const wy = groundY - 56;
+        ctx.fillStyle = "rgba(248, 250, 252, 0.78)";
+        ctx.beginPath(); ctx.moveTo(wx - 11, groundY); ctx.lineTo(wx - 7, wy); ctx.lineTo(wx + 7, wy); ctx.lineTo(wx + 11, groundY); ctx.closePath(); ctx.fill();
+        ctx.save(); ctx.translate(wx, wy); ctx.rotate(now * 0.0017 + idx);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"; ctx.lineWidth = 2.2;
+        for (let b = 0; b < 4; b++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -24); ctx.stroke(); }
         ctx.restore();
       }
     } else if (biomeId === "city") {
-      // Hochhäuser, erleuchtete Fenster & Ampeln am Straßenrand
+      // Nur Stadt & Highway: Hochhäuser, Ampeln, Fahrbahn-Leitpfosten
       const slotW = 280; const shift = (worldOffset * 0.22) % slotW;
       for (let x = -slotW; x <= width + slotW; x += slotW) {
         const idx = Math.floor((worldOffset * 0.22 + x) / slotW);
         const bx = x - shift + 30;
-        const h = 65 + hash(idx + 11) * 65;
-        ctx.fillStyle = "rgba(30, 41, 59, 0.68)";
+        const h = 68 + hash(idx + 11) * 65;
+        ctx.fillStyle = "rgba(30, 41, 59, 0.72)";
         ctx.fillRect(bx, groundY - h, 48, h);
-        ctx.fillStyle = "rgba(253, 224, 71, 0.35)";
+        ctx.fillStyle = "rgba(253, 224, 71, 0.36)";
         for (let wy = groundY - h + 12; wy < groundY - 12; wy += 14) {
           ctx.fillRect(bx + 10, wy, 5, 6); ctx.fillRect(bx + 22, wy, 5, 6); ctx.fillRect(bx + 34, wy, 5, 6);
         }
 
-        // Straßen-Ampel
-        const ax = bx + 120;
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.7)"; ctx.lineWidth = 2.5;
+        // Ampel
+        const ax = bx + 115;
+        ctx.strokeStyle = "rgba(203, 213, 225, 0.75)"; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(ax, groundY); ctx.lineTo(ax, groundY - 46); ctx.stroke();
         ctx.fillStyle = "#0f172a"; ctx.fillRect(ax - 5, groundY - 58, 10, 18);
         const phase = Math.floor(now / 1200) % 3;
@@ -2059,23 +2074,31 @@
         ctx.fillStyle = phase === 2 ? "#22c55e" : "#052e16"; ctx.beginPath(); ctx.arc(ax, groundY - 44, 2.2, 0, Math.PI * 2); ctx.fill();
       }
     } else if (biomeId === "coast") {
-      // Meer am Horizont, Leuchtturm & Segelboote
-      const seaY = groundY - 56;
-      ctx.fillStyle = "rgba(14, 165, 233, 0.42)";
+      // Nur Küste: Meer, Strand-Düne & Leuchtturm
+      const seaY = groundY - 54;
+      ctx.fillStyle = "rgba(14, 165, 233, 0.48)";
       ctx.fillRect(0, seaY, width, 24);
       const slotW = 480; const shift = (worldOffset * 0.18) % slotW;
       for (let x = -slotW; x <= width + slotW; x += slotW) {
         const lx = x - shift + 140;
-        ctx.fillStyle = "rgba(248, 250, 252, 0.78)";
-        ctx.beginPath(); ctx.moveTo(lx - 7, seaY + 12); ctx.lineTo(lx - 4, seaY - 52); ctx.lineTo(lx + 4, seaY - 52); ctx.lineTo(lx + 7, seaY + 12); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "rgba(239, 68, 68, 0.78)"; ctx.fillRect(lx - 5, seaY - 32, 10, 9);
+        ctx.fillStyle = "rgba(248, 250, 252, 0.82)";
+        ctx.beginPath(); ctx.moveTo(lx - 7, seaY + 12); ctx.lineTo(lx - 4, seaY - 50); ctx.lineTo(lx + 4, seaY - 50); ctx.lineTo(lx + 7, seaY + 12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(239, 68, 68, 0.82)"; ctx.fillRect(lx - 5, seaY - 30, 10, 9);
       }
     } else if (biomeId === "desert") {
-      // Wüsten-Sanddünen & Kakteen am Horizont (kein Wasser, keine Schiffe!)
-      const slotW = 260; const shift = (worldOffset * 0.22) % slotW;
+      // Nur Wüste: Pyramiden, Sandberge & Kakteen (kein Wasser, keine Schiffe!)
+      const slotW = 420; const shift = (worldOffset * 0.16) % slotW;
       for (let x = -slotW; x <= width + slotW; x += slotW) {
-        const idx = Math.floor((worldOffset * 0.22 + x) / slotW);
-        const kx = x - shift + 90;
+        const idx = Math.floor((worldOffset * 0.16 + x) / slotW);
+        const px = x - shift + 110;
+        // Große Pyramide am Horizont
+        ctx.fillStyle = "rgba(217, 152, 74, 0.78)";
+        ctx.beginPath(); ctx.moveTo(px - 68, groundY - 24); ctx.lineTo(px, groundY - 94); ctx.lineTo(px + 68, groundY - 24); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(161, 98, 7, 0.55)";
+        ctx.beginPath(); ctx.moveTo(px, groundY - 94); ctx.lineTo(px + 68, groundY - 24); ctx.lineTo(px + 8, groundY - 24); ctx.closePath(); ctx.fill();
+
+        // Kaktus im Vordergrund
+        const kx = px + 145;
         ctx.fillStyle = "#15803d";
         ctx.beginPath(); ctx.roundRect(kx, groundY - 34, 8, 34, 4); ctx.fill();
         ctx.beginPath(); ctx.roundRect(kx - 8, groundY - 24, 8, 5, 2.5); ctx.roundRect(kx - 8, groundY - 32, 5, 11, 2.5); ctx.fill();
@@ -2083,49 +2106,53 @@
           ctx.beginPath(); ctx.roundRect(kx + 8, groundY - 20, 8, 5, 2.5); ctx.roundRect(kx + 11, groundY - 28, 5, 10, 2.5); ctx.fill();
         }
       }
-    } else if (biomeId === "aurora") {
-      // Weiche Hügel unter dem Nordlicht
-      ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
-      const step = 130; const shift = (worldOffset * 0.14) % step;
-      ctx.beginPath(); ctx.moveTo(0, groundY);
-      for (let x = -step; x <= width + step * 2; x += step) {
-        ctx.lineTo(x - shift, groundY - 48 - Math.sin(x * 0.01) * 18);
-      }
-      ctx.lineTo(width + step, groundY); ctx.closePath(); ctx.fill();
+    } else if (biomeId === "space") {
+      // Weltall: Planeten & Raum-Nebel, keine Sonne
+      const neb = ctx.createRadialGradient(width * 0.35, groundY * 0.28, 12, width * 0.35, groundY * 0.28, 240);
+      neb.addColorStop(0, "rgba(56, 189, 248, 0.22)");
+      neb.addColorStop(0.55, "rgba(139, 92, 246, 0.12)");
+      neb.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = neb;
+      ctx.fillRect(0, 0, width, groundY);
+
+      const px = width * 0.78; const py = groundY * 0.24;
+      ctx.fillStyle = "#0284c7";
+      ctx.beginPath(); ctx.arc(px, py, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.65)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(px, py, 44, 9, -0.25, 0, Math.PI * 2); ctx.stroke();
     }
 
     ctx.restore();
   }
 
   function drawHorizonAndRoad(env) {
-    // Ferne Horizont-Kette
-    ctx.fillStyle = env.hor1;
-    ctx.beginPath(); ctx.moveTo(0, groundY);
-    const step1 = 105; const shift1 = (worldOffset * 0.06) % step1;
-    for (let x = -step1; x <= width + step1 * 2; x += step1) {
-      const idx = Math.floor((worldOffset * 0.06 + x) / step1);
-      const h1 = env.biomeId === "desert"
-        ? Math.sin(idx * 1.1) * 14 + 8
-        : Math.sin(idx * 1.5) * 32 + Math.cos(idx * 0.7) * 16;
-      ctx.lineTo(x - shift1, groundY - 98 - h1);
+    if (!env.isSpace) {
+      ctx.fillStyle = env.hor1;
+      ctx.beginPath(); ctx.moveTo(0, groundY);
+      const step1 = 105; const shift1 = (worldOffset * 0.06) % step1;
+      for (let x = -step1; x <= width + step1 * 2; x += step1) {
+        const idx = Math.floor((worldOffset * 0.06 + x) / step1);
+        const h1 = env.biomeId === "desert"
+          ? Math.sin(idx * 1.1) * 14 + 10
+          : Math.sin(idx * 1.5) * 30 + Math.cos(idx * 0.7) * 15;
+        ctx.lineTo(x - shift1, groundY - 96 - h1);
+      }
+      ctx.lineTo(width + step1, groundY); ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = env.hor2;
+      ctx.beginPath(); ctx.moveTo(0, groundY);
+      const step2 = 86; const shift2 = (worldOffset * 0.13) % step2;
+      for (let x = -step2; x <= width + step2 * 2; x += step2) {
+        const idx = Math.floor((worldOffset * 0.13 + x) / step2);
+        const h2 = Math.sin(idx * 1.4) * 16 + Math.cos(idx * 0.85) * 8;
+        ctx.lineTo(x - shift2, groundY - 44 - h2);
+      }
+      ctx.lineTo(width + step2, groundY); ctx.closePath(); ctx.fill();
     }
-    ctx.lineTo(width + step1, groundY); ctx.closePath(); ctx.fill();
 
-    // Nähere Horizont-Linie
-    ctx.fillStyle = env.hor2;
-    ctx.beginPath(); ctx.moveTo(0, groundY);
-    const step2 = 86; const shift2 = (worldOffset * 0.13) % step2;
-    for (let x = -step2; x <= width + step2 * 2; x += step2) {
-      const idx = Math.floor((worldOffset * 0.13 + x) / step2);
-      const h2 = Math.sin(idx * 1.4) * 18 + Math.cos(idx * 0.85) * 9;
-      ctx.lineTo(x - shift2, groundY - 46 - h2);
-    }
-    ctx.lineTo(width + step2, groundY); ctx.closePath(); ctx.fill();
+    drawBiomeScenery(env.b1Id, 1 - env.blend);
+    if (env.blend > 0.01) drawBiomeScenery(env.b2Id, env.blend);
 
-    drawStageDetails(env.b1Id, 1 - env.blend);
-    if (env.blend > 0.01) drawStageDetails(env.b2Id, env.blend);
-
-    // Echte Straße mit Randstreifen & Mittelmarkierung
     const roadH = 34;
     ctx.fillStyle = env.subGround;
     ctx.fillRect(0, groundY + roadH, width, height - (groundY + roadH));
@@ -2263,7 +2290,7 @@
   }
 
   // ==========================================
-  // 14. ETAPPEN-PASSENDE HINDERNISSE
+  // 14. EXKLUSIVE HINDERNISSE PRO ETAPPE
   // ==========================================
   function drawObstacles() {
     const now = performance.now();
@@ -2272,65 +2299,127 @@
     for (const obs of obstacles) {
       ctx.save();
       const b = obs.biomeId; const seed = obs.seed || 0; const cx = obs.x + obs.w * 0.5;
-      ctx.strokeStyle = "rgba(10, 15, 28, 0.7)"; ctx.lineWidth = 1.3;
+      ctx.strokeStyle = "rgba(10, 15, 28, 0.72)"; ctx.lineWidth = 1.3;
 
       if (obs.type === "upper") {
-        // Nicht-überspringbare obere Gefahr (durchgängige Sperre bis oben, unten frei)
-        const sway = Math.sin(now * 0.006 + seed) * 2;
-        const bottomY = obs.y + sway;
-
-        ctx.fillStyle = "rgba(239, 68, 68, 0.16)";
+        // Nicht-überspringbare obere Gefahr: unten frei zum Durchlaufen, oben durchgängig gesperrt
+        const bottomY = obs.y + Math.sin(now * 0.006 + seed) * 2;
+        ctx.fillStyle = "rgba(239, 68, 68, 0.14)";
         ctx.fillRect(cx - 10, 0, 20, bottomY - 18);
 
-        ctx.strokeStyle = "rgba(248, 250, 252, 0.75)"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, bottomY - 18); ctx.stroke();
+        if (b === "space") {
+          // Glühender Meteorit mit Schweif
+          const grad = ctx.createLinearGradient(cx + 36, bottomY - 46, cx, bottomY - 12);
+          grad.addColorStop(0, "rgba(249, 115, 22, 0)");
+          grad.addColorStop(1, "rgba(251, 191, 36, 0.65)");
+          ctx.fillStyle = grad;
+          ctx.beginPath(); ctx.moveTo(cx + 36, bottomY - 44); ctx.lineTo(cx, bottomY - 22); ctx.lineTo(cx, bottomY - 2); ctx.closePath(); ctx.fill();
 
-        ctx.strokeStyle = "rgba(10, 15, 28, 0.75)"; ctx.lineWidth = 1.4;
-        ctx.fillStyle = b === "desert" ? "#d97706" : "#ef4444";
-        ctx.beginPath(); ctx.roundRect(cx - 18, bottomY - 22, 36, 22, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#78350f";
+          ctx.beginPath(); ctx.arc(cx, bottomY - 12, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#f97316";
+          ctx.beginPath(); ctx.arc(cx - 3, bottomY - 14, 4, 0, Math.PI * 2); ctx.fill();
+        } else if (b === "coast") {
+          // Möwe im Tiefflug
+          const wing = Math.sin(now * 0.018 + seed) * 7;
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.45)"; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, bottomY - 16); ctx.stroke();
 
-        ctx.fillStyle = blinkOn ? "#fef08a" : "#0f172a";
-        ctx.beginPath(); ctx.arc(cx, bottomY - 11, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "rgba(10, 15, 28, 0.72)"; ctx.lineWidth = 1.3;
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath(); ctx.ellipse(cx, bottomY - 12, 14, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx - 2, bottomY - 14); ctx.quadraticCurveTo(cx + 4, bottomY - 24 + wing, cx + 14, bottomY - 14 + wing); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath(); ctx.moveTo(cx - 13, bottomY - 13); ctx.lineTo(cx - 20, bottomY - 11); ctx.lineTo(cx - 13, bottomY - 9); ctx.closePath(); ctx.fill();
+        } else {
+          // Obere Sperr-Boje / Leine
+          ctx.strokeStyle = "rgba(248, 250, 252, 0.75)"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, bottomY - 18); ctx.stroke();
+          ctx.strokeStyle = "rgba(10, 15, 28, 0.75)"; ctx.lineWidth = 1.4;
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath(); ctx.roundRect(cx - 17, bottomY - 22, 34, 22, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = blinkOn ? "#fef08a" : "#0f172a";
+          ctx.beginPath(); ctx.arc(cx, bottomY - 11, 4, 0, Math.PI * 2); ctx.fill();
+        }
       } else if (obs.type === "small") {
         ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
         ctx.beginPath(); ctx.ellipse(cx, obs.y + 1.5, obs.w * 0.52, 3.6, 0, 0, Math.PI * 2); ctx.fill();
 
-        if (b === "desert") {
-          // Wüsten-Felsbrocken / Stein
-          ctx.fillStyle = "#b45309";
-          ctx.beginPath(); ctx.moveTo(obs.x + 3, obs.y); ctx.lineTo(obs.x + 11, obs.y - 22); ctx.lineTo(cx + 2, obs.y - 29); ctx.lineTo(obs.x + obs.w - 3, obs.y - 15); ctx.lineTo(obs.x + obs.w - 2, obs.y); ctx.closePath();
-          ctx.fill(); ctx.stroke();
+        if (b === "pool") {
+          // Schwimmring oder Boje
+          ctx.fillStyle = obs.variant === 0 ? "#38bdf8" : "#f97316";
+          ctx.beginPath(); ctx.roundRect(obs.x + 5, obs.y - 24, 34, 24, [10, 10, 3, 3]); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(cx - 8, obs.y - 16, 16, 4);
+        } else if (b === "village") {
+          // Heuballen oder Holzzaun-Stück
+          ctx.fillStyle = "#eab308";
+          ctx.beginPath(); ctx.arc(cx, obs.y - 14, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = "#854d0e"; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(cx, obs.y - 14, 9, 0, Math.PI * 1.8); ctx.stroke();
         } else if (b === "city") {
-          // Leitkegel
-          ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.roundRect(cx - 12, obs.y - 4, 24, 4, 1.5); ctx.fill();
-          ctx.fillStyle = "#f97316";
-          ctx.beginPath(); ctx.moveTo(cx - 9, obs.y - 3); ctx.lineTo(cx - 3, obs.y - 29); ctx.lineTo(cx + 3, obs.y - 29); ctx.lineTo(cx + 9, obs.y - 3); ctx.closePath();
-          ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#ffffff"; ctx.fillRect(cx - 6, obs.y - 14, 12, 4.5);
+          // Leitkegel oder Straßen-Stein
+          if (obs.variant === 2) {
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath(); ctx.moveTo(obs.x + 4, obs.y); ctx.lineTo(obs.x + 12, obs.y - 22); ctx.lineTo(cx + 2, obs.y - 28); ctx.lineTo(obs.x + obs.w - 4, obs.y - 14); ctx.lineTo(obs.x + obs.w - 2, obs.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+          } else {
+            ctx.fillStyle = "#f97316";
+            ctx.beginPath(); ctx.moveTo(cx - 9, obs.y); ctx.lineTo(cx - 3, obs.y - 28); ctx.lineTo(cx + 3, obs.y - 28); ctx.lineTo(cx + 9, obs.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#ffffff"; ctx.fillRect(cx - 6, obs.y - 14, 12, 4);
+          }
+        } else if (b === "coast") {
+          // Krabbe oder Sandburg
+          if (obs.variant === 0) {
+            ctx.fillStyle = "#ef4444";
+            ctx.beginPath(); ctx.ellipse(cx, obs.y - 10, 13, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx - 14, obs.y - 14, 4.5, 0, Math.PI * 2); ctx.arc(cx + 14, obs.y - 14, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else {
+            ctx.fillStyle = "#f59e0b";
+            ctx.beginPath(); ctx.moveTo(obs.x + 6, obs.y); ctx.lineTo(obs.x + 10, obs.y - 24); ctx.lineTo(cx, obs.y - 30); ctx.lineTo(obs.x + obs.w - 10, obs.y - 24); ctx.lineTo(obs.x + obs.w - 6, obs.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+        } else if (b === "desert") {
+          // Wüsten-Stein / Sandklumpen
+          ctx.fillStyle = "#b45309";
+          ctx.beginPath(); ctx.moveTo(obs.x + 3, obs.y); ctx.lineTo(obs.x + 11, obs.y - 22); ctx.lineTo(cx + 2, obs.y - 29); ctx.lineTo(obs.x + obs.w - 3, obs.y - 15); ctx.lineTo(obs.x + obs.w - 2, obs.y); ctx.closePath(); ctx.fill(); ctx.stroke();
         } else {
-          // Treibholz / Bojenkegel
-          ctx.fillStyle = "#92400e";
-          [[cx - 9, obs.y - 7], [cx + 2, obs.y - 7], [cx + 12, obs.y - 7], [cx - 4, obs.y - 16], [cx + 7, obs.y - 16]].forEach(([hx, hy]) => {
-            ctx.beginPath(); ctx.arc(hx, hy, 5.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          });
+          // Weltall: Raum-Kristall / Sonde
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath(); ctx.moveTo(cx, obs.y - 28); ctx.lineTo(obs.x + obs.w - 4, obs.y - 12); ctx.lineTo(cx, obs.y); ctx.lineTo(obs.x + 4, obs.y - 12); ctx.closePath(); ctx.fill(); ctx.stroke();
         }
       } else {
         // Hohes Boden-Hindernis (tall)
         ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
         ctx.beginPath(); ctx.ellipse(cx, obs.y + 1.5, obs.w * 0.52, 3.6, 0, 0, Math.PI * 2); ctx.fill();
 
-        if (b === "desert") {
-          // Hoher Canyon-Steinpfeiler
-          ctx.fillStyle = "#9a3412";
-          ctx.beginPath(); ctx.moveTo(obs.x + 4, obs.y); ctx.lineTo(obs.x + 9, obs.y - 52); ctx.lineTo(cx + 3, obs.y - 58); ctx.lineTo(obs.x + obs.w - 5, obs.y - 44); ctx.lineTo(obs.x + obs.w - 3, obs.y); ctx.closePath();
-          ctx.fill(); ctx.stroke();
-        } else {
-          // Baustellen-Schranke mit Blinklicht
+        if (b === "city") {
+          // Baustellen-Absperrung mit Blinklicht
           ctx.fillStyle = "#475569"; ctx.fillRect(obs.x + 6, obs.y - 44, 4, 44); ctx.fillRect(obs.x + obs.w - 10, obs.y - 44, 4, 44);
           ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.roundRect(obs.x + 2, obs.y - 42, obs.w - 4, 14, 3); ctx.fill(); ctx.stroke();
           ctx.fillStyle = "#f8fafc"; ctx.fillRect(obs.x + 10, obs.y - 41, 8, 12); ctx.fillRect(obs.x + obs.w - 18, obs.y - 41, 8, 12);
           ctx.fillStyle = blinkOn ? "#fde047" : "#b45309";
           ctx.beginPath(); ctx.arc(cx, obs.y - 48, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (b === "desert") {
+          // Hoher Wüsten-Steinpfeiler
+          ctx.fillStyle = "#9a3412";
+          ctx.beginPath(); ctx.moveTo(obs.x + 4, obs.y); ctx.lineTo(obs.x + 9, obs.y - 52); ctx.lineTo(cx + 3, obs.y - 58); ctx.lineTo(obs.x + obs.w - 5, obs.y - 44); ctx.lineTo(obs.x + obs.w - 3, obs.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (b === "coast") {
+          // Große Sandburg / Küsten-Boje
+          ctx.fillStyle = "#d97706";
+          ctx.fillRect(obs.x + 5, obs.y - 36, obs.w - 10, 36); ctx.strokeRect(obs.x + 5, obs.y - 36, obs.w - 10, 36);
+          ctx.fillStyle = "#f59e0b";
+          ctx.fillRect(cx - 8, obs.y - 52, 16, 16); ctx.strokeRect(cx - 8, obs.y - 52, 16, 16);
+        } else if (b === "village") {
+          // Hoher Holz-Weidezaun / Stapel
+          ctx.fillStyle = "#78350f";
+          ctx.fillRect(obs.x + 6, obs.y - 48, 7, 48); ctx.strokeRect(obs.x + 6, obs.y - 48, 7, 48);
+          ctx.fillRect(obs.x + obs.w - 13, obs.y - 48, 7, 48); ctx.strokeRect(obs.x + obs.w - 13, obs.y - 48, 7, 48);
+          ctx.fillStyle = "#b45309";
+          ctx.fillRect(obs.x + 2, obs.y - 38, obs.w - 4, 8); ctx.strokeRect(obs.x + 2, obs.y - 38, obs.w - 4, 8);
+          ctx.fillRect(obs.x + 2, obs.y - 20, obs.w - 4, 8); ctx.strokeRect(obs.x + 2, obs.y - 20, obs.w - 4, 8);
+        } else {
+          // Bad / Weltall: Hohe Säule / Boje
+          ctx.fillStyle = b === "space" ? "#6366f1" : "#0284c7";
+          ctx.beginPath(); ctx.roundRect(cx - 10, obs.y - 52, 20, 52, [8, 8, 2, 2]); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(cx - 10, obs.y - 32, 20, 6);
         }
       }
 
@@ -2368,7 +2457,8 @@
     ctx.fillText(`${currentMeters} m`, leftPad, topSafe + 22);
 
     ctx.fillStyle = "rgba(255, 255, 255, 0.86)"; ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText(`REKORD ${saveData.bestMeters} m · STUFE ${speedTierLevel + 1}`, leftPad, topSafe + 40);
+    const speedTag = env.isSpace ? "ENDSTUFE" : `STUFE ${speedTierLevel + 1}`;
+    ctx.fillText(`REKORD ${saveData.bestMeters} m · ${speedTag}`, leftPad, topSafe + 40);
 
     const nextRival = runRivalMarkers.find((r) => !r.passed);
     if (nextRival) {
@@ -2402,16 +2492,6 @@
     skyGrad.addColorStop(0, env.skyTop); skyGrad.addColorStop(1, env.skyBot);
     ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, width, height);
 
-    if (env.aurora > 0.02) {
-      ctx.save(); ctx.globalAlpha = env.aurora * 0.34;
-      const ag = ctx.createLinearGradient(0, groundY * 0.08, width, groundY * 0.42);
-      ag.addColorStop(0, "rgba(0, 245, 212, 0)"); ag.addColorStop(0.5, "rgba(0, 245, 212, 0.85)"); ag.addColorStop(1, "rgba(192, 132, 252, 0)");
-      ctx.fillStyle = ag;
-      ctx.beginPath(); ctx.moveTo(0, groundY * 0.22); ctx.quadraticCurveTo(width * 0.5, groundY * 0.06, width, groundY * 0.26);
-      ctx.lineTo(width, groundY * 0.42); ctx.quadraticCurveTo(width * 0.5, groundY * 0.2, 0, groundY * 0.38);
-      ctx.closePath(); ctx.fill(); ctx.restore();
-    }
-
     if (env.stars > 0.02) {
       for (const s of stars) {
         const a = env.stars * (0.45 + 0.55 * Math.sin(performance.now() * 0.003 + s.twinkle));
@@ -2420,12 +2500,8 @@
       }
     }
 
-    if (shootingStar) {
-      ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, shootingStar.life * 2)})`; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(shootingStar.x, shootingStar.y); ctx.lineTo(shootingStar.x + 44, shootingStar.y - 16); ctx.stroke();
-    }
-
-    if (env.sunY < 0.9) {
+    // Sonne nur außerhalb des Weltalls
+    if (!env.isSpace && env.sunY < 0.9) {
       const sunX = width * 0.76; const sunPosY = groundY * env.sunY;
       const sunGlow = ctx.createRadialGradient(sunX, sunPosY, 8, sunX, sunPosY, 125);
       sunGlow.addColorStop(0, "rgba(255, 250, 225, 0.92)"); sunGlow.addColorStop(0.35, "rgba(255, 220, 150, 0.32)"); sunGlow.addColorStop(1, "rgba(255, 220, 150, 0)");
