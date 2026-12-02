@@ -103,7 +103,7 @@
     try { window.localStorage.setItem(key, value); } catch (_) {}
   }
 
-  const IDB_NAME = "horizon_lpswim_idb_v2";
+  const IDB_NAME = "horizon_road_idb_v1";
   const IDB_STORE = "saves";
 
   function openSaveDB() {
@@ -156,12 +156,12 @@
   }
 
   // ==========================================
-  // 1. LOKALER SPIELSTAND (OHNE MANIPULIERBARE SCORES)
+  // 1. LOKALER STAND
   // ==========================================
-  const SAVE_KEY = "horizon_lpswim_save_v2";
+  const SAVE_KEY = "horizon_road_save_v1";
 
   let saveData = {
-    version: 2,
+    version: 1,
     playerName: "Spieler",
     bestMeters: 0,
     seasonId: "",
@@ -176,10 +176,7 @@
 
   try {
     const raw = safeReadStorage(SAVE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      saveData = { ...saveData, ...parsed };
-    }
+    if (raw) saveData = { ...saveData, ...JSON.parse(raw) };
   } catch (_) {}
 
   function sanitizeName(raw) {
@@ -252,8 +249,7 @@
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     if (saveData.lastPlayDate === today) return;
 
-    const yest = new Date(now);
-    yest.setDate(now.getDate() - 1);
+    const yest = new Date(now); yest.setDate(now.getDate() - 1);
     const yesterday = `${yest.getFullYear()}-${String(yest.getMonth() + 1).padStart(2, "0")}-${String(yest.getDate()).padStart(2, "0")}`;
 
     saveData.dailyStreak = saveData.lastPlayDate === yesterday ? (saveData.dailyStreak || 0) + 1 : 1;
@@ -263,7 +259,7 @@
     saveData.coins += bonus;
     persistSave();
     updateLiveCoinHUD(true);
-    showToast(`🔥 Tag ${saveData.dailyStreak} Bonus: +${bonus} Perlen!`);
+    showToast(`🔥 Tag ${saveData.dailyStreak} Bonus: +${bonus} Münzen!`);
   }
 
   function parseIncomingChallenge() {
@@ -280,7 +276,7 @@
       if (!score) return;
 
       activeChallenge = { name: cleanName, meters: score, beatenThisRun: false };
-      challengeBanner.textContent = `⚔️ Duell: Schlage ${cleanName} (${score.toLocaleString("de-DE")} m) für +50 Bonus-Perlen!`;
+      challengeBanner.textContent = `⚔️ Duell: Schlage ${cleanName} (${score.toLocaleString("de-DE")} m) für +50 Bonus-Münzen!`;
       challengeBanner.classList.remove("hidden");
     } catch (_) {}
   }
@@ -330,9 +326,7 @@
       b.className = `mini-action-btn ${cfg.cls || ""}`;
       b.textContent = cfg.label;
       b.addEventListener("click", (e) => {
-        e.stopPropagation();
-        socialPopup.classList.add("hidden");
-        cfg.onClick();
+        e.stopPropagation(); socialPopup.classList.add("hidden"); cfg.onClick();
       });
       socialPopupActions.appendChild(b);
     });
@@ -431,10 +425,7 @@
     }
 
     const { data: topRows } = await sb.rpc("get_leaderboard_page", {
-      p_season_id: activeSeason.id,
-      p_page: 1,
-      p_page_size: 12,
-      p_search: ""
+      p_season_id: activeSeason.id, p_page: 1, p_page_size: 12, p_search: ""
     });
     topRivalsCache = Array.isArray(topRows) ? topRows : [];
     updateMetaUI();
@@ -484,18 +475,11 @@
 
       if (otherIds.size > 0) {
         const idArr = Array.from(otherIds);
-        const { data: profs } = await sb
-          .from("players")
-          .select("player_id, username, role")
-          .in("player_id", idArr);
+        const { data: profs } = await sb.from("players").select("player_id, username, role").in("player_id", idArr);
         (profs || []).forEach((p) => profilesById.set(p.player_id, p));
 
         if (activeSeason) {
-          const { data: scs } = await sb
-            .from("scores")
-            .select("player_id, best_meters")
-            .eq("season_id", activeSeason.id)
-            .in("player_id", idArr);
+          const { data: scs } = await sb.from("scores").select("player_id, best_meters").eq("season_id", activeSeason.id).in("player_id", idArr);
           (scs || []).forEach((s) => scoresById.set(s.player_id, s.best_meters || 0));
         }
       }
@@ -526,12 +510,10 @@
     initAudio();
     if (accept) {
       await sb.from("friendships").update({ status: "accepted" }).eq("id", friendshipId);
-      SFX.newZone();
-      showToast("Freundschaft angenommen!");
+      SFX.newZone(); showToast("Freundschaft angenommen!");
     } else {
       await sb.from("friendships").delete().eq("id", friendshipId);
-      SFX.uiClick();
-      showToast("Anfrage abgelehnt.");
+      SFX.uiClick(); showToast("Anfrage abgelehnt.");
     }
     await loadCloudSocial();
   }
@@ -540,42 +522,28 @@
     if (!sb) return;
     initAudio();
     await sb.from("friendships").delete().eq("id", friendshipId);
-    SFX.uiClick();
-    showToast(`${name} entfernt.`);
+    SFX.uiClick(); showToast(`${name} entfernt.`);
     await loadCloudSocial();
   }
 
   async function sendFriendRequestByName() {
     initAudio();
-    if (!sb || !navigator.onLine || !authUserId) {
-      showToast("Nur mit Internetverbindung möglich.");
-      return;
-    }
-    if (!hasCustomName()) {
-      showToast("Bitte zuerst eigenen Namen speichern.");
-      return;
-    }
+    if (!sb || !navigator.onLine || !authUserId) { showToast("Nur mit Internetverbindung möglich."); return; }
+    if (!hasCustomName()) { showToast("Bitte zuerst eigenen Namen speichern."); return; }
     const targetRaw = sanitizeName(onlineFriendInput.value);
     if (!targetRaw) return;
-    if (targetRaw.toLowerCase() === saveData.playerName.toLowerCase()) {
-      showToast("Du kannst dir nicht selbst schreiben.");
-      return;
-    }
+    if (targetRaw.toLowerCase() === saveData.playerName.toLowerCase()) { showToast("Du kannst dir nicht selbst schreiben."); return; }
 
     await registerPlayerInCloud();
 
     const { data: targetProf, error: lookupErr } = await sb
-      .from("players")
-      .select("player_id, username")
-      .eq("username_lower", targetRaw.toLowerCase())
-      .maybeSingle();
+      .from("players").select("player_id, username").eq("username_lower", targetRaw.toLowerCase()).maybeSingle();
 
     if (lookupErr) { SFX.slam(); showToast("Verbindungsfehler bei der Suche."); return; }
     if (!targetProf) { SFX.slam(); showToast(`Kein Spieler namens "${targetRaw}" gefunden.`); return; }
 
     const { data: existing } = await sb
-      .from("friendships")
-      .select("id, requester_id, status")
+      .from("friendships").select("id, requester_id, status")
       .or(`and(requester_id.eq.${authUserId},addressee_id.eq.${targetProf.player_id}),and(requester_id.eq.${targetProf.player_id},addressee_id.eq.${authUserId})`)
       .maybeSingle();
 
@@ -587,25 +555,16 @@
       return;
     }
 
-    const { error } = await sb.from("friendships").insert({
-      requester_id: authUserId, addressee_id: targetProf.player_id, status: "pending"
-    });
-
+    const { error } = await sb.from("friendships").insert({ requester_id: authUserId, addressee_id: targetProf.player_id, status: "pending" });
     if (error) { showToast("Anfrage konnte nicht gesendet werden."); return; }
-    onlineFriendInput.value = "";
-    SFX.coin(4);
+    onlineFriendInput.value = ""; SFX.coin(4);
     showToast(`Anfrage an ${targetProf.username} gesendet!`);
   }
 
   function updateOnlinePresence(isPlaying = false) {
     if (!presenceChannel || !sb || !authUserId) return;
     try {
-      presenceChannel.track({
-        player_id: authUserId,
-        username: saveData.playerName || "Spieler",
-        playing: isPlaying,
-        meters: Math.floor(meters)
-      });
+      presenceChannel.track({ player_id: authUserId, username: saveData.playerName || "Spieler", playing: isPlaying, meters: Math.floor(meters) });
     } catch (_) {}
   }
 
@@ -628,16 +587,13 @@
       return;
     }
     broadcastChannel.send({
-      type: "broadcast",
-      event: "frame",
+      type: "broadcast", event: "frame",
       payload: {
         m: Math.round(meters), spd: Math.round(speed), wo: Math.round(worldOffset),
         py: Math.round(player.y - groundY), vy: Math.round(player.vy), gr: player.grounded,
         rc: Number(player.runCycle.toFixed(2)),
         pw: { t: Number(powerState.turboTimer.toFixed(1)), mg: Number(powerState.magnetTimer.toFixed(1)), sh: powerState.hasShield },
-        obs: obstacles.slice(0, 8).map((o) => ({
-          t: o.type, v: o.variant || 0, x: Math.round(o.x - player.x), y: Math.round(o.y - groundY), w: o.w, h: o.h
-        })),
+        obs: obstacles.slice(0, 8).map((o) => ({ t: o.type, v: o.variant || 0, x: Math.round(o.x - player.x), y: Math.round(o.y - groundY), w: o.w, h: o.h })),
         cns: coins.slice(0, 14).map((c) => ({ x: Math.round(c.x - player.x), y: Math.round(c.y - groundY) }))
       }
     });
@@ -645,14 +601,10 @@
 
   function startSpectating(friend) {
     if (!sb || !navigator.onLine || !authUserId) { showToast("Keine Internetverbindung."); return; }
-    stopSpectating(true);
-    initAudio();
-    SFX.uiClick();
+    stopSpectating(true); initAudio(); SFX.uiClick();
 
-    spectating.active = true;
-    spectating.friend = friend;
-    friendsModal.classList.add("hidden");
-    overlay.classList.add("hidden");
+    spectating.active = true; spectating.friend = friend;
+    friendsModal.classList.add("hidden"); overlay.classList.add("hidden");
     spectateLabel.textContent = `LIVE · ${friend.username} · Verbinde...`;
     spectateBar.classList.remove("hidden");
 
@@ -662,26 +614,11 @@
     spectateChannel = sb.channel(`live:${friend.player_id}`, { config: { presence: { key: `spec-${authUserId}` } } });
     spectateChannel.on("broadcast", { event: "frame" }, ({ payload }) => {
       if (!spectating.active || !payload) return;
-      if (payload.ended) {
-        showToast(`${friend.username} hat die Runde bei ${payload.finalMeters} m beendet.`);
-        stopSpectating(false);
-        return;
-      }
-      meters = payload.m;
-      speed = payload.spd || BASE_SPEED;
-      worldOffset = payload.wo || worldOffset;
-      player.y = groundY + (payload.py || 0);
-      player.vy = payload.vy || 0;
-      player.grounded = Boolean(payload.gr);
-      player.runCycle = payload.rc || 0;
-      if (payload.pw) {
-        powerState.turboTimer = payload.pw.t || 0;
-        powerState.magnetTimer = payload.pw.mg || 0;
-        powerState.hasShield = Boolean(payload.pw.sh);
-      }
-      obstacles = (payload.obs || []).map((o) => ({
-        type: o.t, variant: o.v, x: player.x + o.x, y: groundY + o.y, w: o.w, h: o.h, seed: 1
-      }));
+      if (payload.ended) { showToast(`${friend.username} hat die Runde bei ${payload.finalMeters} m beendet.`); stopSpectating(false); return; }
+      meters = payload.m; speed = payload.spd || BASE_SPEED; worldOffset = payload.wo || worldOffset;
+      player.y = groundY + (payload.py || 0); player.vy = payload.vy || 0; player.grounded = Boolean(payload.gr); player.runCycle = payload.rc || 0;
+      if (payload.pw) { powerState.turboTimer = payload.pw.t || 0; powerState.magnetTimer = payload.pw.mg || 0; powerState.hasShield = Boolean(payload.pw.sh); }
+      obstacles = (payload.obs || []).map((o) => ({ type: o.t, variant: o.v, x: player.x + o.x, y: groundY + o.y, w: o.w, h: o.h, seed: 1 }));
       coins = (payload.cns || []).map((c) => ({ x: player.x + c.x, y: groundY + c.y, bob: performance.now() * 0.006 }));
       spectateLabel.textContent = `LIVE · ${friend.username} · ${payload.m} m`;
     });
@@ -692,37 +629,24 @@
   }
 
   function stopSpectating(silent = false) {
-    if (spectateChannel && sb) {
-      try { sb.removeChannel(spectateChannel); } catch (_) {}
-      spectateChannel = null;
-    }
+    if (spectateChannel && sb) { try { sb.removeChannel(spectateChannel); } catch (_) {} spectateChannel = null; }
     if (!spectating.active) return;
-    spectating.active = false;
-    spectating.friend = null;
-    spectateBar.classList.add("hidden");
-    obstacles = []; coins = [];
-    powerState.turboTimer = 0; powerState.magnetTimer = 0; powerState.hasShield = false;
+    spectating.active = false; spectating.friend = null; spectateBar.classList.add("hidden");
+    obstacles = []; coins = []; powerState.turboTimer = 0; powerState.magnetTimer = 0; powerState.hasShield = false;
     player.y = groundY; player.grounded = true; meters = 0;
-    if (!silent) {
-      startPanel.classList.remove("hidden");
-      gameoverPanel.classList.add("hidden");
-      overlay.classList.remove("hidden");
-    }
+    if (!silent) { startPanel.classList.remove("hidden"); gameoverPanel.classList.add("hidden"); overlay.classList.remove("hidden"); }
   }
 
   function renderFriendsModal() {
     friendsStatusSub.textContent = isCloudReady()
-      ? `Angemeldet als "${saveData.playerName}" · Freunde erscheinen als Markierung am Horizont.`
+      ? `Angemeldet als "${saveData.playerName}" · Freunde erscheinen als Markierung auf der Straße.`
       : "Offline – Freunde & Live-View sind mit Internetverbindung verfügbar.";
 
     friendRequestsListEl.innerHTML = "";
     friendRequestsSection.classList.toggle("hidden", pendingRequests.length === 0);
     pendingRequests.forEach((req) => {
-      const row = document.createElement("div");
-      row.className = "lb-row rival";
-
-      const meta = document.createElement("div");
-      meta.className = "friend-meta";
+      const row = document.createElement("div"); row.className = "lb-row rival";
+      const meta = document.createElement("div"); meta.className = "friend-meta";
       const nameEl = document.createElement("span"); nameEl.textContent = req.username;
       const subEl = document.createElement("span"); subEl.className = "friend-subline"; subEl.textContent = `Rekord: ${req.best_meters || 0} m`;
       meta.append(nameEl, subEl);
@@ -732,39 +656,27 @@
       acc.addEventListener("click", (e) => { e.stopPropagation(); respondFriendRequest(req.friendshipId, true); });
       const dec = document.createElement("button"); dec.type = "button"; dec.className = "mini-action-btn danger"; dec.textContent = "✕";
       dec.addEventListener("click", (e) => { e.stopPropagation(); respondFriendRequest(req.friendshipId, false); });
-      acts.append(acc, dec);
-      row.append(meta, acts);
-      friendRequestsListEl.appendChild(row);
+      acts.append(acc, dec); row.append(meta, acts); friendRequestsListEl.appendChild(row);
     });
 
     friendsListEl.innerHTML = "";
     if (cloudFriends.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "friends-empty";
-      empty.textContent = isCloudReady()
-        ? "Noch keine Freunde hinzugefügt. Gib oben einfach einen Username ein!"
-        : "Verbinde dich mit dem Internet, um Freunde hinzuzufügen und live zuzuschauen.";
-      friendsListEl.appendChild(empty);
-      return;
+      const empty = document.createElement("div"); empty.className = "friends-empty";
+      empty.textContent = isCloudReady() ? "Noch keine Freunde hinzugefügt. Gib oben einfach einen Username ein!" : "Verbinde dich mit dem Internet für Freunde & Live-Ansicht.";
+      friendsListEl.appendChild(empty); return;
     }
 
     cloudFriends.forEach((f) => {
       const pres = presenceMap.get(f.player_id);
-      const isPlaying = Boolean(pres && pres.playing);
-      const isOnline = Boolean(pres);
+      const isPlaying = Boolean(pres && pres.playing); const isOnline = Boolean(pres);
 
-      const row = document.createElement("div");
-      row.className = `lb-row ${isPlaying ? "rival" : ""}`;
-
+      const row = document.createElement("div"); row.className = `lb-row ${isPlaying ? "rival" : ""}`;
       const meta = document.createElement("div"); meta.className = "friend-meta";
       const nameEl = document.createElement("span"); nameEl.textContent = f.username;
       const subEl = document.createElement("span"); subEl.className = "friend-subline";
       const dot = document.createElement("span"); dot.className = `status-dot ${isPlaying ? "playing" : isOnline ? "online" : ""}`;
-      const txt = document.createTextNode(
-        isPlaying ? `Spielt gerade · ${pres.meters || 0} m` : isOnline ? `Online · Rekord ${f.best_meters || 0} m` : `Rekord: ${f.best_meters || 0} m`
-      );
-      subEl.append(dot, txt);
-      meta.append(nameEl, subEl);
+      const txt = document.createTextNode(isPlaying ? `Spielt gerade · ${pres.meters || 0} m` : isOnline ? `Online · Rekord ${f.best_meters || 0} m` : `Rekord: ${f.best_meters || 0} m`);
+      subEl.append(dot, txt); meta.append(nameEl, subEl);
 
       const acts = document.createElement("div"); acts.className = "friend-actions";
       if (isPlaying) {
@@ -776,8 +688,7 @@
       rmBtn.addEventListener("click", (e) => { e.stopPropagation(); removeFriend(f.friendshipId, f.username); });
       acts.appendChild(rmBtn);
 
-      row.append(meta, acts);
-      friendsListEl.appendChild(row);
+      row.append(meta, acts); friendsListEl.appendChild(row);
     });
   }
 
@@ -839,7 +750,7 @@
   parseIncomingChallenge();
 
   // ==========================================
-  // 2. RANGLISTEN-RENDERING (UNENDLICHE SEITEN)
+  // 2. RANGLISTE (UNENDLICHE SEITEN & FREUNDE)
   // ==========================================
   function createLeaderboardRow({ rank, name, metersVal, isMe, isAdmin, isFriend, goalReached }) {
     const row = document.createElement("div");
@@ -871,9 +782,7 @@
       lbPagination.classList.add("hidden");
       lbMySummary.classList.add("hidden");
 
-      const list = cloudFriends.map((f) => ({
-        name: f.username, meters: f.best_meters || 0, isFriend: true, isAdmin: f.role === "admin"
-      }));
+      const list = cloudFriends.map((f) => ({ name: f.username, meters: f.best_meters || 0, isFriend: true, isAdmin: f.role === "admin" }));
       list.push({ name: saveData.playerName || "Spieler", meters: saveData.bestMeters, isMe: true });
       list.sort((a, b) => b.meters - a.meters);
 
@@ -888,12 +797,10 @@
     }
 
     if (!sb || !activeSeason || !navigator.onLine) {
-      lbPagination.classList.add("hidden");
-      lbMySummary.classList.add("hidden");
+      lbPagination.classList.add("hidden"); lbMySummary.classList.add("hidden");
       const empty = document.createElement("div"); empty.className = "friends-empty";
       empty.textContent = "Offline – verbinde dich mit dem Internet für die Rangliste.";
-      leaderboardListEl.appendChild(empty);
-      return;
+      leaderboardListEl.appendChild(empty); return;
     }
 
     const loading = document.createElement("div"); loading.className = "friends-empty"; loading.textContent = "Lade Rangliste...";
@@ -919,8 +826,7 @@
       lbPagination.classList.add("hidden");
       const empty = document.createElement("div"); empty.className = "friends-empty";
       empty.textContent = lbSearchQuery ? `Kein Treffer für "${lbSearchQuery}".` : "Noch keine Läufe in dieser Runde – leg vor!";
-      leaderboardListEl.appendChild(empty);
-      return;
+      leaderboardListEl.appendChild(empty); return;
     }
 
     const totalCount = Number(data[0].total_count || data.length);
@@ -946,8 +852,7 @@
       e.stopPropagation(); initAudio(); SFX.uiClick();
       activeLbTab = btn.dataset.lbTab;
       lbTabBtns.forEach((b) => b.classList.toggle("active", b === btn));
-      lbPage = 1;
-      renderLeaderboard();
+      lbPage = 1; renderLeaderboard();
     });
   });
 
@@ -989,8 +894,7 @@
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -6; comp.knee.value = 10; comp.ratio.value = 5;
     comp.attack.value = 0.004; comp.release.value = 0.14;
-    comp.connect(ctx.destination);
-    return comp;
+    comp.connect(ctx.destination); return comp;
   }
 
   function initAudio() {
@@ -1105,6 +1009,7 @@
     shieldBreak() { playTone({ freq: 620, endFreq: 180, type: "triangle", duration: 0.28, volume: 0.18 }); haptic(22); },
     milestone() { [587.33, 783.99, 1046.5].forEach((f, i) => playTone({ freq: f, type: "triangle", duration: 0.24, volume: 0.12, delay: i * 0.06 })); haptic(14); },
     newZone() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone({ freq: f, type: "sine", duration: 0.36, volume: 0.13, delay: i * 0.065 })); haptic(18); },
+    speedUp() { playTone({ freq: 440, endFreq: 880, type: "triangle", duration: 0.16, volume: 0.13 }); haptic(12); },
     crash() {
       playTone({ freq: 150, endFreq: 35, type: "sawtooth", duration: 0.32, volume: 0.2 });
       playTone({ freq: 95, endFreq: 28, type: "square", duration: 0.28, volume: 0.13 });
@@ -1113,7 +1018,7 @@
   };
 
   // ==========================================
-  // 4. HORIZON-REISE: KÜSTE, WASSER & WEITE (2000m PRO ETAPPE)
+  // 4. LOGISCHE ETAPPEN MIT WASSER-BEZUG & WEITEM HORIZONT
   // ==========================================
   function lerp(a, b, t) { return a + (b - a) * t; }
   function smoothstep(e0, e1, x) {
@@ -1128,39 +1033,46 @@
 
   const BIOMES = [
     {
-      id: "coast", name: "Sonniger Küstenhorizont",
-      skyTop: [46, 134, 222], skyBot: [186, 232, 255],
-      seaBand: [14, 145, 178], ridge1: [94, 168, 162], ridge2: [242, 210, 142],
-      pathTop: [248, 224, 164], pathBody: [110, 96, 78], subGround: [64, 56, 48],
-      laneColor: "rgba(255, 252, 235, 0.65)", sunY: 0.24, stars: 0.0, aurora: 0.0
+      id: "poolroad", name: "Badestelle & Seeweg",
+      skyTop: [46, 142, 226], skyBot: [194, 236, 255],
+      hor1: [96, 168, 176], hor2: [20, 148, 178],
+      roadTop: [82, 92, 104], roadBody: [42, 48, 58], subGround: [24, 34, 46],
+      laneColor: "rgba(255, 255, 255, 0.72)", sunY: 0.22, stars: 0.0, aurora: 0.0
     },
     {
-      id: "harbor", name: "Hafen & Steg",
-      skyTop: [52, 118, 198], skyBot: [168, 214, 245],
-      seaBand: [15, 112, 152], ridge1: [66, 116, 148], ridge2: [120, 142, 158],
-      pathTop: [148, 126, 98], pathBody: [62, 54, 48], subGround: [34, 32, 34],
-      laneColor: "rgba(255, 255, 255, 0.58)", sunY: 0.34, stars: 0.0, aurora: 0.0
+      id: "village", name: "Dorf & Mühlenstraße",
+      skyTop: [62, 132, 204], skyBot: [212, 234, 245],
+      hor1: [112, 152, 134], hor2: [86, 128, 92],
+      roadTop: [92, 86, 76], roadBody: [54, 48, 42], subGround: [34, 46, 30],
+      laneColor: "rgba(255, 248, 220, 0.6)", sunY: 0.28, stars: 0.0, aurora: 0.0
     },
     {
-      id: "cliffs", name: "Steilküste & Lagune",
-      skyTop: [36, 122, 206], skyBot: [154, 222, 242],
-      seaBand: [13, 148, 136], ridge1: [72, 118, 132], ridge2: [52, 92, 108],
-      pathTop: [168, 162, 148], pathBody: [68, 66, 62], subGround: [38, 40, 44],
-      laneColor: "rgba(224, 242, 254, 0.62)", sunY: 0.2, stars: 0.0, aurora: 0.0
+      id: "city", name: "Stadt & Highway",
+      skyTop: [54, 88, 148], skyBot: [176, 204, 232],
+      hor1: [84, 104, 136], hor2: [56, 70, 96],
+      roadTop: [64, 70, 84], roadBody: [30, 34, 44], subGround: [18, 22, 32],
+      laneColor: "rgba(255, 255, 255, 0.75)", sunY: 0.34, stars: 0.0, aurora: 0.0
     },
     {
-      id: "sunset", name: "Abendrot über dem Meer",
-      skyTop: [56, 42, 104], skyBot: [251, 134, 86],
-      seaBand: [36, 52, 96], ridge1: [74, 52, 98], ridge2: [44, 34, 68],
-      pathTop: [122, 88, 96], pathBody: [42, 34, 48], subGround: [22, 18, 30],
-      laneColor: "rgba(254, 215, 170, 0.62)", sunY: 0.64, stars: 0.22, aurora: 0.0
+      id: "coast", name: "Küstenstraße & Hafen",
+      skyTop: [34, 118, 204], skyBot: [164, 222, 248],
+      hor1: [76, 124, 156], hor2: [12, 126, 168],
+      roadTop: [78, 86, 98], roadBody: [38, 42, 52], subGround: [20, 44, 62],
+      laneColor: "rgba(255, 255, 255, 0.65)", sunY: 0.25, stars: 0.0, aurora: 0.0
     },
     {
-      id: "aurora", name: "Sternenhimmel & Nordlicht",
-      skyTop: [7, 14, 34], skyBot: [18, 42, 74],
-      seaBand: [9, 28, 54], ridge1: [20, 38, 68], ridge2: [12, 24, 46],
-      pathTop: [56, 86, 124], pathBody: [22, 32, 52], subGround: [10, 16, 30],
-      laneColor: "rgba(45, 212, 191, 0.68)", sunY: 1.2, stars: 1.0, aurora: 0.85
+      id: "desert", name: "Wüste & Canyon-Straße",
+      skyTop: [56, 126, 186], skyBot: [252, 212, 148],
+      hor1: [214, 148, 92], hor2: [184, 112, 62],
+      roadTop: [198, 158, 108], roadBody: [118, 84, 52], subGround: [78, 52, 32],
+      laneColor: "rgba(255, 245, 214, 0.62)", sunY: 0.18, stars: 0.0, aurora: 0.0
+    },
+    {
+      id: "aurora", name: "Hochland & Nordlicht",
+      skyTop: [6, 13, 32], skyBot: [18, 44, 78],
+      hor1: [24, 46, 76], hor2: [14, 28, 52],
+      roadTop: [62, 86, 120], roadBody: [24, 34, 54], subGround: [10, 16, 30],
+      laneColor: "rgba(45, 212, 191, 0.72)", sunY: 1.2, stars: 1.0, aurora: 0.9
     }
   ];
 
@@ -1172,21 +1084,17 @@
     const progress = (cycleMeters % BIOME_LENGTH) / BIOME_LENGTH;
     const blend = smoothstep(0.7, 1.0, progress);
 
-    const b1 = BIOMES[biomeIdx];
-    const b2 = BIOMES[nextBiomeIdx];
-
+    const b1 = BIOMES[biomeIdx]; const b2 = BIOMES[nextBiomeIdx];
     const skyTop = lerpRGB(b1.skyTop, b2.skyTop, blend);
     const skyBot = lerpRGB(b1.skyBot, b2.skyBot, blend);
-    const seaBand = lerpRGB(b1.seaBand, b2.seaBand, blend);
-    const ridge1 = lerpRGB(b1.ridge1, b2.ridge1, blend);
-    const ridge2 = lerpRGB(b1.ridge2, b2.ridge2, blend);
-    const pathTop = lerpRGB(b1.pathTop, b2.pathTop, blend);
-    const pathBody = lerpRGB(b1.pathBody, b2.pathBody, blend);
+    const hor1 = lerpRGB(b1.hor1, b2.hor1, blend);
+    const hor2 = lerpRGB(b1.hor2, b2.hor2, blend);
+    const roadTop = lerpRGB(b1.roadTop, b2.roadTop, blend);
+    const roadBody = lerpRGB(b1.roadBody, b2.roadBody, blend);
     const subGround = lerpRGB(b1.subGround, b2.subGround, blend);
 
     return {
-      biomeIndex: biomeIdx,
-      b1Id: b1.id, b2Id: b2.id,
+      biomeIndex: biomeIdx, b1Id: b1.id, b2Id: b2.id,
       biomeId: blend > 0.5 ? b2.id : b1.id,
       biomeName: blend > 0.5 ? b2.name : b1.name,
       blend,
@@ -1195,18 +1103,17 @@
       aurora: lerp(b1.aurora, b2.aurora, blend),
       skyTop: `rgb(${skyTop[0]},${skyTop[1]},${skyTop[2]})`,
       skyBot: `rgb(${skyBot[0]},${skyBot[1]},${skyBot[2]})`,
-      seaBand: `rgb(${seaBand[0]},${seaBand[1]},${seaBand[2]})`,
-      ridge1: `rgb(${ridge1[0]},${ridge1[1]},${ridge1[2]})`,
-      ridge2: `rgb(${ridge2[0]},${ridge2[1]},${ridge2[2]})`,
-      pathTop: `rgb(${pathTop[0]},${pathTop[1]},${pathTop[2]})`,
-      pathBody: `rgb(${pathBody[0]},${pathBody[1]},${pathBody[2]})`,
+      hor1: `rgb(${hor1[0]},${hor1[1]},${hor1[2]})`,
+      hor2: `rgb(${hor2[0]},${hor2[1]},${hor2[2]})`,
+      roadTop: `rgb(${roadTop[0]},${roadTop[1]},${roadTop[2]})`,
+      roadBody: `rgb(${roadBody[0]},${roadBody[1]},${roadBody[2]})`,
       subGround: `rgb(${subGround[0]},${subGround[1]},${subGround[2]})`,
       laneColor: blend > 0.5 ? b2.laneColor : b1.laneColor
     };
   }
 
   // ==========================================
-  // 5. SPIELZUSTAND & SCHRITTWEISE STEIGENDER ANSPRUCH
+  // 5. SPIELZUSTAND & 1.000-M-TEMPOSTEIGERUNG
   // ==========================================
   let width = 0, height = 0, dpr = 1, groundY = 0;
   let isPortraitBlocked = false;
@@ -1225,6 +1132,8 @@
   let milestonesReached = 0;
   let powerupsCollected = 0;
   let nextMilestone = 250;
+  let nextSpeedTier = 1000;
+  let speedTierLevel = 0;
   let lastBiomeIndex = 0;
   let hudPulse = 0;
 
@@ -1236,10 +1145,10 @@
     hasShield: false, graceTimer: 0
   };
 
-  // Anspruch steigt über die Distanz spürbar, aber fair an
+  // Jede 1.000 m steigt das Tempo deutlich spürbar an
   const BASE_SPEED = 430;
-  const MAX_SPEED = 1220;
-  const RAMP_METERS = 12000;
+  const STEP_SPEED_PER_1000M = 85;
+  const MAX_SPEED = 1350;
 
   let speed = BASE_SPEED;
   let worldOffset = 0;
@@ -1438,7 +1347,8 @@
 
     meters = 0; runCoins = 0; securedCoins = 0; stageCoins = 0; coinStreak = 0;
     obstaclesCleared = 0; milestonesReached = 0; powerupsCollected = 0;
-    nextMilestone = 250; lastBiomeIndex = 0; hudPulse = 0;
+    nextMilestone = 250; nextSpeedTier = 1000; speedTierLevel = 0;
+    lastBiomeIndex = 0; hudPulse = 0;
 
     powerState.turboTimer = 0; powerState.magnetTimer = 0; powerState.hasShield = false; powerState.graceTimer = 0;
 
@@ -1473,20 +1383,15 @@
     if (sb && navigator.onLine && nextName.length >= 2 && nextName.toLowerCase() !== "spieler") {
       const res = await registerPlayerInCloud(nextName);
       if (res && res.taken) {
-        SFX.slam();
-        playerNameInput.value = saveData.playerName || "Spieler";
+        SFX.slam(); playerNameInput.value = saveData.playerName || "Spieler";
         if (showFeedback) showToast(`"${nextName}" ist leider schon vergeben!`);
         return;
       }
       if (res && res.error === "blocked_name") {
-        SFX.slam();
-        if (showFeedback) showToast("Dieser Name ist nicht zulässig.");
-        return;
+        SFX.slam(); if (showFeedback) showToast("Dieser Name ist nicht zulässig."); return;
       }
       if (res && !res.ok && !res.offline) {
-        SFX.slam();
-        if (showFeedback) showToast("Name konnte nicht gespeichert werden.");
-        return;
+        SFX.slam(); if (showFeedback) showToast("Name konnte nicht gespeichert werden."); return;
       }
     }
 
@@ -1509,7 +1414,7 @@
     const scoreToShare = Math.max(50, saveData.bestMeters, Math.floor(meters));
     const myName = saveData.playerName || "Spieler";
     const shareUrl = `${window.location.origin}${window.location.pathname}?rival=${encodeURIComponent(myName)}:${scoreToShare}`;
-    const shareText = `Ich habe bei HORIZON (LP-SWIM) ${scoreToShare.toLocaleString("de-DE")} m geschafft! Schlägst du meine Markierung?`;
+    const shareText = `Ich habe bei HORIZON (LP-SWIM) ${scoreToShare.toLocaleString("de-DE")} m geschafft! Schlägst du meine Markierung auf der Straße?`;
 
     if (navigator.share) navigator.share({ title: "HORIZON · LP-SWIM", text: shareText, url: shareUrl }).catch(() => {});
     else if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1529,8 +1434,7 @@
 
   function closeModal(modal, onBeforeClose) {
     if (onBeforeClose) onBeforeClose();
-    SFX.uiClick();
-    modal.classList.add("hidden");
+    SFX.uiClick(); modal.classList.add("hidden");
   }
 
   [leaderboardModal, settingsModal, friendsModal].forEach((modal) => {
@@ -1542,8 +1446,7 @@
   if (fullscreenBtn) fullscreenBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleFullscreen(); });
   if (rotateBackBtn) {
     rotateBackBtn.addEventListener("click", (e) => {
-      e.stopPropagation(); initAudio(); SFX.uiClick();
-      pendingPlayAfterRotate = false;
+      e.stopPropagation(); initAudio(); SFX.uiClick(); pendingPlayAfterRotate = false;
       if (gameState === STATE.PLAYING) {
         gameState = STATE.START; updateOnlinePresence(false);
         startPanel.classList.remove("hidden"); gameoverPanel.classList.add("hidden"); overlay.classList.remove("hidden");
@@ -1565,9 +1468,7 @@
   });
 
   const openLbAction = openModal(leaderboardModal, async () => {
-    lbPage = 1;
-    await refreshMyRankAndRivals();
-    renderLeaderboard();
+    lbPage = 1; await refreshMyRankAndRivals(); renderLeaderboard();
   });
   document.getElementById("open-leaderboard-top").addEventListener("click", openLbAction);
   openLbStartBtn.addEventListener("click", openLbAction);
@@ -1615,15 +1516,12 @@
     if (isPortraitBlocked || anyModalOpen()) return;
     initAudio();
     if (gameState !== STATE.PLAYING) return;
-    player.jumpBufferTimer = 0.11;
-    player.holdingJump = true;
+    player.jumpBufferTimer = 0.11; player.holdingJump = true;
   }
 
   function triggerJumpRelease() {
     player.holdingJump = false;
-    if (gameState === STATE.PLAYING && !player.grounded && player.vy < -150) {
-      player.vy *= JUMP_CUT_FACTOR;
-    }
+    if (gameState === STATE.PLAYING && !player.grounded && player.vy < -150) player.vy *= JUMP_CUT_FACTOR;
   }
 
   window.addEventListener("keydown", (e) => {
@@ -1682,11 +1580,11 @@
   }
 
   function addFloatingText(text, x, y, color = "#ffd166") {
-    floatingTexts.push({ text, x, y, vy: -52, life: 1.25, maxLife: 1.25, color });
+    floatingTexts.push({ text, x, y, vy: -52, life: 1.3, maxLife: 1.3, color });
   }
 
   // ==========================================
-  // 9. REALISTISCHE HINDERNISSE & NICHT-ÜBERSPRINGBARE OBERE GEFAHREN
+  // 9. HINDERNISSE & KOMBINATIONEN
   // ==========================================
   function spawnCoinArc(centerX, peakY, count = 3, spreadX = 44, curve = 22) {
     for (let i = 0; i < count; i++) {
@@ -1697,29 +1595,28 @@
 
   function spawnObstacle(env) {
     const x = width + 80;
-    const difficulty = Math.min(1, meters / 8000);
     const seed = Math.random() * 100;
+    const hardFactor = Math.min(1, meters / 7000);
 
-    // Nicht-überspringbare obere Gefahr: reicht bis hoch über die Sprunghöhe (top = groundY - 210),
-    // lässt aber am Boden (groundY - 48 bis groundY) genug Platz zum sauberen Drunterdurchlaufen.
-    if (meters > 180 && lastObstacleKind !== "upper" && Math.random() < (0.22 + difficulty * 0.1)) {
+    // Nicht-überspringbare obere Gefahr: reicht bis oben hin (top = groundY - 210),
+    // lässt am Boden (groundY - 48 bis groundY) freien Durchgang.
+    if (meters > 180 && lastObstacleKind !== "upper" && Math.random() < (0.22 + hardFactor * 0.1)) {
       lastObstacleKind = "upper";
       obstacles.push({
         type: "upper",
         variant: Math.floor(Math.random() * 3),
         biomeId: env.biomeId,
         seed,
-        x, y: groundY - 50, w: 48, h: 160,
-        extraSpeed: 40 + difficulty * 45,
+        x, y: groundY - 48, w: 46, h: 162,
+        extraSpeed: 35 + hardFactor * 45,
         whooshed: false,
         cleared: false
       });
-      if (Math.random() < 0.85) spawnCoinArc(x + 24, groundY - 16, 3, 40, 0);
-      return 30;
+      if (Math.random() < 0.85) spawnCoinArc(x + 23, groundY - 15, 3, 38, 0);
+      return 32;
     }
 
-    const pickSmall = Math.random() < (0.62 - difficulty * 0.12);
-    if (pickSmall) {
+    if (Math.random() < (0.62 - hardFactor * 0.1)) {
       lastObstacleKind = "small";
       obstacles.push({
         type: "small",
@@ -1797,9 +1694,16 @@
     if (powerState.magnetTimer > 0) powerState.magnetTimer = Math.max(0, powerState.magnetTimer - dt);
     if (powerState.graceTimer > 0) powerState.graceTimer = Math.max(0, powerState.graceTimer - dt);
 
-    const speedRatio = Math.min(1, meters / RAMP_METERS);
-    const normalSpeed = BASE_SPEED + (MAX_SPEED - BASE_SPEED) * Math.pow(speedRatio, 1.12);
-    speed = powerState.turboTimer > 0 ? normalSpeed * 1.32 : normalSpeed;
+    // Nach jeder 1.000 m steigt das Tempo spürbar an
+    if (meters >= nextSpeedTier) {
+      speedTierLevel += 1;
+      nextSpeedTier += 1000;
+      SFX.speedUp();
+      addFloatingText(`⚡ TEMPO-STUFE ${speedTierLevel} (${nextSpeedTier - 1000} m)!`, width * 0.5, height * 0.2, "#38bdf8");
+    }
+
+    const tierSpeed = Math.min(MAX_SPEED, BASE_SPEED + speedTierLevel * STEP_SPEED_PER_1000M);
+    speed = powerState.turboTimer > 0 ? tierSpeed * 1.32 : tierSpeed;
 
     const stepPx = speed * dt;
     worldOffset += stepPx;
@@ -1814,11 +1718,11 @@
         if (isDuel) {
           activeChallenge.beatenThisRun = true; SFX.newZone();
           spawnSparks(player.x, player.y - 40, 24, "#4ade80");
-          addFloatingText(`⚔️ DUELL GEWONNEN: ${r.name.toUpperCase()}! (+${bonus} ●)`, width * 0.5, height * 0.24, "#4ade80");
+          addFloatingText(`⚔️ DUELL GEWONNEN: ${r.name.toUpperCase()}! (+${bonus} ●)`, width * 0.5, height * 0.25, "#4ade80");
         } else {
           SFX.overtake();
           spawnSparks(player.x, player.y - 40, 14, r.isAdmin ? "#38bdf8" : "#ffd166");
-          addFloatingText(`ÜBERHOLT: ${r.name.toUpperCase()}! (+${bonus} ●)`, width * 0.5, height * 0.26, r.isAdmin ? "#38bdf8" : "#ffd166");
+          addFloatingText(`ÜBERHOLT: ${r.name.toUpperCase()}! (+${bonus} ●)`, width * 0.5, height * 0.27, r.isAdmin ? "#38bdf8" : "#ffd166");
         }
       }
     }
@@ -1827,7 +1731,7 @@
     if (currentBiomeIdx !== lastBiomeIndex) {
       lastBiomeIndex = currentBiomeIdx;
       SFX.newZone(); addStageCoins(30);
-      addFloatingText(`${env.biomeName.toUpperCase()} (+30 ●)`, width * 0.5, height * 0.3, "#ffffff");
+      addFloatingText(`${env.biomeName.toUpperCase()} (+30 ●)`, width * 0.5, height * 0.32, "#ffffff");
     }
 
     if (meters >= nextMilestone) {
@@ -1837,7 +1741,7 @@
       securedCoins += bankedNow; runCoins += bonus; saveData.coins += bankedNow;
       stageCoins = 0; persistSave(); updateLiveCoinHUD(true);
       SFX.milestone();
-      addFloatingText(`ETAPPE ${nextMilestone} m GESICHERT! +${bankedNow} ●`, width * 0.5, height * 0.36, "#4ade80");
+      addFloatingText(`ETAPPE ${nextMilestone} m GESICHERT! +${bankedNow} ●`, width * 0.5, height * 0.38, "#4ade80");
       nextMilestone += 250;
     }
 
@@ -1848,8 +1752,7 @@
       player.vy = JUMP_VELOCITY; player.grounded = false;
       player.coyoteTimer = 0; player.jumpBufferTimer = 0; player.jumpHoldTimer = 0; player.airTime = 0;
       player.scaleX = 0.78; player.scaleY = 1.24;
-      SFX.jump();
-      spawnDust(player.x, groundY, 6);
+      SFX.jump(); spawnDust(player.x, groundY, 6);
     }
 
     if (player.holdingJump && !player.grounded && player.vy < 0 && player.jumpHoldTimer < MAX_HOLD_TIME) {
@@ -1862,8 +1765,7 @@
         const impactVy = player.vy;
         player.y = groundY; player.vy = 0; player.grounded = true; player.airTime = 0;
         player.scaleX = 1.22; player.scaleY = 0.8;
-        SFX.land();
-        spawnDust(player.x, groundY, 4);
+        SFX.land(); spawnDust(player.x, groundY, 4);
         if (impactVy > 760) shockwaves.push({ x: player.x, y: groundY, r: 6, maxR: 40, life: 0.24, maxLife: 0.24 });
       }
     } else {
@@ -1880,10 +1782,10 @@
     nextSpawnDist -= stepPx;
     if (nextSpawnDist <= 0) {
       const extraRec = spawnObstacle(env);
-      // Abstände werden mit steigender Distanz etwas knackiger, bleiben aber fair machbar
-      const gapFactorMin = Math.max(0.68, 0.82 - speedRatio * 0.14);
-      const gapFactorMax = Math.max(1.04, 1.26 - speedRatio * 0.22);
-      const gap = speed * gapFactorMin + extraRec + Math.random() * (speed * (gapFactorMax - gapFactorMin));
+      const tierTighten = Math.min(0.24, speedTierLevel * 0.035);
+      const minFactor = Math.max(0.64, 0.84 - tierTighten);
+      const maxFactor = Math.max(0.98, 1.26 - tierTighten);
+      const gap = speed * minFactor + extraRec + Math.random() * (speed * (maxFactor - minFactor));
       nextSpawnDist = gap;
 
       if (meters >= nextPowerupMeters) {
@@ -1900,15 +1802,15 @@
         powerupsCollected += 1; SFX.powerup();
         if (pu.kind === "turbo") {
           powerState.turboTimer = powerState.turboMax;
-          addFloatingText("STRÖMUNGS-BOOST • IMMUN!", player.x + 30, player.y - 68, "#38bdf8");
+          addFloatingText("TEMPO-BOOST • IMMUN!", player.x + 30, player.y - 68, "#38bdf8");
           spawnSparks(pu.x, pu.y, 18, "#38bdf8");
         } else if (pu.kind === "magnet") {
           powerState.magnetTimer = powerState.magnetMax;
-          addFloatingText("PERLEN-MAGNET AKTIV!", player.x + 30, player.y - 68, "#f472b6");
+          addFloatingText("MÜNZ-MAGNET AKTIV!", player.x + 30, player.y - 68, "#f472b6");
           spawnSparks(pu.x, pu.y, 18, "#f472b6");
         } else {
           powerState.hasShield = true;
-          addFloatingText("SCHUTZBLASE AKTIV!", player.x + 30, player.y - 68, "#4ade80");
+          addFloatingText("SCHILD AKTIV!", player.x + 30, player.y - 68, "#4ade80");
           spawnSparks(pu.x, pu.y, 18, "#4ade80");
         }
         powerups.splice(i, 1); continue;
@@ -1951,7 +1853,7 @@
           powerState.hasShield = false; powerState.graceTimer = 0.9;
           SFX.shieldBreak(); shakeTime = 0.2; shakeStrength = 8; obstaclesCleared += 1;
           spawnSparks(player.x, playerCenterY, 22, "#4ade80");
-          addFloatingText("SCHUTZBLASE RETTET!", player.x + 24, player.y - 54, "#4ade80");
+          addFloatingText("SCHILD RETTET!", player.x + 24, player.y - 54, "#4ade80");
           obstacles.splice(i, 1); continue;
         }
         if (powerState.graceTimer > 0) { obstacles.splice(i, 1); continue; }
@@ -1985,7 +1887,7 @@
     gameOverLockUntil = performance.now() + 300;
     shakeTime = 0.32; shakeStrength = 10;
     SFX.crash(); updateMusicVolume();
-    spawnSparks(player.x, player.y - player.h * 0.5, 24, "#38bdf8");
+    spawnSparks(player.x, player.y - player.h * 0.5, 24, "#ff5964");
 
     const finalMeters = Math.floor(meters);
     const durationMs = Math.max(0, Math.round(performance.now() - runStartPerf));
@@ -2066,92 +1968,170 @@
   }
 
   // ==========================================
-  // 11. HINTERGRUND-HORIZONT & KÜSTEN-SZENERIE
+  // 11. ETAPPEN-SZENERIE & REALISTISCHE STRAßE
   // ==========================================
-  function drawHorizonScenery(env) {
-    const now = performance.now();
-    const seaY = groundY - 66;
-
-    // Weites Meer / Wasserband am Horizont
-    ctx.fillStyle = env.seaBand;
-    ctx.fillRect(0, seaY, width, 44);
-
-    // Glitzernde Wellenlinie auf dem Wasser
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
-    ctx.lineWidth = 1.6;
-    const waveShift = (now * 0.025 + worldOffset * 0.12) % 90;
-    ctx.beginPath();
-    for (let wx = -90; wx <= width + 90; wx += 90) {
-      ctx.moveTo(wx - waveShift, seaY + 14);
-      ctx.quadraticCurveTo(wx - waveShift + 22, seaY + 11, wx - waveShift + 45, seaY + 14);
-    }
-    ctx.stroke();
-
-    // Ferne Küsten-/Berg-Silhouetten
-    ctx.fillStyle = env.ridge1;
-    ctx.beginPath();
-    ctx.moveTo(0, groundY);
-    const step1 = 100; const shift1 = (worldOffset * 0.06) % step1;
-    for (let x = -step1; x <= width + step1 * 2; x += step1) {
-      const idx = Math.floor((worldOffset * 0.06 + x) / step1);
-      const h1 = Math.sin(idx * 1.5) * 28 + Math.cos(idx * 0.7) * 14;
-      ctx.lineTo(x - shift1, groundY - 96 - h1);
-    }
-    ctx.lineTo(width + step1, groundY); ctx.closePath(); ctx.fill();
-
-    // Nähere Dünen / Uferlinie
-    ctx.fillStyle = env.ridge2;
-    ctx.beginPath();
-    ctx.moveTo(0, groundY);
-    const step2 = 84; const shift2 = (worldOffset * 0.14) % step2;
-    for (let x = -step2; x <= width + step2 * 2; x += step2) {
-      const idx = Math.floor((worldOffset * 0.14 + x) / step2);
-      const h2 = Math.sin(idx * 1.4) * 15 + Math.cos(idx * 0.85) * 8;
-      ctx.lineTo(x - shift2, groundY - 42 - h2);
-    }
-    ctx.lineTo(width + step2, groundY); ctx.closePath(); ctx.fill();
-
-    // Markante Küsten-/Horizont-Details (Leuchtturm, Segelboote, Windräder)
-    const slotW = 540;
-    const shift3 = (worldOffset * 0.18) % slotW;
+  function drawStageDetails(biomeId, alpha) {
+    if (alpha <= 0.01) return;
     ctx.save();
-    for (let x = -slotW; x <= width + slotW; x += slotW) {
-      const idx = Math.floor((worldOffset * 0.18 + x) / slotW);
-      const lx = x - shift3 + 120;
+    ctx.globalAlpha = alpha;
+    const now = performance.now();
 
-      if (idx % 2 === 0) {
-        // Weiß-roter Leuchtturm am Horizont
-        ctx.fillStyle = "rgba(248, 250, 252, 0.72)";
-        ctx.beginPath();
-        ctx.moveTo(lx - 7, seaY + 12); ctx.lineTo(lx - 4, seaY - 56);
-        ctx.lineTo(lx + 4, seaY - 56); ctx.lineTo(lx + 7, seaY + 12);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "rgba(239, 68, 68, 0.72)";
-        ctx.fillRect(lx - 5, seaY - 34, 10, 10);
-      } else {
-        // Segelboot auf dem Wasser
-        const bx = lx + 40;
-        ctx.fillStyle = "rgba(30, 41, 59, 0.55)";
-        ctx.beginPath();
-        ctx.moveTo(bx - 16, seaY + 12); ctx.lineTo(bx + 18, seaY + 12);
-        ctx.lineTo(bx + 12, seaY + 18); ctx.lineTo(bx - 12, seaY + 18);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
-        ctx.beginPath();
-        ctx.moveTo(bx, seaY + 12); ctx.lineTo(bx, seaY - 14); ctx.lineTo(bx + 13, seaY + 12);
-        ctx.closePath(); ctx.fill();
+    if (biomeId === "poolroad") {
+      // Schwimmbad- & See-Flair am Straßenrand: glitzerndes Wasserband, Fahnen & Bojen
+      const waterY = groundY - 46;
+      ctx.fillStyle = "rgba(14, 165, 233, 0.35)";
+      ctx.fillRect(0, waterY, width, 22);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+      ctx.lineWidth = 1.6;
+      const wShift = (now * 0.03 + worldOffset * 0.14) % 80;
+      ctx.beginPath();
+      for (let wx = -80; wx <= width + 80; wx += 80) {
+        ctx.moveTo(wx - wShift, waterY + 9);
+        ctx.quadraticCurveTo(wx - wShift + 20, waterY + 6, wx - wShift + 40, waterY + 9);
       }
+      ctx.stroke();
+
+      const slotW = 360; const shift = (worldOffset * 0.22) % slotW;
+      for (let x = -slotW; x <= width + slotW; x += slotW) {
+        const fx = x - shift + 110;
+        const wave = Math.sin(now * 0.008 + fx * 0.02) * 3;
+        ctx.strokeStyle = "rgba(248, 250, 252, 0.7)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(fx, groundY); ctx.lineTo(fx, groundY - 58); ctx.stroke();
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath(); ctx.moveTo(fx, groundY - 58); ctx.lineTo(fx + 22, groundY - 51 + wave); ctx.lineTo(fx, groundY - 44); ctx.closePath(); ctx.fill();
+      }
+    } else if (biomeId === "village") {
+      // Häuser mit aufsteigendem Schornsteinrauch, Windrad & Feldwegen
+      const slotW = 340; const shift = (worldOffset * 0.22) % slotW;
+      for (let x = -slotW; x <= width + slotW; x += slotW) {
+        const idx = Math.floor((worldOffset * 0.22 + x) / slotW);
+        const hx = x - shift + 60;
+        const h = 34 + (idx % 2) * 10;
+
+        // Haus + Dach
+        ctx.fillStyle = "rgba(248, 250, 252, 0.78)";
+        ctx.fillRect(hx, groundY - h, 46, h);
+        ctx.fillStyle = "rgba(185, 28, 28, 0.78)";
+        ctx.beginPath(); ctx.moveTo(hx - 4, groundY - h); ctx.lineTo(hx + 23, groundY - h - 18); ctx.lineTo(hx + 50, groundY - h); ctx.closePath(); ctx.fill();
+
+        // Schornstein + aufsteigender Rauch
+        ctx.fillStyle = "rgba(71, 85, 105, 0.85)";
+        ctx.fillRect(hx + 34, groundY - h - 22, 7, 14);
+        for (let r = 0; r < 4; r++) {
+          const t = ((now * 0.00055 + idx * 0.23 + r * 0.25) % 1);
+          const ry = groundY - h - 24 - t * 38;
+          const rx = hx + 37.5 + Math.sin(t * 6 + idx) * 7 + t * 10;
+          ctx.fillStyle = `rgba(241, 245, 249, ${(0.45 * (1 - t)).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(rx, ry, 4 + t * 7, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Windrad daneben
+        const wx = hx + 165; const wy = groundY - 64;
+        ctx.strokeStyle = "rgba(248, 250, 252, 0.55)"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(wx, groundY); ctx.lineTo(wx, wy); ctx.stroke();
+        ctx.save(); ctx.translate(wx, wy); ctx.rotate(now * 0.0016 + idx);
+        for (let b = 0; b < 3; b++) { ctx.rotate((Math.PI * 2) / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -22); ctx.stroke(); }
+        ctx.restore();
+      }
+    } else if (biomeId === "city") {
+      // Hochhäuser, erleuchtete Fenster & Ampeln am Straßenrand
+      const slotW = 280; const shift = (worldOffset * 0.22) % slotW;
+      for (let x = -slotW; x <= width + slotW; x += slotW) {
+        const idx = Math.floor((worldOffset * 0.22 + x) / slotW);
+        const bx = x - shift + 30;
+        const h = 65 + hash(idx + 11) * 65;
+        ctx.fillStyle = "rgba(30, 41, 59, 0.68)";
+        ctx.fillRect(bx, groundY - h, 48, h);
+        ctx.fillStyle = "rgba(253, 224, 71, 0.35)";
+        for (let wy = groundY - h + 12; wy < groundY - 12; wy += 14) {
+          ctx.fillRect(bx + 10, wy, 5, 6); ctx.fillRect(bx + 22, wy, 5, 6); ctx.fillRect(bx + 34, wy, 5, 6);
+        }
+
+        // Straßen-Ampel
+        const ax = bx + 120;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.7)"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(ax, groundY); ctx.lineTo(ax, groundY - 46); ctx.stroke();
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(ax - 5, groundY - 58, 10, 18);
+        const phase = Math.floor(now / 1200) % 3;
+        ctx.fillStyle = phase === 0 ? "#ef4444" : "#450a0a"; ctx.beginPath(); ctx.arc(ax, groundY - 54, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = phase === 1 ? "#facc15" : "#422006"; ctx.beginPath(); ctx.arc(ax, groundY - 49, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = phase === 2 ? "#22c55e" : "#052e16"; ctx.beginPath(); ctx.arc(ax, groundY - 44, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (biomeId === "coast") {
+      // Meer am Horizont, Leuchtturm & Segelboote
+      const seaY = groundY - 56;
+      ctx.fillStyle = "rgba(14, 165, 233, 0.42)";
+      ctx.fillRect(0, seaY, width, 24);
+      const slotW = 480; const shift = (worldOffset * 0.18) % slotW;
+      for (let x = -slotW; x <= width + slotW; x += slotW) {
+        const lx = x - shift + 140;
+        ctx.fillStyle = "rgba(248, 250, 252, 0.78)";
+        ctx.beginPath(); ctx.moveTo(lx - 7, seaY + 12); ctx.lineTo(lx - 4, seaY - 52); ctx.lineTo(lx + 4, seaY - 52); ctx.lineTo(lx + 7, seaY + 12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(239, 68, 68, 0.78)"; ctx.fillRect(lx - 5, seaY - 32, 10, 9);
+      }
+    } else if (biomeId === "desert") {
+      // Wüsten-Sanddünen & Kakteen am Horizont (kein Wasser, keine Schiffe!)
+      const slotW = 260; const shift = (worldOffset * 0.22) % slotW;
+      for (let x = -slotW; x <= width + slotW; x += slotW) {
+        const idx = Math.floor((worldOffset * 0.22 + x) / slotW);
+        const kx = x - shift + 90;
+        ctx.fillStyle = "#15803d";
+        ctx.beginPath(); ctx.roundRect(kx, groundY - 34, 8, 34, 4); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(kx - 8, groundY - 24, 8, 5, 2.5); ctx.roundRect(kx - 8, groundY - 32, 5, 11, 2.5); ctx.fill();
+        if (idx % 2 === 0) {
+          ctx.beginPath(); ctx.roundRect(kx + 8, groundY - 20, 8, 5, 2.5); ctx.roundRect(kx + 11, groundY - 28, 5, 10, 2.5); ctx.fill();
+        }
+      }
+    } else if (biomeId === "aurora") {
+      // Weiche Hügel unter dem Nordlicht
+      ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+      const step = 130; const shift = (worldOffset * 0.14) % step;
+      ctx.beginPath(); ctx.moveTo(0, groundY);
+      for (let x = -step; x <= width + step * 2; x += step) {
+        ctx.lineTo(x - shift, groundY - 48 - Math.sin(x * 0.01) * 18);
+      }
+      ctx.lineTo(width + step, groundY); ctx.closePath(); ctx.fill();
     }
+
     ctx.restore();
   }
 
-  function drawPath(env) {
-    const pathH = 34;
+  function drawHorizonAndRoad(env) {
+    // Ferne Horizont-Kette
+    ctx.fillStyle = env.hor1;
+    ctx.beginPath(); ctx.moveTo(0, groundY);
+    const step1 = 105; const shift1 = (worldOffset * 0.06) % step1;
+    for (let x = -step1; x <= width + step1 * 2; x += step1) {
+      const idx = Math.floor((worldOffset * 0.06 + x) / step1);
+      const h1 = env.biomeId === "desert"
+        ? Math.sin(idx * 1.1) * 14 + 8
+        : Math.sin(idx * 1.5) * 32 + Math.cos(idx * 0.7) * 16;
+      ctx.lineTo(x - shift1, groundY - 98 - h1);
+    }
+    ctx.lineTo(width + step1, groundY); ctx.closePath(); ctx.fill();
+
+    // Nähere Horizont-Linie
+    ctx.fillStyle = env.hor2;
+    ctx.beginPath(); ctx.moveTo(0, groundY);
+    const step2 = 86; const shift2 = (worldOffset * 0.13) % step2;
+    for (let x = -step2; x <= width + step2 * 2; x += step2) {
+      const idx = Math.floor((worldOffset * 0.13 + x) / step2);
+      const h2 = Math.sin(idx * 1.4) * 18 + Math.cos(idx * 0.85) * 9;
+      ctx.lineTo(x - shift2, groundY - 46 - h2);
+    }
+    ctx.lineTo(width + step2, groundY); ctx.closePath(); ctx.fill();
+
+    drawStageDetails(env.b1Id, 1 - env.blend);
+    if (env.blend > 0.01) drawStageDetails(env.b2Id, env.blend);
+
+    // Echte Straße mit Randstreifen & Mittelmarkierung
+    const roadH = 34;
     ctx.fillStyle = env.subGround;
-    ctx.fillRect(0, groundY + pathH, width, height - (groundY + pathH));
-    ctx.fillStyle = env.pathBody;
-    ctx.fillRect(0, groundY, width, pathH);
-    ctx.fillStyle = env.pathTop;
+    ctx.fillRect(0, groundY + roadH, width, height - (groundY + roadH));
+    ctx.fillStyle = env.roadBody;
+    ctx.fillRect(0, groundY, width, roadH);
+    ctx.fillStyle = env.roadTop;
     ctx.fillRect(0, groundY, width, 6);
 
     const dashStep = 95; const dashShift = worldOffset % dashStep;
@@ -2207,7 +2187,7 @@
         ? { bg: "rgba(56,189,248,0.28)", main: "#38bdf8", icon: "⚡" }
         : pu.kind === "magnet"
           ? { bg: "rgba(244,114,182,0.28)", main: "#f472b6", icon: "🧲" }
-          : { bg: "rgba(74,222,128,0.28)", main: "#4ade80", icon: "🫧" };
+          : { bg: "rgba(74,222,128,0.28)", main: "#4ade80", icon: "🛡️" };
 
       ctx.fillStyle = cfg.bg; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = cfg.main; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.stroke();
@@ -2229,7 +2209,7 @@
   }
 
   // ==========================================
-  // 13. HORIZON-LÄUFER MIT SCHAL
+  // 13. LÄUFER MIT SCHAL
   // ==========================================
   function drawPlayer() {
     const now = performance.now();
@@ -2245,14 +2225,12 @@
       ctx.beginPath(); ctx.arc(player.x, player.y - player.h * 0.5, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
 
-    // Schal
     ctx.strokeStyle = powerState.turboTimer > 0 ? "#38bdf8" : "#ff5964";
     ctx.lineWidth = 5.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
     ctx.beginPath();
     player.scarfPoints.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
     ctx.stroke();
 
-    // Schatten
     const distFromGround = Math.max(0, groundY - player.y);
     const shadowScale = Math.max(0.28, 1 - distFromGround / 210);
     ctx.fillStyle = "rgba(0,0,0,0.38)";
@@ -2260,37 +2238,32 @@
 
     ctx.translate(player.x, player.y);
     const lean = gameState === STATE.PLAYING ? Math.min(0.14, (speed - 380) * 0.00022) : 0.05;
-    ctx.rotate(lean);
-    ctx.scale(player.scaleX, player.scaleY);
+    ctx.rotate(lean); ctx.scale(player.scaleX, player.scaleY);
 
     const swing = player.grounded ? Math.sin(player.runCycle) : 0.5;
     const hipY = -player.h * 0.36;
 
-    // Hinterbein
     ctx.lineCap = "round"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(100, 116, 139, 0.78)";
     ctx.beginPath(); ctx.moveTo(-1, hipY); ctx.lineTo(-1 - swing * 11, -2); ctx.stroke();
 
-    // Torso
     ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "rgba(15, 23, 42, 0.55)"; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.roundRect(-9.5, -player.h + 11, 19, player.h * 0.55, 6); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#38bdf8"; ctx.fillRect(-9.5, -player.h + 24, 19, 3.2);
 
-    // Vorderbein & Arm
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4.2;
     ctx.beginPath(); ctx.moveTo(2, hipY); ctx.lineTo(2 + swing * 6, hipY + 8); ctx.lineTo(2 + swing * 11, -2); ctx.stroke();
     ctx.lineWidth = 3.2;
     ctx.beginPath(); ctx.moveTo(2, -player.h + 17); ctx.lineTo(2 - swing * 8, -player.h + 26); ctx.stroke();
 
-    // Kopf & Visier
     ctx.fillStyle = "#ffffff";
     ctx.beginPath(); ctx.arc(1, -player.h + 6.5, 7.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#ff5964"; ctx.fillRect(3, -player.h + 4.5, 5.4, 2.6);
+    ctx.fillStyle = "#38bdf8"; ctx.fillRect(3, -player.h + 4.5, 5.4, 2.6);
 
     ctx.restore();
   }
 
   // ==========================================
-  // 14. REALISTISCHE GEGENSTÄNDE & OBERE GEFAHREN
+  // 14. ETAPPEN-PASSENDE HINDERNISSE
   // ==========================================
   function drawObstacles() {
     const now = performance.now();
@@ -2298,32 +2271,23 @@
 
     for (const obs of obstacles) {
       ctx.save();
-      const seed = obs.seed || 0;
-      const cx = obs.x + obs.w * 0.5;
-
-      ctx.strokeStyle = "rgba(10, 15, 28, 0.68)";
-      ctx.lineWidth = 1.3;
+      const b = obs.biomeId; const seed = obs.seed || 0; const cx = obs.x + obs.w * 0.5;
+      ctx.strokeStyle = "rgba(10, 15, 28, 0.7)"; ctx.lineWidth = 1.3;
 
       if (obs.type === "upper") {
-        // Nicht-überspringbare obere Gefahr (von oben herabhängend / hoch reichend)
-        const sway = Math.sin(now * 0.006 + seed) * 2.5;
+        // Nicht-überspringbare obere Gefahr (durchgängige Sperre bis oben, unten frei)
+        const sway = Math.sin(now * 0.006 + seed) * 2;
         const bottomY = obs.y + sway;
 
-        // Senkrechter Mast / Leine bis ganz nach oben
-        ctx.strokeStyle = "rgba(248, 250, 252, 0.72)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(cx, 0);
-        ctx.lineTo(cx, bottomY - 12);
-        ctx.stroke();
+        ctx.fillStyle = "rgba(239, 68, 68, 0.16)";
+        ctx.fillRect(cx - 10, 0, 20, bottomY - 18);
 
-        // Warn-Boje / Block am unteren Ende (bei groundY - 50)
-        ctx.strokeStyle = "rgba(10, 15, 28, 0.75)";
-        ctx.lineWidth = 1.4;
-        ctx.fillStyle = obs.variant === 0 ? "#ef4444" : obs.variant === 1 ? "#f97316" : "#eab308";
-        ctx.beginPath();
-        ctx.roundRect(cx - 18, bottomY - 22, 36, 22, 7);
-        ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "rgba(248, 250, 252, 0.75)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, bottomY - 18); ctx.stroke();
+
+        ctx.strokeStyle = "rgba(10, 15, 28, 0.75)"; ctx.lineWidth = 1.4;
+        ctx.fillStyle = b === "desert" ? "#d97706" : "#ef4444";
+        ctx.beginPath(); ctx.roundRect(cx - 18, bottomY - 22, 36, 22, 7); ctx.fill(); ctx.stroke();
 
         ctx.fillStyle = blinkOn ? "#fef08a" : "#0f172a";
         ctx.beginPath(); ctx.arc(cx, bottomY - 11, 4.2, 0, Math.PI * 2); ctx.fill();
@@ -2331,43 +2295,42 @@
         ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
         ctx.beginPath(); ctx.ellipse(cx, obs.y + 1.5, obs.w * 0.52, 3.6, 0, 0, Math.PI * 2); ctx.fill();
 
-        if (obs.variant === 0) {
-          // Leitkegel / Bojenkegel
+        if (b === "desert") {
+          // Wüsten-Felsbrocken / Stein
+          ctx.fillStyle = "#b45309";
+          ctx.beginPath(); ctx.moveTo(obs.x + 3, obs.y); ctx.lineTo(obs.x + 11, obs.y - 22); ctx.lineTo(cx + 2, obs.y - 29); ctx.lineTo(obs.x + obs.w - 3, obs.y - 15); ctx.lineTo(obs.x + obs.w - 2, obs.y); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        } else if (b === "city") {
+          // Leitkegel
           ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.roundRect(cx - 12, obs.y - 4, 24, 4, 1.5); ctx.fill();
           ctx.fillStyle = "#f97316";
           ctx.beginPath(); ctx.moveTo(cx - 9, obs.y - 3); ctx.lineTo(cx - 3, obs.y - 29); ctx.lineTo(cx + 3, obs.y - 29); ctx.lineTo(cx + 9, obs.y - 3); ctx.closePath();
           ctx.fill(); ctx.stroke();
           ctx.fillStyle = "#ffffff"; ctx.fillRect(cx - 6, obs.y - 14, 12, 4.5);
-        } else if (obs.variant === 1) {
-          // Treibholz-Stapel
-          [[cx - 9, obs.y - 7], [cx + 2, obs.y - 7], [cx + 12, obs.y - 7], [cx - 4, obs.y - 16], [cx + 7, obs.y - 16]].forEach(([hx, hy]) => {
-            ctx.fillStyle = "#92400e"; ctx.beginPath(); ctx.arc(hx, hy, 5.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(hx, hy, 3.6, 0, Math.PI * 2); ctx.fill();
-          });
         } else {
-          // Felsen mit hellem Kamm
-          ctx.fillStyle = "#64748b";
-          ctx.beginPath(); ctx.moveTo(obs.x + 3, obs.y); ctx.lineTo(obs.x + 11, obs.y - 22); ctx.lineTo(cx + 2, obs.y - 29); ctx.lineTo(obs.x + obs.w - 4, obs.y - 16); ctx.lineTo(obs.x + obs.w - 2, obs.y); ctx.closePath();
-          ctx.fill(); ctx.stroke();
+          // Treibholz / Bojenkegel
+          ctx.fillStyle = "#92400e";
+          [[cx - 9, obs.y - 7], [cx + 2, obs.y - 7], [cx + 12, obs.y - 7], [cx - 4, obs.y - 16], [cx + 7, obs.y - 16]].forEach(([hx, hy]) => {
+            ctx.beginPath(); ctx.arc(hx, hy, 5.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
         }
       } else {
         // Hohes Boden-Hindernis (tall)
         ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
         ctx.beginPath(); ctx.ellipse(cx, obs.y + 1.5, obs.w * 0.52, 3.6, 0, 0, Math.PI * 2); ctx.fill();
 
-        if (obs.variant === 0) {
-          // Absperrschranke mit Blinklicht
+        if (b === "desert") {
+          // Hoher Canyon-Steinpfeiler
+          ctx.fillStyle = "#9a3412";
+          ctx.beginPath(); ctx.moveTo(obs.x + 4, obs.y); ctx.lineTo(obs.x + 9, obs.y - 52); ctx.lineTo(cx + 3, obs.y - 58); ctx.lineTo(obs.x + obs.w - 5, obs.y - 44); ctx.lineTo(obs.x + obs.w - 3, obs.y); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        } else {
+          // Baustellen-Schranke mit Blinklicht
           ctx.fillStyle = "#475569"; ctx.fillRect(obs.x + 6, obs.y - 44, 4, 44); ctx.fillRect(obs.x + obs.w - 10, obs.y - 44, 4, 44);
           ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.roundRect(obs.x + 2, obs.y - 42, obs.w - 4, 14, 3); ctx.fill(); ctx.stroke();
           ctx.fillStyle = "#f8fafc"; ctx.fillRect(obs.x + 10, obs.y - 41, 8, 12); ctx.fillRect(obs.x + obs.w - 18, obs.y - 41, 8, 12);
           ctx.fillStyle = blinkOn ? "#fde047" : "#b45309";
           ctx.beginPath(); ctx.arc(cx, obs.y - 48, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        } else {
-          // See-Boje auf Ständer
-          ctx.fillStyle = "#ef4444";
-          ctx.beginPath(); ctx.moveTo(cx - 15, obs.y); ctx.lineTo(cx - 8, obs.y - 48); ctx.lineTo(cx + 8, obs.y - 48); ctx.lineTo(cx + 15, obs.y); ctx.closePath();
-          ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#f8fafc"; ctx.fillRect(cx - 10, obs.y - 30, 20, 8);
         }
       }
 
@@ -2397,7 +2360,7 @@
 
     if (stageCoins > 0) {
       ctx.fillStyle = "#ffd166"; ctx.font = "800 10px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(`ETAPPEN-BEUTE: +${stageCoins} ● (UNGESICHERT)`, width * 0.5, barY + 34);
+      ctx.fillText(`ETAPPEN-MÜNZEN: +${stageCoins} ● (UNGESICHERT)`, width * 0.5, barY + 34);
     }
 
     ctx.textAlign = "left"; ctx.fillStyle = "#ffffff";
@@ -2405,7 +2368,7 @@
     ctx.fillText(`${currentMeters} m`, leftPad, topSafe + 22);
 
     ctx.fillStyle = "rgba(255, 255, 255, 0.86)"; ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText(`REKORD ${saveData.bestMeters} m`, leftPad, topSafe + 40);
+    ctx.fillText(`REKORD ${saveData.bestMeters} m · STUFE ${speedTierLevel + 1}`, leftPad, topSafe + 40);
 
     const nextRival = runRivalMarkers.find((r) => !r.passed);
     if (nextRival) {
@@ -2424,9 +2387,9 @@
       puY += 22;
     };
 
-    if (powerState.turboTimer > 0) drawPowerBar("STRÖMUNG", powerState.turboTimer / powerState.turboMax, "#38bdf8");
-    if (powerState.magnetTimer > 0) drawPowerBar("MAGNET", powerState.magnetTimer / powerState.magnetMax, "#f472b6");
-    if (powerState.hasShield) { ctx.fillStyle = "#4ade80"; ctx.font = "800 10px -apple-system, sans-serif"; ctx.fillText("SCHUTZBLASE BEREIT", leftPad, puY); puY += 18; }
+    if (powerState.turboTimer > 0) drawPowerBar("TEMPO-BOOST", powerState.turboTimer / powerState.turboMax, "#38bdf8");
+    if (powerState.magnetTimer > 0) drawPowerBar("MÜNZ-MAGNET", powerState.magnetTimer / powerState.magnetMax, "#f472b6");
+    if (powerState.hasShield) { ctx.fillStyle = "#4ade80"; ctx.font = "800 10px -apple-system, sans-serif"; ctx.fillText("SCHILD BEREIT", leftPad, puY); puY += 18; }
     if (spectatorCount > 0) { ctx.fillStyle = "#f87171"; ctx.font = "800 10px -apple-system, sans-serif"; ctx.fillText(`● ${spectatorCount} SCHAUT LIVE ZU`, leftPad, puY); }
   }
 
@@ -2469,9 +2432,8 @@
       ctx.fillStyle = sunGlow; ctx.beginPath(); ctx.arc(sunX, sunPosY, 125, 0, Math.PI * 2); ctx.fill();
     }
 
-    drawHorizonScenery(env);
+    drawHorizonAndRoad(env);
     drawRivalMarkers();
-    drawPath(env);
 
     for (const sw of shockwaves) {
       ctx.strokeStyle = `rgba(255, 255, 255, ${(sw.life / sw.maxLife) * 0.45})`; ctx.lineWidth = 2;
