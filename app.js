@@ -5002,7 +5002,27 @@
     if (targetBestMeters > 20) {
       const bestX = player.x + (targetBestMeters - meters) * 28;
       if (bestX > -60 && bestX < width + 60) {
-        ...
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 209, 102, 0.82)";
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(bestX, groundY - 142);
+        ctx.lineTo(bestX, groundY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "rgba(12, 22, 42, 0.86)";
+        ctx.beginPath();
+        ctx.roundRect(bestX - 58, groundY - 164, 116, 22, 6);
+        ctx.fill();
+        ctx.strokeStyle = "#ffd166";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffd166";
+        ctx.font = "800 10.5px -apple-system, sans-serif";
+        ctx.textAlign = "center";
         ctx.fillText(`★ REKORD ${formatMeters(targetBestMeters)}m`, bestX, groundY - 149);
         ctx.restore();
       }
