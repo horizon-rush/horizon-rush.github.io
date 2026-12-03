@@ -34,7 +34,7 @@
   const DEFAULT_ACTION_TEXT =
     "Herzlichen Glückwunsch zu deinem Run! Trage bei der Buchung deiner nächsten Trainerstunde deine persönliche Kontroll-ID im Feld „Sonstige Fragen“ ein. Nach Ende des Aktionszeitraums werten wir aus und erstatten deinen selbst erspielten Nachlass zurück.";
 
-  // Aktionszeitraum & Saison-Stand (wird live aus Supabase synchronisiert)
+  // Aktionszeitraum (wird live aus Supabase synchronisiert)
   let activeCampaign = {
     enabled: false,
     id: "horizon-lp-swim-main",
@@ -43,8 +43,7 @@
     discountPercent: 10,
     actionText: DEFAULT_ACTION_TEXT,
     bookingUrl: "https://calendly.com/lp-swim",
-    websiteUrl: "https://lp-swim.github.io/",
-    seasonId: 1
+    websiteUrl: "https://lp-swim.github.io/"
   };
 
   // ==========================================
@@ -53,7 +52,10 @@
   const rotatePrompt = document.getElementById("rotate-prompt");
   const rotateBackBtn = document.getElementById("rotate-back-btn");
   const iosPwaTip = document.getElementById("ios-pwa-tip");
-  const safariBarHint = document.getElementById("safari-bar-hint");
+  const rotateCountdown = document.getElementById("rotate-countdown");
+  const countdownNumberEl = document.getElementById("countdown-number");
+  const countdownIosGuide = document.getElementById("countdown-ios-guide");
+  const countdownSkipBtn = document.getElementById("countdown-skip-btn");
 
   const openAdminTopBtn = document.getElementById("open-admin-top");
   const piggyPill = document.getElementById("piggy-pill");
@@ -109,6 +111,10 @@
   const lpBookingLink = document.getElementById("lp-booking-link");
 
   const leaderboardModal = document.getElementById("leaderboard-modal");
+  const lbModalSubEl = document.getElementById("lb-modal-sub");
+  const lbTabsEl = document.getElementById("lb-tabs");
+  const lbTabGeneralBtn = document.getElementById("lb-tab-general");
+  const lbTabEventBtn = document.getElementById("lb-tab-event");
   const lbNetPill = document.getElementById("lb-net-pill");
   const lbNetText = document.getElementById("lb-net-text");
   const lbCountEl = document.getElementById("lb-count");
@@ -137,6 +143,22 @@
   const copyBackupBtn = document.getElementById("copy-backup-btn");
   const backupCodeInput = document.getElementById("backup-code-input");
   const restoreBackupBtn = document.getElementById("restore-backup-btn");
+  const toggleStatsBtn = document.getElementById("toggle-stats-btn");
+  const toggleRulesBtn = document.getElementById("toggle-rules-btn");
+  const playerStatsBox = document.getElementById("player-stats-box");
+  const rulesBox = document.getElementById("rules-box");
+  const myStatRunsEl = document.getElementById("my-stat-runs");
+  const myStatLongestEl = document.getElementById("my-stat-longest");
+  const myStatAvgMetersEl = document.getElementById("my-stat-avg-meters");
+  const myStatAvgTimeEl = document.getElementById("my-stat-avg-time");
+  const myStatTotalMetersEl = document.getElementById("my-stat-total-meters");
+  const myStatCoinsEl = document.getElementById("my-stat-coins");
+  const myStatObstaclesEl = document.getElementById("my-stat-obstacles");
+  const myStatMilestonesEl = document.getElementById("my-stat-milestones");
+  const myStatStageEl = document.getElementById("my-stat-stage");
+  const personalGoalInput = document.getElementById("personal-goal-input");
+  const saveGoalBtn = document.getElementById("save-goal-btn");
+  const personalGoalStatusEl = document.getElementById("personal-goal-status");
 
   const adminModal = document.getElementById("admin-modal");
   const adminAuthView = document.getElementById("admin-auth-view");
@@ -150,8 +172,12 @@
   const adminActionText = document.getElementById("admin-action-text");
   const adminBookingUrl = document.getElementById("admin-booking-url");
   const adminSaveCampaignBtn = document.getElementById("admin-save-campaign-btn");
-  const adminSeasonInfo = document.getElementById("admin-season-info");
-  const adminResetSeasonBtn = document.getElementById("admin-reset-season-btn");
+  const adminListTabGeneralBtn = document.getElementById("admin-list-tab-general");
+  const adminListTabEventBtn = document.getElementById("admin-list-tab-event");
+  const adminSelectAllBtn = document.getElementById("admin-select-all-btn");
+  const adminDeleteSelectedBtn = document.getElementById("admin-delete-selected-btn");
+  const adminResetGeneralBtn = document.getElementById("admin-reset-general-btn");
+  const adminResetEventBtn = document.getElementById("admin-reset-event-btn");
   const adminVerifySearch = document.getElementById("admin-verify-search");
   const adminRefreshListBtn = document.getElementById("admin-refresh-list-btn");
   const adminVerifyListEl = document.getElementById("admin-verify-list");
@@ -185,9 +211,349 @@
     return safe.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
 
+  function formatDuration(totalSec) {
+    const safe = Math.max(0, Math.round(Number(totalSec) || 0));
+    if (safe < 60) return `${safe} s`;
+    const mins = Math.floor(safe / 60);
+    const secs = safe % 60;
+    return `${mins}:${String(secs).padStart(2, "0")} min`;
+  }
+
   function isCampaignCurrentlyActive() {
     return Boolean(activeCampaign && activeCampaign.enabled);
   }
+
+  function sanitizeName(raw) {
+    return String(raw || "")
+      .replace(/[^a-zA-Z0-9äöüÄÖÜß _-]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 14);
+  }
+
+  function isDefaultName(name) {
+    const clean = sanitizeName(name);
+    return !clean || clean.toLowerCase() === "spieler";
+  }
+
+  function generateControlId() {
+    try {
+      if (window.crypto && crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        crypto.getRandomValues(arr);
+        return String(1000 + (arr[0] % 9000));
+      }
+    } catch (_) {}
+    return String(Math.floor(1000 + Math.random() * 9000));
+  }
+
+  function sanitizeControlId(raw) {
+    const digits = String(raw || "").replace(/\D/g, "");
+    if (digits.length === 4) return digits;
+    return generateControlId();
+  }
+
+  function safeReadStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function safeWriteStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (_) {}
+  }
+
+  // Doppelte lokale Sicherung (localStorage + IndexedDB) für stabile Geräte-ID & Statistiken
+  const IDB_NAME = "horizon_lpswim_idb_v1";
+  const IDB_STORE = "saves";
+
+  function openSaveDB() {
+    return new Promise((resolve) => {
+      try {
+        if (!window.indexedDB) return resolve(null);
+        const req = window.indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function writeIDB(key, value) {
+    const db = await openSaveDB();
+    if (!db) return;
+    try {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(value, key);
+    } catch (_) {}
+  }
+
+  async function readIDB(key) {
+    const db = await openSaveDB();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    setHidden(toastEl, false);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => setHidden(toastEl, true), 2800);
+  }
+
+  // ==========================================
+  // 2. PERSISTENTER SPEICHER (LOKALE STATISTIKEN & BESTWERTE)
+  // ==========================================
+  const SAVE_KEY = "horizon_lpswim_save_v1";
+  const LEGACY_SAVE_KEY = "horizon_runner_save_v4";
+
+  function createPlayerId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "hz-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+  }
+
+  function createDefaultStats() {
+    return {
+      totalRuns: 0,
+      longestMeters: 0,
+      totalMeters: 0,
+      totalPlaySeconds: 0,
+      totalCoins: 0,
+      totalObstacles: 0,
+      totalMilestones: 0,
+      lastFailBiome: "",
+      lastFailMeters: 0,
+      personalGoalMeters: 0
+    };
+  }
+
+  function sanitizeStats(raw) {
+    const base = createDefaultStats();
+    if (!raw || typeof raw !== "object") return base;
+    return {
+      totalRuns: Math.max(0, Math.floor(Number(raw.totalRuns) || 0)),
+      longestMeters: Math.max(0, Math.floor(Number(raw.longestMeters) || 0)),
+      totalMeters: Math.max(0, Math.floor(Number(raw.totalMeters) || 0)),
+      totalPlaySeconds: Math.max(0, Math.floor(Number(raw.totalPlaySeconds) || 0)),
+      totalCoins: Math.max(0, Math.floor(Number(raw.totalCoins) || 0)),
+      totalObstacles: Math.max(0, Math.floor(Number(raw.totalObstacles) || 0)),
+      totalMilestones: Math.max(0, Math.floor(Number(raw.totalMilestones) || 0)),
+      lastFailBiome: String(raw.lastFailBiome || "").slice(0, 40),
+      lastFailMeters: Math.max(0, Math.floor(Number(raw.lastFailMeters) || 0)),
+      personalGoalMeters: Math.max(0, Math.min(500000, Math.floor(Number(raw.personalGoalMeters) || 0)))
+    };
+  }
+
+  function mergeStatsPreferHigher(a, b) {
+    const sa = sanitizeStats(a);
+    const sbStats = sanitizeStats(b);
+    return {
+      totalRuns: Math.max(sa.totalRuns, sbStats.totalRuns),
+      longestMeters: Math.max(sa.longestMeters, sbStats.longestMeters),
+      totalMeters: Math.max(sa.totalMeters, sbStats.totalMeters),
+      totalPlaySeconds: Math.max(sa.totalPlaySeconds, sbStats.totalPlaySeconds),
+      totalCoins: Math.max(sa.totalCoins, sbStats.totalCoins),
+      totalObstacles: Math.max(sa.totalObstacles, sbStats.totalObstacles),
+      totalMilestones: Math.max(sa.totalMilestones, sbStats.totalMilestones),
+      lastFailBiome: sa.lastFailBiome || sbStats.lastFailBiome,
+      lastFailMeters: sa.lastFailBiome ? sa.lastFailMeters : sbStats.lastFailMeters,
+      personalGoalMeters: sa.personalGoalMeters || sbStats.personalGoalMeters
+    };
+  }
+
+  let saveData = {
+    version: 3,
+    playerId: createPlayerId(),
+    playerName: "Spieler",
+    controlId: generateControlId(),
+    bestMeters: 0,
+    bestCents: 0,
+    eventBestMeters: 0,
+    eventBestCents: 0,
+    musicVolume: 50,
+    sfxVolume: 50,
+    rivals: [],
+    stats: createDefaultStats()
+  };
+
+  let activeChallenge = null;
+
+  try {
+    const raw = safeReadStorage(SAVE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const parsedStats = sanitizeStats(parsed.stats);
+      const legacyBest = Math.max(0, Math.floor(Number(parsed.bestMeters) || 0));
+      if (legacyBest > parsedStats.longestMeters) {
+        parsedStats.longestMeters = legacyBest;
+      }
+      saveData = {
+        ...saveData,
+        ...parsed,
+        version: 3,
+        playerName: sanitizeName(parsed.playerName) || "Spieler",
+        controlId: sanitizeControlId(parsed.controlId),
+        bestMeters: legacyBest,
+        bestCents: Math.max(0, Math.floor(Number(parsed.bestCents) || 0)),
+        eventBestMeters: Math.max(0, Math.floor(Number(parsed.eventBestMeters) || 0)),
+        eventBestCents: Math.max(0, Math.floor(Number(parsed.eventBestCents) || 0)),
+        rivals: Array.isArray(parsed.rivals) ? parsed.rivals : [],
+        stats: parsedStats
+      };
+      delete saveData.lastVoucher;
+      delete saveData.seasonId;
+      if (!saveData.playerId) saveData.playerId = createPlayerId();
+    } else {
+      const legacyRaw = safeReadStorage(LEGACY_SAVE_KEY);
+      if (legacyRaw) {
+        const leg = JSON.parse(legacyRaw);
+        if (leg.playerId) saveData.playerId = leg.playerId;
+        if (leg.playerName) saveData.playerName = sanitizeName(leg.playerName) || "Spieler";
+        if (typeof leg.musicVolume === "number") saveData.musicVolume = leg.musicVolume;
+        if (typeof leg.sfxVolume === "number") saveData.sfxVolume = leg.sfxVolume;
+        if (Array.isArray(leg.rivals)) saveData.rivals = leg.rivals;
+      }
+    }
+  } catch (_) {}
+
+  function getActivePiggyCents() {
+    return isCampaignCurrentlyActive() ? saveData.eventBestCents : saveData.bestCents;
+  }
+
+  let piggyPopTimer = null;
+  function updatePiggyHUD(centsToDisplay, animate = false) {
+    piggyAmountEl.textContent = formatEuro(centsToDisplay);
+    if (animate) {
+      piggyPill.classList.add("pop");
+      clearTimeout(piggyPopTimer);
+      piggyPopTimer = setTimeout(() => piggyPill.classList.remove("pop"), 170);
+    }
+  }
+
+  function getPlayerRankInfo(board = "general") {
+    const entries = getLeaderboardEntries(board);
+    const idx = entries.findIndex((e) => e.isMe);
+    return {
+      rank: idx >= 0 ? idx + 1 : 0,
+      total: entries.length
+    };
+  }
+
+  function updateNetworkStatusUI() {
+    const online = Boolean(navigator.onLine);
+    const connected = Boolean(online && sb && cloudConnected);
+
+    const pills = [
+      { pill: startNetPill, text: startNetText },
+      { pill: lbNetPill, text: lbNetText }
+    ];
+
+    pills.forEach(({ pill, text }) => {
+      if (!pill || !text) return;
+      pill.classList.remove("is-online", "is-offline");
+      if (!online || cloudFailed) {
+        pill.classList.add("is-offline");
+        text.textContent = "Offline";
+      } else if (connected) {
+        pill.classList.add("is-online");
+        text.textContent = "Online";
+      } else {
+        text.textContent = "Verbinde...";
+      }
+    });
+  }
+
+  function updateMetaUI() {
+    const boardForStart = isCampaignCurrentlyActive() ? "event" : "general";
+    let rankInfo = getPlayerRankInfo(boardForStart);
+    if (rankInfo.rank === 0 && boardForStart === "event") {
+      rankInfo = getPlayerRankInfo("general");
+    }
+
+    if (cloudConnected && navigator.onLine && rankInfo.rank > 0) {
+      rankPill.textContent = `🏆 Rang #${rankInfo.rank} / ${rankInfo.total}`;
+      setHidden(rankPill, false);
+    } else {
+      setHidden(rankPill, true);
+    }
+
+    if (cloudConnected && navigator.onLine && isCampaignCurrentlyActive()) {
+      const unlocked = saveData.eventBestMeters >= activeCampaign.targetMeters;
+      const pctPart = activeCampaign.discountPercent > 0
+        ? `${activeCampaign.discountPercent} % Rabatt`
+        : "Aktions-Bonus";
+      campaignBanner.textContent = unlocked
+        ? `🎉 ${activeCampaign.title}: Ziel erreicht (${pctPart})! Öffne das Sparschwein für deine Calendly-ID.`
+        : `🏊 ${activeCampaign.title}: Erreiche ${formatMeters(activeCampaign.targetMeters)} m für ${pctPart} oder sammle echte Cents!`;
+      setHidden(campaignBanner, false);
+    } else {
+      setHidden(campaignBanner, true);
+    }
+
+    updateNetworkStatusUI();
+  }
+
+  function persistSave() {
+    const serialized = JSON.stringify(saveData);
+    safeWriteStorage(SAVE_KEY, serialized);
+    writeIDB(SAVE_KEY, serialized);
+    if (gameState !== STATE.PLAYING) {
+      updatePiggyHUD(getActivePiggyCents(), false);
+    }
+    updateMetaUI();
+  }
+
+  // Beim Start IndexedDB abgleichen (sichert stabile playerId, controlId & lokale Statistiken)
+  readIDB(SAVE_KEY).then((rawIdb) => {
+    if (!rawIdb) return;
+    try {
+      const parsed = JSON.parse(rawIdb);
+      let changed = false;
+
+      if (parsed.playerId && isDefaultName(saveData.playerName) && saveData.stats.totalRuns === 0) {
+        saveData.playerId = parsed.playerId;
+        if (parsed.playerName) saveData.playerName = sanitizeName(parsed.playerName) || saveData.playerName;
+        if (parsed.controlId) saveData.controlId = sanitizeControlId(parsed.controlId);
+        changed = true;
+      }
+
+      if (parsed.stats) {
+        const merged = mergeStatsPreferHigher(saveData.stats, parsed.stats);
+        if (JSON.stringify(merged) !== JSON.stringify(saveData.stats)) {
+          saveData.stats = merged;
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        persistSave();
+        syncSettingsUI();
+      }
+    } catch (_) {}
+  });
 
   function sanitizeName(raw) {
     return String(raw || "")
@@ -524,17 +890,20 @@
   }
 
   // ==========================================
-  // 3. ONLINE-MODUL: ECHTE RANGLISTE, FREUNDE, SAISON & ADMIN
+  // 3. ONLINE-MODUL: ZWEI BESTENLISTEN, FREUNDE & ADMIN
   // ==========================================
   let sb = null;
   let cloudConnected = false;
+  let cloudFailed = false;
   let presenceChannel = null;
   let socialSubChannel = null;
   let configSubChannel = null;
   let broadcastChannel = null;
   let spectateChannel = null;
   let cloudFriends = [];
-  let cloudLeaderboard = [];
+  let cloudGeneralLeaderboard = [];
+  let cloudEventLeaderboard = [];
+  let activeLeaderboardTab = "general";
   let pendingRequests = [];
   let presenceMap = new Map();
   let spectatorCount = 0;
@@ -543,12 +912,18 @@
 
   // Admin-Sitzung (Passwort bleibt ausschließlich im Arbeitsspeicher)
   let adminPassword = null;
-  let adminVerifyRows = [];
+  let adminActiveList = "general";
+  let adminGeneralRows = [];
+  let adminEventRows = [];
+  let adminSelectedIds = new Set();
 
-  // Lauf-Sitzung für serverseitige Plausibilitätsprüfung
+  // Lauf-Sitzung (nur online gestartete Läufe zählen für Bestenlisten)
+  let runIsOnline = false;
+  let runStartedAtMs = 0;
   let currentRunSession = {
     id: null,
     startedAtMs: 0,
+    campaignActiveAtStart: false,
     normalCoins: 0,
     doubleCoins: 0
   };
@@ -617,61 +992,43 @@
     return Array.from(map.values());
   }
 
-  // Echte, unbegrenzte Rangliste OHNE Bots – garantiert genau 1 Eintrag pro Spieler
-  function getLeaderboardEntries() {
-    const byKey = new Map();
+  // Zwei strikt getrennte Bestenlisten ("general" dauerhaft, "event" nur bei aktiver Aktion)
+  function getLeaderboardEntries(board = activeLeaderboardTab) {
+    const targetBoard = board === "event" && isCampaignCurrentlyActive() ? "event" : "general";
+    const sourceRows = targetBoard === "event" ? cloudEventLeaderboard : cloudGeneralLeaderboard;
     const friendIds = new Set(cloudFriends.map((f) => f.player_id));
-    const myKey = `id:${saveData.playerId}`;
+    const byKey = new Map();
 
-    const putEntry = (key, entry) => {
-      const prev = byKey.get(key);
-      if (!prev) {
-        byKey.set(key, entry);
-      } else {
-        byKey.set(key, {
-          ...prev,
-          ...entry,
-          meters: Math.max(prev.meters || 0, entry.meters || 0),
-          cents: Math.max(prev.cents || 0, entry.cents || 0),
-          isMe: Boolean(prev.isMe || entry.isMe),
-          isFriend: Boolean(prev.isFriend || entry.isFriend)
-        });
-      }
-    };
-
-    // 1. Alle echten Spieler aus Supabase (unbegrenzt seitenweise geladen, ohne geheime Kontroll-ID)
-    cloudLeaderboard.forEach((row) => {
+    sourceRows.forEach((row) => {
       if (!row || !row.player_id || !row.username) return;
-      if (row.player_id === saveData.playerId) return;
-      putEntry(`id:${row.player_id}`, {
+      const key = `id:${row.player_id}`;
+      byKey.set(key, {
+        playerId: row.player_id,
         name: row.username,
         meters: Math.max(0, Math.floor(Number(row.best_meters) || 0)),
         cents: Math.max(0, Math.floor(Number(row.best_cents) || 0)),
-        isFriend: friendIds.has(row.player_id),
+        isMe: row.player_id === saveData.playerId,
+        isFriend: row.player_id !== saveData.playerId && friendIds.has(row.player_id),
         isCloud: true
       });
     });
 
-    // 2. Online- & lokale Link-Freunde
-    getMergedFriends().forEach((f) => {
-      if (f.playerId === saveData.playerId) return;
-      const key = f.playerId ? `id:${f.playerId}` : `name:${f.name.toLowerCase()}`;
-      putEntry(key, {
-        name: f.name,
-        meters: f.meters,
-        cents: f.cents,
-        isFriend: true
-      });
-    });
-
-    // 3. Eigener Eintrag (genau einmal, sobald Name gesetzt oder ein Lauf vorhanden ist)
-    const hasOwnIdentity = !isDefaultName(saveData.playerName) || saveData.bestMeters > 0 || saveData.bestCents > 0;
-    if (hasOwnIdentity) {
-      putEntry(myKey, {
-        name: saveData.playerName || "Spieler",
-        meters: saveData.bestMeters,
-        cents: saveData.bestCents,
-        isMe: true
+    // Lokale Link-Freunde nur in der allgemeinen Liste ergänzen (nie in der Aktions-Bestenliste)
+    if (targetBoard === "general") {
+      saveData.rivals.forEach((f) => {
+        if (!f || !f.name) return;
+        const lower = f.name.toLowerCase();
+        const exists = Array.from(byKey.values()).some((e) => e.name.toLowerCase() === lower);
+        if (!exists) {
+          byKey.set(`local:${lower}`, {
+            name: f.name,
+            meters: Math.max(0, Math.floor(Number(f.meters) || 0)),
+            cents: Math.max(0, Math.floor(Number(f.cents) || 0)),
+            isMe: false,
+            isFriend: true,
+            isCloud: false
+          });
+        }
       });
     }
 
@@ -685,10 +1042,16 @@
   let runRivalMarkers = [];
   function prepareRunRivals() {
     const list = [];
+    if (!runIsOnline) {
+      runRivalMarkers = [];
+      return;
+    }
+
     const seenNames = new Set();
     const myLower = (saveData.playerName || "").toLowerCase();
+    const boardForTrack = isCampaignCurrentlyActive() ? "event" : "general";
 
-    getLeaderboardEntries().forEach((e) => {
+    getLeaderboardEntries(boardForTrack).forEach((e) => {
       if (e.isMe || !e.meters) return;
       const key = e.name.toLowerCase();
       if (key === myLower || seenNames.has(key)) return;
@@ -722,6 +1085,7 @@
     } catch (_) {}
   }
 
+  // Registriert oder überschreibt den Spielernamen (legt KEINEN 0-m-Eintrag in Bestenlisten an!)
   async function syncProfileToCloud(explicitName = null) {
     if (!sb || !navigator.onLine) return { ok: false, offline: true };
     const desiredName = sanitizeName(explicitName !== null ? explicitName : saveData.playerName);
@@ -729,100 +1093,55 @@
       return { ok: true, skippedDefault: true };
     }
 
-    const lower = desiredName.toLowerCase();
-
-    // 1. Bevorzugt sichere Server-RPC (inkl. geheimer Kontroll-ID außerhalb der Rangliste)
     try {
       const { data: rpcData, error: rpcErr } = await sb.rpc("register_horizon_username", {
         p_player_id: saveData.playerId,
         p_username: desiredName,
         p_fallback_code: saveData.controlId
       });
-      if (!rpcErr && rpcData) {
+      if (rpcErr) {
+        return { ok: false, error: rpcErr.message };
+      }
+      if (rpcData) {
         if (rpcData.taken) return { ok: false, taken: true };
         if (rpcData.control_id) {
           saveData.controlId = sanitizeControlId(rpcData.control_id);
         }
         return { ok: true };
       }
-    } catch (_) {}
-
-    // 2. Fallback auf 2-Parameter-RPC (Abwärtskompatibilität vor SQL-Schritt 3)
-    try {
-      const { data: rpcData2, error: rpcErr2 } = await sb.rpc("register_horizon_username", {
-        p_player_id: saveData.playerId,
-        p_username: desiredName
-      });
-      if (!rpcErr2 && rpcData2) {
-        if (rpcData2.taken) return { ok: false, taken: true };
-        return { ok: true };
-      }
-    } catch (_) {}
-
-    // 3. Fallback direkt auf profiles-Tabelle
-    const { data: existing, error: checkErr } = await sb
-      .from("profiles")
-      .select("player_id, username")
-      .eq("username_lower", lower)
-      .maybeSingle();
-
-    if (checkErr) return { ok: false, error: checkErr.message };
-    if (existing && existing.player_id !== saveData.playerId) {
-      return { ok: false, taken: true };
+      return { ok: false, error: "Unbekannte Server-Antwort" };
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : "Netzwerkfehler" };
     }
-
-    const payload = {
-      player_id: saveData.playerId,
-      username: desiredName,
-      username_lower: lower,
-      best_meters: saveData.bestMeters || 0,
-      best_cents: saveData.bestCents || 0,
-      updated_at: new Date().toISOString()
-    };
-
-    let { error: upsertErr } = await sb
-      .from("profiles")
-      .upsert(payload, { onConflict: "player_id" });
-
-    if (upsertErr && upsertErr.code !== "23505") {
-      // Fallback falls Spalte best_cents noch nicht existiert
-      delete payload.best_cents;
-      const retry = await sb.from("profiles").upsert(payload, { onConflict: "player_id" });
-      upsertErr = retry.error;
-    }
-
-    if (upsertErr) {
-      return { ok: false, taken: upsertErr.code === "23505", error: upsertErr.message };
-    }
-    return { ok: true };
   }
 
   async function startCloudRunSession() {
     currentRunSession = {
       id: null,
       startedAtMs: Date.now(),
+      campaignActiveAtStart: isCampaignCurrentlyActive(),
       normalCoins: 0,
       doubleCoins: 0
     };
-    if (!sb || !navigator.onLine) return;
+    if (!runIsOnline || !sb || !navigator.onLine) return;
     try {
       const { data, error } = await sb.rpc("start_horizon_run", {
-        p_player_id: saveData.playerId,
-        p_season_id: activeCampaign.seasonId || 1
+        p_player_id: saveData.playerId
       });
       if (!error && data && data.session_id) {
         currentRunSession.id = data.session_id;
+        currentRunSession.campaignActiveAtStart = Boolean(data.campaign_active);
       }
     } catch (_) {}
   }
 
-  async function submitCloudRunResult(finalMeters, finalSecuredCents, prevBestMeters = null, prevBestCents = null) {
-    if (!sb || !navigator.onLine) return;
-    if (isDefaultName(saveData.playerName)) return;
+  async function submitCloudRunResult(finalMeters, finalSecuredCents) {
+    if (!runIsOnline || !sb || !navigator.onLine) return null;
+    if (isDefaultName(saveData.playerName)) return null;
+    if (finalMeters <= 0) return null;
 
     const durationMs = Math.max(1000, Date.now() - (currentRunSession.startedAtMs || Date.now()));
 
-    // 1. Primär über serverseitig geprüfte RPC
     try {
       const { data, error } = await sb.rpc("submit_horizon_run", {
         p_player_id: saveData.playerId,
@@ -834,92 +1153,110 @@
         p_duration_ms: durationMs
       });
 
-      if (!error && data) {
-        if (data.rejected) {
-          if (typeof prevBestMeters === "number") saveData.bestMeters = prevBestMeters;
-          if (typeof prevBestCents === "number") saveData.bestCents = prevBestCents;
-          persistSave();
-          updatePiggyHUD(saveData.bestCents, false);
-          if (statBestEl) statBestEl.textContent = `${formatMeters(saveData.bestMeters)} m`;
-          if (!isHidden(rewardModal)) renderRewardModal();
-          showToast("Lauf konnte serverseitig nicht verifiziert werden.");
-          return;
+      if (error) {
+        showToast("Ergebnis konnte gerade nicht übermittelt werden.");
+        return null;
+      }
+
+      if (data && data.rejected) {
+        showToast("Lauf konnte serverseitig nicht verifiziert werden.");
+        return data;
+      }
+
+      if (data && data.ok) {
+        saveData.bestMeters = Math.max(0, Math.floor(Number(data.general_meters) || 0));
+        saveData.bestCents = Math.max(0, Math.floor(Number(data.general_cents) || 0));
+        if (data.counted_for_event) {
+          saveData.eventBestMeters = Math.max(0, Math.floor(Number(data.event_meters) || 0));
+          saveData.eventBestCents = Math.max(0, Math.floor(Number(data.event_cents) || 0));
         }
+        persistSave();
+        updatePiggyHUD(getActivePiggyCents(), false);
+        await loadCloudLeaderboard();
+        return data;
       }
     } catch (_) {}
-
-    // 2. Fallback auf Profil-Upsert
-    await syncProfileToCloud();
-    await loadCloudLeaderboard();
+    return null;
   }
 
-  // Seitenweises Laden ALLER echten Spieler ohne 25er-Limit (und ohne geheime Kontroll-ID)
+  async function fetchPaginatedView(viewName) {
+    const pageSize = 1000;
+    const allRows = [];
+    let offset = 0;
+
+    while (offset < 50000) {
+      const { data, error } = await sb
+        .from(viewName)
+        .select("player_id, username, best_meters, best_cents")
+        .order("best_meters", { ascending: false })
+        .order("best_cents", { ascending: false })
+        .range(offset, offset + pageSize - 1);
+
+      if (error) return null;
+      if (!Array.isArray(data) || data.length === 0) break;
+      allRows.push(...data);
+      if (data.length < pageSize) break;
+      offset += pageSize;
+    }
+    return allRows;
+  }
+
   let leaderboardLoadSeq = 0;
   async function loadCloudLeaderboard() {
     if (!sb || !navigator.onLine) return;
     const seq = ++leaderboardLoadSeq;
-    const pageSize = 1000;
-    const allRows = [];
-    let offset = 0;
-    let useLegacyCols = false;
 
     try {
-      while (offset < 50000) {
-        const cols = useLegacyCols
-          ? "player_id, username, best_meters"
-          : "player_id, username, best_meters, best_cents";
-
-        let query = sb
-          .from("profiles")
-          .select(cols)
-          .order("best_meters", { ascending: false });
-
-        if (!useLegacyCols) {
-          query = query.order("best_cents", { ascending: false });
-        }
-
-        const { data, error } = await query.range(offset, offset + pageSize - 1);
-
-        if (error) {
-          if (!useLegacyCols && offset === 0) {
-            useLegacyCols = true;
-            continue;
-          }
-          break;
-        }
-
-        if (!Array.isArray(data) || data.length === 0) break;
-        allRows.push(...data);
-
-        if (data.length < pageSize) break;
-        offset += pageSize;
+      const generalRows = await fetchPaginatedView("v_leaderboard_general");
+      let eventRows = [];
+      if (isCampaignCurrentlyActive()) {
+        const fetchedEvent = await fetchPaginatedView("v_leaderboard_event");
+        if (fetchedEvent) eventRows = fetchedEvent;
       }
 
       if (seq !== leaderboardLoadSeq) return;
-
-      cloudLeaderboard = allRows;
-      cloudConnected = true;
-
-      // Eigenen Cloud-Stand in derselben Saison abgleichen
-      const myRow = allRows.find((r) => r.player_id === saveData.playerId);
-      if (myRow) {
-        let localChanged = false;
-        const srvM = Math.max(0, Math.floor(Number(myRow.best_meters) || 0));
-        const srvC = Math.max(0, Math.floor(Number(myRow.best_cents) || 0));
-        if (srvM > saveData.bestMeters) {
-          saveData.bestMeters = srvM;
-          localChanged = true;
-        }
-        if (srvC > saveData.bestCents) {
-          saveData.bestCents = srvC;
-          localChanged = true;
-        }
-        if (localChanged) persistSave();
+      if (generalRows === null) {
+        cloudConnected = false;
+        cloudFailed = true;
+        updateNetworkStatusUI();
+        return;
       }
 
-      updateMetaUI();
+      cloudGeneralLeaderboard = generalRows;
+      cloudEventLeaderboard = eventRows;
+      cloudConnected = true;
+      cloudFailed = false;
+
+      // Eigenen Online-Stand exakt an den Server angleichen (Admin-Löschung/Reset wirkt sofort!)
+      const myGeneral = generalRows.find((r) => r.player_id === saveData.playerId);
+      const nextGeneralM = myGeneral ? Math.max(0, Math.floor(Number(myGeneral.best_meters) || 0)) : 0;
+      const nextGeneralC = myGeneral ? Math.max(0, Math.floor(Number(myGeneral.best_cents) || 0)) : 0;
+
+      const myEvent = eventRows.find((r) => r.player_id === saveData.playerId);
+      const nextEventM = myEvent ? Math.max(0, Math.floor(Number(myEvent.best_meters) || 0)) : 0;
+      const nextEventC = myEvent ? Math.max(0, Math.floor(Number(myEvent.best_cents) || 0)) : 0;
+
+      const changed =
+        saveData.bestMeters !== nextGeneralM ||
+        saveData.bestCents !== nextGeneralC ||
+        saveData.eventBestMeters !== nextEventM ||
+        saveData.eventBestCents !== nextEventC;
+
+      if (changed) {
+        saveData.bestMeters = nextGeneralM;
+        saveData.bestCents = nextGeneralC;
+        saveData.eventBestMeters = nextEventM;
+        saveData.eventBestCents = nextEventC;
+        persistSave();
+      } else {
+        updateMetaUI();
+      }
+
       if (!isHidden(leaderboardModal)) renderLeaderboard();
+      if (!isHidden(rewardModal)) renderRewardModal();
     } catch (_) {
+      cloudConnected = false;
+      cloudFailed = true;
       updateNetworkStatusUI();
     }
   }
@@ -927,27 +1264,16 @@
   async function loadActiveCampaignFromCloud() {
     if (!sb || !navigator.onLine) return;
     try {
-      let { data, error } = await sb
+      const { data, error } = await sb
         .from("campaigns")
-        .select("id, title, target_meters, discount_percent, action_text, booking_url, is_active, season_id")
+        .select("id, title, target_meters, discount_percent, action_text, booking_url, is_active")
         .order("updated_at", { ascending: false })
         .limit(1)
         .maybeSingle();
 
-      if (error) {
-        // Fallback falls Spalten action_text / season_id noch nicht existieren
-        const retry = await sb
-          .from("campaigns")
-          .select("id, title, target_meters, discount_percent, booking_url, is_active")
-          .limit(1)
-          .maybeSingle();
-        data = retry.data;
-        error = retry.error;
-      }
-
       if (!error && data) {
         cloudConnected = true;
-        const srvSeason = Math.max(1, Math.floor(Number(data.season_id) || 1));
+        cloudFailed = false;
         activeCampaign = {
           enabled: Boolean(data.is_active),
           id: data.id || activeCampaign.id,
@@ -956,16 +1282,18 @@
           discountPercent: Math.max(0, Number(data.discount_percent) || 0),
           actionText: (data.action_text || "").trim() || DEFAULT_ACTION_TEXT,
           bookingUrl: (data.booking_url || "").trim() || "https://calendly.com/lp-swim",
-          websiteUrl: activeCampaign.websiteUrl,
-          seasonId: srvSeason
+          websiteUrl: activeCampaign.websiteUrl
         };
 
-        const didReset = applySeasonResetIfNeeded(srvSeason, false);
-        updateMetaUI();
-        if (!isHidden(rewardModal)) renderRewardModal();
-        if (didReset) {
-          await loadCloudLeaderboard();
+        if (!activeCampaign.enabled && activeLeaderboardTab === "event") {
+          activeLeaderboardTab = "general";
         }
+        updateMetaUI();
+        if (gameState !== STATE.PLAYING) {
+          updatePiggyHUD(getActivePiggyCents(), false);
+        }
+        if (!isHidden(rewardModal)) renderRewardModal();
+        if (!isHidden(leaderboardModal)) renderLeaderboard();
       }
     } catch (_) {}
   }
@@ -987,18 +1315,24 @@
 
       const profilesById = new Map();
       if (otherIds.size > 0) {
-        let res = await sb
-          .from("profiles")
-          .select("player_id, username, best_meters, best_cents")
-          .in("player_id", Array.from(otherIds));
+        const idList = Array.from(otherIds);
+        const [profRes, scoreRes] = await Promise.all([
+          sb.from("profiles").select("player_id, username").in("player_id", idList),
+          sb.from("v_leaderboard_general").select("player_id, best_meters, best_cents").in("player_id", idList)
+        ]);
 
-        if (res.error) {
-          res = await sb
-            .from("profiles")
-            .select("player_id, username, best_meters")
-            .in("player_id", Array.from(otherIds));
-        }
-        (res.data || []).forEach((p) => profilesById.set(p.player_id, p));
+        const scoresById = new Map();
+        (scoreRes.data || []).forEach((s) => scoresById.set(s.player_id, s));
+
+        (profRes.data || []).forEach((p) => {
+          const sc = scoresById.get(p.player_id);
+          profilesById.set(p.player_id, {
+            player_id: p.player_id,
+            username: p.username,
+            best_meters: sc ? Math.floor(Number(sc.best_meters) || 0) : 0,
+            best_cents: sc ? Math.floor(Number(sc.best_cents) || 0) : 0
+          });
+        });
       }
 
       const nextFriends = [];
@@ -1058,7 +1392,7 @@
 
   async function sendFriendRequestByName() {
     initAudio();
-    if (!sb || !navigator.onLine) {
+    if (!sb || !navigator.onLine || !cloudConnected) {
       showToast("Nur mit Internetverbindung möglich.");
       return;
     }
@@ -1088,7 +1422,7 @@
 
     if (lookupErr) {
       SFX.slam();
-      showToast(`Cloud-Fehler: ${lookupErr.message}`);
+      showToast("Verbindungsfehler bei der Spielersuche.");
       return;
     }
 
@@ -1133,7 +1467,7 @@
   }
 
   function updateOnlinePresence(isPlaying = false) {
-    if (!presenceChannel || !sb || !navigator.onLine) return;
+    if (!presenceChannel || !sb || !navigator.onLine || !cloudConnected) return;
     try {
       presenceChannel.track({
         player_id: saveData.playerId,
@@ -1145,7 +1479,7 @@
   }
 
   function startHostBroadcastChannel() {
-    if (!sb || !navigator.onLine || broadcastChannel) return;
+    if (!sb || !navigator.onLine || !cloudConnected || broadcastChannel) return;
     broadcastChannel = sb.channel(`live:${saveData.playerId}`, {
       config: { presence: { key: saveData.playerId } }
     });
@@ -1208,7 +1542,7 @@
   }
 
   function startSpectating(friend) {
-    if (!sb || !navigator.onLine) {
+    if (!sb || !navigator.onLine || !cloudConnected) {
       showToast("Keine Internetverbindung.");
       return;
     }
@@ -1302,7 +1636,7 @@
       setHidden(startPanel, false);
       setHidden(gameoverPanel, true);
       setHidden(overlay, false);
-      updatePiggyHUD(saveData.bestCents, false);
+      updatePiggyHUD(getActivePiggyCents(), false);
     }
   }
 
@@ -1324,19 +1658,22 @@
 
   function handleOfflineEvent() {
     cloudConnected = false;
+    cloudFailed = true;
     teardownRealtimeChannels();
     if (spectating.active) stopSpectating(false);
-    updateNetworkStatusUI();
+    updateMetaUI();
     if (!isHidden(friendsModal)) renderFriendsModal();
     if (!isHidden(leaderboardModal)) renderLeaderboard();
-    showToast("Verbindung getrennt – lokaler Offline-Modus aktiv.");
+    showToast("Offline – Läufe zählen nur für deine lokalen Statistiken.");
   }
 
   async function initOnline() {
+    cloudFailed = false;
     updateNetworkStatusUI();
     if (!isCloudReady()) {
       cloudConnected = false;
-      updateNetworkStatusUI();
+      cloudFailed = true;
+      updateMetaUI();
       return;
     }
 
@@ -1345,7 +1682,6 @@
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
 
-    // Zuerst Kampagne & Saison prüfen, bevor lokale Bestwerte hochgeladen werden
     await loadActiveCampaignFromCloud();
     await ensureCloudControlId();
     await syncProfileToCloud();
@@ -1354,8 +1690,11 @@
       loadCloudLeaderboard()
     ]);
 
-    cloudConnected = true;
-    updateNetworkStatusUI();
+    if (!cloudConnected) {
+      cloudFailed = true;
+      updateMetaUI();
+      return;
+    }
 
     presenceChannel = sb.channel("horizon_presence", {
       config: { presence: { key: saveData.playerId } }
@@ -1372,7 +1711,7 @@
       if (!isHidden(friendsModal)) renderFriendsModal();
     });
     presenceChannel.subscribe((status) => {
-      if (status === "SUBSCRIBED") updateOnlinePresence(gameState === STATE.PLAYING);
+      if (status === "SUBSCRIBED") updateOnlinePresence(gameState === STATE.PLAYING && runIsOnline);
     });
 
     socialSubChannel = sb
@@ -1410,15 +1749,17 @@
       })
       .subscribe();
 
-    // Live-Erkennung von Admin-Änderungen (Aktionszeitraum oder Saison-Reset)
+    // Live-Erkennung von Admin-Änderungen (Aktions-Status & Bestenlisten-Resets)
     configSubChannel = sb
-      .channel("horizon_campaigns_live")
-      .on("postgres_changes", {
-        event: "*",
-        schema: "public",
-        table: "campaigns"
-      }, async () => {
+      .channel("horizon_live_updates")
+      .on("postgres_changes", { event: "*", schema: "public", table: "campaigns" }, async () => {
         await loadActiveCampaignFromCloud();
+        await loadCloudLeaderboard();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "leaderboard_general" }, async () => {
+        await loadCloudLeaderboard();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "leaderboard_event" }, async () => {
         await loadCloudLeaderboard();
       })
       .subscribe();
@@ -1427,34 +1768,80 @@
   // ==========================================
   // 3B. VERSTECKTES ADMIN-STEUERPULT (?admin=1)
   // ==========================================
-  function renderAdminVerifyList() {
-    if (!adminVerifyListEl) return;
-    adminVerifyListEl.replaceChildren();
+  function getCurrentAdminRows() {
+    return adminActiveList === "event" ? adminEventRows : adminGeneralRows;
+  }
 
-    const q = (adminVerifySearch.value || "").trim().toLowerCase();
-    const filtered = adminVerifyRows.filter((row) => {
+  function updateAdminSelectionUI() {
+    if (!adminDeleteSelectedBtn) return;
+    const count = adminSelectedIds.size;
+    adminDeleteSelectedBtn.disabled = count === 0;
+    adminDeleteSelectedBtn.textContent = count > 0
+      ? `Ausgewählte aus Liste löschen (${count})`
+      : "Ausgewählte aus Liste löschen";
+
+    if (adminSelectAllBtn) {
+      const visibleRows = getFilteredAdminRows();
+      const allSelected = visibleRows.length > 0 && visibleRows.every((r) => adminSelectedIds.has(r.player_id));
+      adminSelectAllBtn.textContent = allSelected ? "Auswahl aufheben" : "Alle auswählen";
+    }
+  }
+
+  function getFilteredAdminRows() {
+    const q = (adminVerifySearch ? adminVerifySearch.value : "").trim().toLowerCase();
+    return getCurrentAdminRows().filter((row) => {
       if (!q) return true;
       const nameMatch = String(row.username || "").toLowerCase().includes(q);
       const codeMatch = String(row.control_id || "").toLowerCase().includes(q.replace("#", ""));
       return nameMatch || codeMatch;
     });
+  }
+
+  function renderAdminVerifyList() {
+    if (!adminVerifyListEl) return;
+    adminVerifyListEl.replaceChildren();
+
+    if (adminListTabGeneralBtn) {
+      adminListTabGeneralBtn.classList.toggle("is-active", adminActiveList === "general");
+      adminListTabGeneralBtn.textContent = `Allgemein (${adminGeneralRows.length})`;
+    }
+    if (adminListTabEventBtn) {
+      adminListTabEventBtn.classList.toggle("is-active", adminActiveList === "event");
+      adminListTabEventBtn.textContent = `Aktion (${adminEventRows.length})`;
+    }
+
+    const filtered = getFilteredAdminRows();
+    updateAdminSelectionUI();
 
     if (filtered.length === 0) {
       const empty = document.createElement("div");
       empty.className = "lb-empty";
-      empty.textContent = adminVerifyRows.length === 0
-        ? "Noch keine Spieler in dieser Saison vorhanden."
+      empty.textContent = getCurrentAdminRows().length === 0
+        ? (adminActiveList === "event"
+            ? "Keine Einträge in der Aktions-Bestenliste."
+            : "Keine Einträge in der allgemeinen Bestenliste.")
         : "Kein Eintrag passt zu deiner Suche.";
       adminVerifyListEl.appendChild(empty);
       return;
     }
 
     filtered.forEach((row, idx) => {
-      const item = document.createElement("div");
+      const item = document.createElement("label");
       item.className = "admin-verify-row";
 
       const left = document.createElement("div");
       left.className = "lb-left";
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.className = "admin-row-check";
+      cb.checked = adminSelectedIds.has(row.player_id);
+      cb.addEventListener("change", (e) => {
+        e.stopPropagation();
+        if (cb.checked) adminSelectedIds.add(row.player_id);
+        else adminSelectedIds.delete(row.player_id);
+        updateAdminSelectionUI();
+      });
 
       const rankSpan = document.createElement("span");
       rankSpan.className = "lb-rank";
@@ -1468,6 +1855,7 @@
       codeChip.className = "admin-code-chip";
       codeChip.textContent = `#${row.control_id || "----"}`;
 
+      left.appendChild(cb);
       left.appendChild(rankSpan);
       left.appendChild(nameSpan);
       left.appendChild(codeChip);
@@ -1500,7 +1888,6 @@
     adminDiscountPercent.value = String(campaignObj.discount_percent ?? 10);
     adminActionText.value = campaignObj.action_text || DEFAULT_ACTION_TEXT;
     adminBookingUrl.value = campaignObj.booking_url || "https://calendly.com/lp-swim";
-    adminSeasonInfo.textContent = `Aktuelle Saison: #${campaignObj.season_id || 1} · Setzt alle Meter- & Euro-Bestwerte weltweit auf 0 zurück (Namen, Audio & Freunde bleiben erhalten).`;
   }
 
   async function loadAdminDashboard(passwordToUse) {
@@ -1515,7 +1902,7 @@
 
     if (error) {
       SFX.slam();
-      showToast("Admin-RPC noch nicht eingerichtet (SQL folgt in Schritt 3).");
+      showToast("Admin-RPC noch nicht eingerichtet (SQL folgt in Schritt 5).");
       return false;
     }
 
@@ -1527,18 +1914,22 @@
 
     adminPassword = passwordToUse;
     adminPasswordInput.value = "";
+    adminSelectedIds.clear();
     setHidden(adminAuthView, true);
     setHidden(adminDashboardView, false);
 
     if (data.campaign) populateAdminFields(data.campaign);
-    adminVerifyRows = Array.isArray(data.players) ? data.players : [];
+    adminGeneralRows = Array.isArray(data.general_players) ? data.general_players : [];
+    adminEventRows = Array.isArray(data.event_players) ? data.event_players : [];
     renderAdminVerifyList();
     return true;
   }
 
   function lockAdminSession() {
     adminPassword = null;
-    adminVerifyRows = [];
+    adminGeneralRows = [];
+    adminEventRows = [];
+    adminSelectedIds.clear();
     adminPasswordInput.value = "";
     setHidden(adminDashboardView, true);
     setHidden(adminAuthView, false);
@@ -1574,6 +1965,7 @@
 
       SFX.newZone();
       await loadActiveCampaignFromCloud();
+      await loadCloudLeaderboard();
       if (data.campaign) populateAdminFields(data.campaign);
       showToast("Aktionseinstellungen live aktualisiert!");
     } catch (_) {
@@ -1585,7 +1977,51 @@
     }
   }
 
-  async function handleAdminResetSeason() {
+  async function handleAdminDeleteSelected() {
+    if (!adminPassword || !sb || !navigator.onLine) {
+      SFX.slam();
+      showToast("Keine Internetverbindung oder Admin-Sitzung abgelaufen.");
+      return;
+    }
+    const ids = Array.from(adminSelectedIds);
+    if (ids.length === 0) return;
+
+    const boardLabel = adminActiveList === "event" ? "Aktions-Bestenliste" : "Allgemeinen Bestenliste";
+    const confirmed = window.confirm(
+      `${ids.length} ausgewählte(n) Spieler wirklich komplett aus der ${boardLabel} entfernen?\n\nNamen, Kontroll-IDs, Freunde und lokale Statistiken bleiben unberührt.`
+    );
+    if (!confirmed) return;
+
+    initAudio();
+    adminDeleteSelectedBtn.disabled = true;
+
+    try {
+      const { data, error } = await sb.rpc("admin_delete_leaderboard_entries", {
+        p_password: adminPassword,
+        p_board: adminActiveList,
+        p_player_ids: ids
+      });
+
+      if (error || !data || !data.ok) {
+        SFX.slam();
+        showToast("Löschen fehlgeschlagen.");
+        return;
+      }
+
+      SFX.milestone();
+      adminSelectedIds.clear();
+      await loadCloudLeaderboard();
+      await loadAdminDashboard(adminPassword);
+      showToast(`${data.deleted_count || ids.length} Eintrag/Einträge aus der ${boardLabel} entfernt.`);
+    } catch (_) {
+      SFX.slam();
+      showToast("Verbindungsfehler beim Löschen.");
+    } finally {
+      updateAdminSelectionUI();
+    }
+  }
+
+  async function handleAdminResetLeaderboard(board) {
     if (!adminPassword || !sb || !navigator.onLine) {
       SFX.slam();
       showToast("Keine Internetverbindung oder Admin-Sitzung abgelaufen.");
@@ -1593,36 +2029,44 @@
     }
     initAudio();
 
+    const isEvent = board === "event";
+    const boardLabel = isEvent ? "Aktions-Bestenliste" : "Allgemeine Bestenliste";
     const confirmed = window.confirm(
-      "Wirklich die gesamte Rangliste und alle Euro-Bestwerte auf 0 zurücksetzen und eine neue Saison starten?\n\nNamen, Audio-Einstellungen, Freunde und Kontroll-IDs bleiben erhalten."
+      `Wirklich die komplette ${boardLabel} leeren?\n\nAlle Einträge werden sauber aus dieser Liste entfernt (keine 0-Meter-Reste). Die andere Liste, Spielernamen, Freunde, Kontroll-IDs und lokale Statistiken bleiben erhalten.`
     );
     if (!confirmed) return;
 
-    adminResetSeasonBtn.disabled = true;
-    adminResetSeasonBtn.textContent = "Setze Saison zurück...";
+    const btn = isEvent ? adminResetEventBtn : adminResetGeneralBtn;
+    const origLabel = btn ? btn.textContent : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Leere Liste...";
+    }
 
     try {
-      const { data, error } = await sb.rpc("admin_reset_season", {
-        p_password: adminPassword
+      const { data, error } = await sb.rpc("admin_reset_leaderboard", {
+        p_password: adminPassword,
+        p_board: board
       });
 
       if (error || !data || !data.ok) {
         SFX.slam();
-        showToast("Saison-Reset fehlgeschlagen.");
+        showToast("Zurücksetzen fehlgeschlagen.");
         return;
       }
 
       SFX.milestone();
-      await loadActiveCampaignFromCloud();
       await loadCloudLeaderboard();
       await loadAdminDashboard(adminPassword);
-      showToast(`Saison #${data.season_id} gestartet – alle Bestwerte zurückgesetzt!`);
+      showToast(`${boardLabel} komplett geleert!`);
     } catch (_) {
       SFX.slam();
-      showToast("Verbindungsfehler beim Saison-Reset.");
+      showToast("Verbindungsfehler beim Zurücksetzen.");
     } finally {
-      adminResetSeasonBtn.disabled = false;
-      adminResetSeasonBtn.textContent = "Rangliste & Saison jetzt resetten";
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = origLabel;
+      }
     }
   }
 
@@ -2155,6 +2599,10 @@
   );
 
   let pendingPlayAfterRotate = false;
+  let countdownActive = false;
+  let countdownMode = "start";
+  let countdownSeconds = 5;
+  let countdownTimer = null;
 
   if (fullscreenBtn && (!canUseFullscreenAPI || isIPhone)) {
     setHidden(fullscreenBtn, true);
@@ -2174,27 +2622,52 @@
     return Boolean(isCoarse && vh > vw && Math.min(vw, vh) <= 960);
   }
 
-  function nudgeSafariAddressBar() {
-    if (!isIPhone || isStandalonePWA || isMobilePortrait()) return;
-    try {
-      window.scrollTo(0, 90);
-      setTimeout(() => { try { window.scrollTo(0, 90); } catch (_) {} }, 120);
-      setTimeout(() => { try { window.scrollTo(0, 90); } catch (_) {} }, 350);
-    } catch (_) {}
+  function cancelRotateCountdown() {
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+    countdownActive = false;
+    setHidden(rotateCountdown, true);
   }
 
-  function updateSafariBarUI(vh, mobilePortrait) {
-    const enableSafariScrollHack = Boolean(isIPhone && !isStandalonePWA && !mobilePortrait);
-    document.documentElement.classList.toggle("ios-safari-landscape", enableSafariScrollHack);
-
-    if (!safariBarHint) return;
-    if (!enableSafariScrollHack) {
-      setHidden(safariBarHint, true);
+  function finishRotateCountdown() {
+    const mode = countdownMode;
+    cancelRotateCountdown();
+    if (isMobilePortrait()) {
+      pendingPlayAfterRotate = mode === "start";
+      applyViewportLayout();
       return;
     }
-    const physicalShortEdge = Math.min(window.screen.width || 0, window.screen.height || 0);
-    const barStillExpanded = physicalShortEdge > 0 && vh < physicalShortEdge - 26 && window.scrollY < 16;
-    setHidden(safariBarHint, !barStillExpanded);
+    if (mode === "start") {
+      resetGame();
+    } else if (mode === "resume" && gameState === STATE.PLAYING) {
+      powerState.graceTimer = Math.max(powerState.graceTimer, 0.85);
+      updateMusicVolume();
+    }
+  }
+
+  function startRotateCountdown(mode = "start") {
+    cancelRotateCountdown();
+    countdownActive = true;
+    countdownMode = mode;
+    countdownSeconds = 5;
+
+    if (countdownNumberEl) countdownNumberEl.textContent = String(countdownSeconds);
+    if (countdownIosGuide) {
+      setHidden(countdownIosGuide, !(isIOSDevice && !isStandalonePWA));
+    }
+    setHidden(rotateCountdown, false);
+
+    countdownTimer = setInterval(() => {
+      countdownSeconds -= 1;
+      if (countdownSeconds <= 0) {
+        finishRotateCountdown();
+      } else {
+        if (countdownNumberEl) countdownNumberEl.textContent = String(countdownSeconds);
+        SFX.uiClick();
+      }
+    }, 1000);
   }
 
   function applyViewportLayout() {
@@ -2204,15 +2677,16 @@
 
     const mobilePortrait = isMobilePortrait();
     const wasBlocked = isPortraitBlocked;
-    isPortraitBlocked = Boolean(mobilePortrait && (gameState === STATE.PLAYING || pendingPlayAfterRotate));
+    isPortraitBlocked = Boolean(mobilePortrait && (gameState === STATE.PLAYING || pendingPlayAfterRotate || countdownActive));
     setHidden(rotatePrompt, !isPortraitBlocked);
 
-    updateSafariBarUI(vh, mobilePortrait);
-
     if (isPortraitBlocked) {
+      if (countdownActive) {
+        if (countdownMode === "start") pendingPlayAfterRotate = true;
+        cancelRotateCountdown();
+      }
       player.holdingJump = false;
     } else if (!mobilePortrait && wasBlocked) {
-      nudgeSafariAddressBar();
       requestNativeFullscreen();
     }
     updateMusicVolume();
@@ -2246,7 +2720,9 @@
 
     if (!mobilePortrait && pendingPlayAfterRotate) {
       pendingPlayAfterRotate = false;
-      setTimeout(() => resetGame(), 90);
+      startRotateCountdown("start");
+    } else if (!mobilePortrait && wasBlocked && gameState === STATE.PLAYING && !countdownActive) {
+      startRotateCountdown("resume");
     }
   }
 
@@ -2255,12 +2731,8 @@
   }
 
   window.addEventListener("resize", resize);
-  window.addEventListener("scroll", resize, { passive: true });
   window.addEventListener("orientationchange", () => {
-    setTimeout(() => {
-      resize();
-      nudgeSafariAddressBar();
-    }, 180);
+    setTimeout(resize, 180);
   });
   document.addEventListener("fullscreenchange", () => setTimeout(resize, 60));
   document.addEventListener("webkitfullscreenchange", () => setTimeout(resize, 60));
@@ -2314,11 +2786,14 @@
       return;
     }
     pendingPlayAfterRotate = false;
+    cancelRotateCountdown();
     stopSpectating(true);
     requestNativeFullscreen();
-    nudgeSafariAddressBar();
     applyViewportLayout();
     if (activeChallenge) activeChallenge.beatenThisRun = false;
+
+    runIsOnline = Boolean(navigator.onLine && sb && cloudConnected && !isDefaultName(saveData.playerName));
+    runStartedAtMs = Date.now();
 
     gameState = STATE.PLAYING;
     document.body.classList.add("is-playing");
@@ -2329,9 +2804,19 @@
     setHidden(friendsModal, true);
     setHidden(adminModal, true);
 
-    startHostBroadcastChannel();
-    updateOnlinePresence(true);
-    startCloudRunSession();
+    if (runIsOnline) {
+      startHostBroadcastChannel();
+      updateOnlinePresence(true);
+      startCloudRunSession();
+    } else {
+      currentRunSession = {
+        id: null,
+        startedAtMs: runStartedAtMs,
+        campaignActiveAtStart: false,
+        normalCoins: 0,
+        doubleCoins: 0
+      };
+    }
 
     // Jeder Run beginnt frisch bei 0 m und 0,00 €
     meters = 0;
@@ -2379,7 +2864,7 @@
   }
 
   // ==========================================
-  // 7. MODALS, SYNCHRONE NAMENSFELDER & CALENDLY-FLOW
+  // 7. MODALS, STATISTIKEN, ZWEI BESTENLISTEN & BACKUP
   // ==========================================
   function getFormattedControlTag() {
     const displayName = !isDefaultName(saveData.playerName) ? saveData.playerName : "Spieler";
@@ -2387,21 +2872,26 @@
   }
 
   function renderRewardModal() {
-    rewardAmountEl.textContent = formatEuro(saveData.bestCents);
-    rewardMetaEl.textContent = `Dein bester Einzellauf (Saison #${activeCampaign.seasonId}): ${formatMeters(saveData.bestMeters)} m · Ungedeckelt`;
+    const campaignActive = isCampaignCurrentlyActive();
+    const displayCents = campaignActive ? saveData.eventBestCents : saveData.bestCents;
+    const displayMeters = campaignActive ? saveData.eventBestMeters : saveData.bestMeters;
+
+    rewardAmountEl.textContent = formatEuro(displayCents);
+    rewardMetaEl.textContent = campaignActive
+      ? `Dein bester Aktions-Lauf: ${formatMeters(displayMeters)} m · Ungedeckelt`
+      : `Dein bester Online-Lauf: ${formatMeters(displayMeters)} m · Ungedeckelt`;
 
     if (lpBookingLink && activeCampaign.bookingUrl) {
       lpBookingLink.href = activeCampaign.bookingUrl;
     }
 
-    const campaignActive = isCampaignCurrentlyActive();
     setHidden(campaignCardEl, !campaignActive);
     setHidden(calendlyBoxEl, !campaignActive);
     setHidden(rewardInactiveBoxEl, campaignActive);
 
     if (campaignActive) {
-      const unlocked = saveData.bestMeters >= activeCampaign.targetMeters;
-      const remaining = Math.max(0, activeCampaign.targetMeters - saveData.bestMeters);
+      const unlocked = saveData.eventBestMeters >= activeCampaign.targetMeters;
+      const remaining = Math.max(0, activeCampaign.targetMeters - saveData.eventBestMeters);
       campaignTitleEl.textContent = activeCampaign.title;
 
       if (activeCampaign.discountPercent > 0) {
@@ -2414,11 +2904,11 @@
       campaignPillEl.classList.toggle("unlocked", unlocked);
 
       campaignDescEl.textContent = unlocked
-        ? `Stark! Du hast ${formatMeters(activeCampaign.targetMeters)} m in einem Lauf geknackt.`
+        ? `Stark! Du hast ${formatMeters(activeCampaign.targetMeters)} m in einem Aktions-Lauf geknackt.`
         : `Erreiche ${formatMeters(activeCampaign.targetMeters)} m in einem Lauf (noch ${formatMeters(remaining)} m) oder sichere echte Cents im Sparschwein.`;
 
       campaignProgressEl.max = activeCampaign.targetMeters;
-      campaignProgressEl.value = Math.min(activeCampaign.targetMeters, saveData.bestMeters);
+      campaignProgressEl.value = Math.min(activeCampaign.targetMeters, saveData.eventBestMeters);
 
       calendlyActionTextEl.textContent = isDefaultName(saveData.playerName)
         ? `${activeCampaign.actionText} (Tipp: Speichere zuerst deinen Spielernamen, damit dein Name in der Prüfliste eindeutig zugeordnet wird.)`
@@ -2430,8 +2920,39 @@
 
   function renderLeaderboard() {
     leaderboardListEl.replaceChildren();
-    const entries = getLeaderboardEntries();
     updateNetworkStatusUI();
+
+    const campaignActive = isCampaignCurrentlyActive() && navigator.onLine && cloudConnected;
+    if (!campaignActive) {
+      activeLeaderboardTab = "general";
+    }
+
+    if (lbTabsEl) {
+      setHidden(lbTabsEl, !campaignActive);
+    }
+    if (lbTabGeneralBtn) {
+      lbTabGeneralBtn.classList.toggle("is-active", activeLeaderboardTab === "general");
+    }
+    if (lbTabEventBtn) {
+      lbTabEventBtn.classList.toggle("is-active", activeLeaderboardTab === "event");
+      lbTabEventBtn.textContent = activeCampaign.title ? `Aktion` : "Aktions-Liste";
+    }
+    if (lbModalSubEl) {
+      lbModalSubEl.textContent = activeLeaderboardTab === "event"
+        ? `Aktions-Bestenliste (${activeCampaign.title}) – nur Online-Läufe während dieser Aktion.`
+        : "Allgemeine Bestenliste aller echten Spieler – immer mit dem besten Online-Einzellauf.";
+    }
+
+    if (!navigator.onLine || !cloudConnected) {
+      if (lbCountEl) lbCountEl.textContent = "Offline";
+      const empty = document.createElement("div");
+      empty.className = "lb-empty";
+      empty.textContent = "Offline-Modus aktiv – Bestenlisten sind nur mit Internetverbindung sichtbar. Offline-Läufe zählen ausschließlich für deine lokalen Statistiken in den Einstellungen.";
+      leaderboardListEl.appendChild(empty);
+      return;
+    }
+
+    const entries = getLeaderboardEntries(activeLeaderboardTab);
 
     if (lbCountEl) {
       lbCountEl.textContent = entries.length === 1 ? "1 Spieler" : `${entries.length} Spieler`;
@@ -2440,9 +2961,9 @@
     if (entries.length === 0) {
       const empty = document.createElement("div");
       empty.className = "lb-empty";
-      empty.textContent = navigator.onLine
-        ? "Noch keine Spieler in dieser Saison. Gib im Startmenü deinen Namen ein und leg den ersten Lauf hin!"
-        : "Offline – verbinde dich mit dem Internet, um alle echten Spieler aus der Rangliste zu laden.";
+      empty.textContent = activeLeaderboardTab === "event"
+        ? "Noch keine Einträge in der Aktions-Bestenliste. Starte jetzt den ersten Aktions-Lauf!"
+        : "Noch keine Spieler in der Bestenliste. Gib im Startmenü deinen Namen ein und leg den ersten Lauf hin!";
       leaderboardListEl.appendChild(empty);
       return;
     }
@@ -2500,10 +3021,8 @@
   }
 
   function renderFriendsModal() {
-    if (!isCloudReady()) {
-      friendsStatusSub.textContent = navigator.onLine
-        ? "Online-Server im Offline-Modus."
-        : "Offline – Freunde & Live-View sind mit Internetverbindung verfügbar.";
+    if (!isCloudReady() || !cloudConnected) {
+      friendsStatusSub.textContent = "Offline – Freunde & Live-View sind mit Internetverbindung verfügbar.";
     } else if (isDefaultName(saveData.playerName)) {
       friendsStatusSub.textContent = "Speichere zuerst deinen Spielernamen, damit dich Freunde finden können.";
     } else {
@@ -2555,7 +3074,7 @@
     if (cloudFriends.length === 0) {
       const empty = document.createElement("div");
       empty.className = "friends-empty";
-      empty.textContent = isCloudReady()
+      empty.textContent = isCloudReady() && cloudConnected
         ? "Noch keine Online-Freunde. Gib oben einfach einen Username ein!"
         : "Verbinde dich mit dem Internet, um Freunde hinzuzufügen und live zuzuschauen.";
       friendsListEl.appendChild(empty);
@@ -2621,7 +3140,48 @@
     });
   }
 
-  // Synchronisiert beide Namensfelder (Startmenü & Einstellungen) sauber ohne Fokus-Konflikt
+  function renderPersonalStats() {
+    const s = saveData.stats || createDefaultStats();
+    const avgMeters = s.totalRuns > 0 ? Math.round(s.totalMeters / s.totalRuns) : 0;
+    const avgSec = s.totalRuns > 0 ? Math.round(s.totalPlaySeconds / s.totalRuns) : 0;
+
+    if (myStatRunsEl) myStatRunsEl.textContent = formatMeters(s.totalRuns);
+    if (myStatLongestEl) myStatLongestEl.textContent = `${formatMeters(s.longestMeters)} m`;
+    if (myStatAvgMetersEl) myStatAvgMetersEl.textContent = `${formatMeters(avgMeters)} m`;
+    if (myStatAvgTimeEl) myStatAvgTimeEl.textContent = formatDuration(avgSec);
+    if (myStatTotalMetersEl) {
+      myStatTotalMetersEl.textContent = s.totalMeters >= 10000
+        ? `${(s.totalMeters / 1000).toFixed(1).replace(".", ",")} km`
+        : `${formatMeters(s.totalMeters)} m`;
+    }
+    if (myStatCoinsEl) myStatCoinsEl.textContent = formatMeters(s.totalCoins);
+    if (myStatObstaclesEl) myStatObstaclesEl.textContent = formatMeters(s.totalObstacles);
+    if (myStatMilestonesEl) myStatMilestonesEl.textContent = formatMeters(s.totalMilestones);
+
+    if (myStatStageEl) {
+      myStatStageEl.textContent = s.lastFailBiome
+        ? `Letzter Lauf beendet in: ${s.lastFailBiome} (${formatMeters(s.lastFailMeters)} m)`
+        : "Noch kein abgeschlossener Lauf gespeichert.";
+    }
+
+    if (personalGoalInput && document.activeElement !== personalGoalInput) {
+      personalGoalInput.value = s.personalGoalMeters > 0 ? String(s.personalGoalMeters) : "";
+    }
+
+    if (personalGoalStatusEl) {
+      if (s.personalGoalMeters > 0) {
+        if (s.longestMeters >= s.personalGoalMeters) {
+          personalGoalStatusEl.textContent = `🎉 Ziel von ${formatMeters(s.personalGoalMeters)} m bereits erreicht!`;
+        } else {
+          const rest = s.personalGoalMeters - s.longestMeters;
+          personalGoalStatusEl.textContent = `Noch ${formatMeters(rest)} m bis zu deinem Ziel (${formatMeters(s.personalGoalMeters)} m).`;
+        }
+      } else {
+        personalGoalStatusEl.textContent = "Kein eigenes Ziel gesetzt.";
+      }
+    }
+  }
+
   function syncNameInputs(valueToSet, skipEl = null) {
     const displayVal = isDefaultName(valueToSet) ? "" : valueToSet;
     if (startNameInput && skipEl !== startNameInput && document.activeElement !== startNameInput) {
@@ -2643,13 +3203,13 @@
     sfxVolLabel.textContent = sVol === 0 ? "Aus" : `${sVol}%`;
 
     syncNameInputs(saveData.playerName);
+    renderPersonalStats();
     setHidden(backupCodeBox, true);
     updateMusicVolume();
     updateSfxVolume();
   }
   syncSettingsUI();
 
-  // Fehlerfreier Namens-Speicher (Kims Feedback): sofort lokal + eindeutiger Online-Abgleich
   let nameSaveSeq = 0;
   let nameFeedbackTimer = null;
 
@@ -2691,12 +3251,11 @@
     const previousName = saveData.playerName;
     const isUnchanged = clean === previousName;
 
-    // 1. Sofort lokal speichern und beide Felder synchron halten
     saveData.playerName = clean;
     if (startNameInput) startNameInput.value = clean;
     if (playerNameInput) playerNameInput.value = clean;
     persistSave();
-    updateOnlinePresence(gameState === STATE.PLAYING);
+    updateOnlinePresence(gameState === STATE.PLAYING && runIsOnline);
     if (!isHidden(rewardModal)) renderRewardModal();
     if (!isHidden(leaderboardModal)) renderLeaderboard();
 
@@ -2705,22 +3264,18 @@
       flashSaveButtons(true);
     }
 
-    // 2. Sauberer Online-Abgleich mit Sequenz-Zähler (keine Race-Conditions)
-    if (!sb || !navigator.onLine) {
-      if (showFeedback) showToast(`Name lokal gespeichert: ${clean} (wird online abgeglichen)`);
+    if (!sb || !navigator.onLine || !cloudConnected) {
+      if (showFeedback) showToast(`Name lokal gespeichert: ${clean} (Abgleich sobald online)`);
       return true;
     }
 
     const mySeq = ++nameSaveSeq;
     const res = await syncProfileToCloud(clean);
-
-    // Falls der Nutzer inzwischen weitergetippt/neu gespeichert hat, altes Ergebnis ignorieren
     if (mySeq !== nameSaveSeq) return true;
 
     if (res && res.taken) {
       SFX.slam();
       flashSaveButtons(false);
-      // Auf den letzten gültigen Namen zurücksetzen
       saveData.playerName = previousName;
       syncNameInputs(previousName);
       persistSave();
@@ -2735,7 +3290,7 @@
 
     await loadCloudLeaderboard();
     if (showFeedback && !isUnchanged) {
-      showToast(`Spielername gespeichert: ${clean}`);
+      showToast(`Spielername aktualisiert: ${clean}`);
     } else if (showFeedback) {
       showToast(`Spielername aktiv: ${clean}`);
     }
@@ -2760,6 +3315,14 @@
   }
 
   async function tryStartGame() {
+    const isCurrentlyOnline = Boolean(navigator.onLine && sb && cloudConnected);
+
+    // Offline-Modus (wie Chrome Dino): direkt startbar ohne Namenszwang!
+    if (!isCurrentlyOnline) {
+      resetGame();
+      return;
+    }
+
     const typedStart = sanitizeName(startNameInput ? startNameInput.value : "");
     const typedSettings = sanitizeName(playerNameInput ? playerNameInput.value : "");
     const candidate = typedStart || typedSettings;
@@ -2791,7 +3354,7 @@
     resetGame();
   }
 
-  // Backup-Code für Gerätewechsel (UTF-8-sicher inkl. 4-stelliger Prüfsumme)
+  // Backup-Code für Gerätewechsel (inkl. aller 8 lokalen Statistiken, kompatibel mit HZ1 & HZ2)
   function encodeBase64UrlUtf8(str) {
     const bytes = new TextEncoder().encode(str);
     let bin = "";
@@ -2830,28 +3393,32 @@
 
   function createBackupCode() {
     initAudio();
-    if (isDefaultName(saveData.playerName)) {
-      SFX.slam();
-      showToast("Bitte speichere zuerst deinen Spielernamen.");
-      highlightNameRequired();
-      return;
-    }
+    const s = sanitizeStats(saveData.stats);
 
     try {
       const payload = JSON.stringify([
-        1,
+        2,
         saveData.playerId,
         saveData.playerName,
         saveData.controlId,
-        saveData.seasonId,
-        saveData.bestMeters,
-        saveData.bestCents,
         getMusicVol(),
-        getSfxVol()
+        getSfxVol(),
+        [
+          s.totalRuns,
+          s.longestMeters,
+          s.totalMeters,
+          s.totalPlaySeconds,
+          s.totalCoins,
+          s.totalObstacles,
+          s.totalMilestones,
+          s.lastFailBiome,
+          s.lastFailMeters,
+          s.personalGoalMeters
+        ]
       ]);
       const encoded = encodeBase64UrlUtf8(payload);
       const checksum = computeBackupChecksum(encoded);
-      const code = `HZ1-${encoded}-${checksum}`;
+      const code = `HZ2-${encoded}-${checksum}`;
 
       if (backupCodeOutput) backupCodeOutput.textContent = code;
       setHidden(backupCodeBox, false);
@@ -2879,9 +3446,11 @@
       return;
     }
 
-    if (!raw.startsWith("HZ1-")) {
+    const isV2 = raw.startsWith("HZ2-");
+    const isV1 = raw.startsWith("HZ1-");
+    if (!isV2 && !isV1) {
       SFX.slam();
-      showToast("Ungültiger Backup-Code (muss mit HZ1- beginnen).");
+      showToast("Ungültiger Backup-Code (muss mit HZ2- oder HZ1- beginnen).");
       return;
     }
 
@@ -2911,7 +3480,7 @@
 
     if (
       !Array.isArray(parsed) ||
-      parsed[0] !== 1 ||
+      (parsed[0] !== 1 && parsed[0] !== 2) ||
       typeof parsed[1] !== "string" ||
       parsed[1].length < 8 ||
       parsed[1].length > 64
@@ -2922,31 +3491,38 @@
     }
 
     const nextPlayerId = parsed[1];
-    let nextName = sanitizeName(parsed[2]);
-    if (isDefaultName(nextName)) {
-      SFX.slam();
-      showToast("Im Backup-Code ist kein gültiger Spielername hinterlegt.");
-      return;
-    }
+    let nextName = sanitizeName(parsed[2]) || "Spieler";
+    const nextControlId = sanitizeControlId(parsed[3]);
+    let nextMusic = saveData.musicVolume;
+    let nextSfx = saveData.sfxVolume;
+    let nextStats = createDefaultStats();
 
-    if (nextPlayerId === saveData.playerId) {
-      SFX.uiClick();
-      showToast("Dieses Profil ist auf diesem Gerät bereits aktiv.");
-      if (backupCodeInput) backupCodeInput.value = "";
-      return;
+    if (parsed[0] === 2) {
+      nextMusic = typeof parsed[4] === "number" ? Math.max(0, Math.min(100, Math.floor(parsed[4]))) : nextMusic;
+      nextSfx = typeof parsed[5] === "number" ? Math.max(0, Math.min(100, Math.floor(parsed[5]))) : nextSfx;
+      const st = Array.isArray(parsed[6]) ? parsed[6] : [];
+      nextStats = sanitizeStats({
+        totalRuns: st[0],
+        longestMeters: st[1],
+        totalMeters: st[2],
+        totalPlaySeconds: st[3],
+        totalCoins: st[4],
+        totalObstacles: st[5],
+        totalMilestones: st[6],
+        lastFailBiome: st[7],
+        lastFailMeters: st[8],
+        personalGoalMeters: st[9]
+      });
+    } else {
+      nextStats.longestMeters = Math.max(0, Math.floor(Number(parsed[5]) || 0));
+      nextMusic = typeof parsed[7] === "number" ? Math.max(0, Math.min(100, Math.floor(parsed[7]))) : nextMusic;
+      nextSfx = typeof parsed[8] === "number" ? Math.max(0, Math.min(100, Math.floor(parsed[8]))) : nextSfx;
     }
 
     const confirmed = window.confirm(
-      `Profil „${nextName}“ auf diesem Gerät laden?\n\nDer aktuell lokal gespeicherte Stand auf diesem Gerät wird dadurch ersetzt.`
+      `Profil „${nextName}“ (inkl. persönlicher Statistiken) auf diesem Gerät laden?\n\nDer aktuell lokal gespeicherte Stand wird dadurch ersetzt.`
     );
     if (!confirmed) return;
-
-    const nextControlId = sanitizeControlId(parsed[3]);
-    const nextSeason = Math.max(1, Math.floor(Number(parsed[4]) || 1));
-    let nextMeters = Math.max(0, Math.floor(Number(parsed[5]) || 0));
-    let nextCents = Math.max(0, Math.floor(Number(parsed[6]) || 0));
-    const nextMusic = typeof parsed[7] === "number" ? Math.max(0, Math.min(100, Math.floor(parsed[7]))) : saveData.musicVolume;
-    const nextSfx = typeof parsed[8] === "number" ? Math.max(0, Math.min(100, Math.floor(parsed[8]))) : saveData.sfxVolume;
 
     if (restoreBackupBtn) {
       restoreBackupBtn.disabled = true;
@@ -2954,44 +3530,17 @@
     }
 
     try {
-      // Falls online, aktuellen Cloud-Stand für diese Spieler-ID direkt mit einbeziehen
-      if (sb && navigator.onLine) {
-        try {
-          let res = await sb
-            .from("profiles")
-            .select("username, best_meters, best_cents")
-            .eq("player_id", nextPlayerId)
-            .maybeSingle();
-          if (res.error) {
-            res = await sb
-              .from("profiles")
-              .select("username, best_meters")
-              .eq("player_id", nextPlayerId)
-              .maybeSingle();
-          }
-          if (!res.error && res.data) {
-            if (res.data.username) nextName = sanitizeName(res.data.username) || nextName;
-            nextMeters = Math.max(nextMeters, Math.floor(Number(res.data.best_meters) || 0));
-            nextCents = Math.max(nextCents, Math.floor(Number(res.data.best_cents) || 0));
-          }
-        } catch (_) {}
-      }
-
-      const effectiveSeason = Math.max(nextSeason, activeCampaign.seasonId || 1);
-      if (effectiveSeason > nextSeason) {
-        nextMeters = 0;
-        nextCents = 0;
-      }
-
       saveData.playerId = nextPlayerId;
       saveData.playerName = nextName;
       saveData.controlId = nextControlId;
-      saveData.seasonId = effectiveSeason;
-      saveData.bestMeters = nextMeters;
-      saveData.bestCents = nextCents;
+      saveData.bestMeters = 0;
+      saveData.bestCents = 0;
+      saveData.eventBestMeters = 0;
+      saveData.eventBestCents = 0;
       saveData.musicVolume = nextMusic;
       saveData.sfxVolume = nextSfx;
       saveData.rivals = [];
+      saveData.stats = nextStats;
 
       persistSave();
       syncSettingsUI();
@@ -3004,7 +3553,7 @@
       if (!isHidden(friendsModal)) renderFriendsModal();
 
       SFX.newZone();
-      showToast(`Profil „${saveData.playerName}“ erfolgreich geladen!`);
+      showToast(`Profil „${saveData.playerName}“ & Statistiken erfolgreich geladen!`);
     } finally {
       if (restoreBackupBtn) {
         restoreBackupBtn.disabled = false;
@@ -3209,6 +3758,100 @@
     });
   });
 
+  // Countdown direkt starten (optionaler Skip-Button)
+  if (countdownSkipBtn) {
+    countdownSkipBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      SFX.uiClick();
+      finishRotateCountdown();
+    });
+  }
+
+  // Bestenlisten-Tabs (Allgemein / Aktion)
+  if (lbTabGeneralBtn) {
+    lbTabGeneralBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      SFX.uiClick();
+      activeLeaderboardTab = "general";
+      renderLeaderboard();
+    });
+  }
+
+  if (lbTabEventBtn) {
+    lbTabEventBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      SFX.uiClick();
+      if (isCampaignCurrentlyActive()) {
+        activeLeaderboardTab = "event";
+        renderLeaderboard();
+      }
+    });
+  }
+
+  // Einstellungen: Statistik & Regeln öffnen/schließen + persönliches Ziel
+  if (toggleStatsBtn && playerStatsBox) {
+    toggleStatsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      SFX.uiClick();
+      const willOpen = isHidden(playerStatsBox);
+      setHidden(playerStatsBox, !willOpen);
+      toggleStatsBtn.classList.toggle("is-active", willOpen);
+      if (willOpen) renderPersonalStats();
+    });
+  }
+
+  if (toggleRulesBtn && rulesBox) {
+    toggleRulesBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      SFX.uiClick();
+      const willOpen = isHidden(rulesBox);
+      setHidden(rulesBox, !willOpen);
+      toggleRulesBtn.classList.toggle("is-active", willOpen);
+    });
+  }
+
+  function savePersonalGoal() {
+    initAudio();
+    const raw = personalGoalInput ? personalGoalInput.value.trim() : "";
+    if (!raw) {
+      saveData.stats.personalGoalMeters = 0;
+      persistSave();
+      renderPersonalStats();
+      SFX.uiClick();
+      showToast("Persönliches Ziel entfernt.");
+      return;
+    }
+    const val = Math.max(100, Math.min(500000, parseInt(raw, 10) || 0));
+    saveData.stats.personalGoalMeters = val;
+    persistSave();
+    renderPersonalStats();
+    SFX.coin(3);
+    showToast(`Eigenes Ziel gespeichert: ${formatMeters(val)} m`);
+  }
+
+  if (saveGoalBtn) {
+    saveGoalBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      savePersonalGoal();
+    });
+  }
+
+  if (personalGoalInput) {
+    personalGoalInput.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter") {
+        e.preventDefault();
+        savePersonalGoal();
+        personalGoalInput.blur();
+      }
+    });
+  }
+
   // Verstecktes Admin-Steuerpult Events
   if (openAdminTopBtn) {
     openAdminTopBtn.addEventListener("click", openModal(adminModal, () => {
@@ -3251,10 +3894,64 @@
     handleAdminSaveCampaign();
   });
 
-  adminResetSeasonBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    handleAdminResetSeason();
-  });
+  if (adminListTabGeneralBtn) {
+    adminListTabGeneralBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      SFX.uiClick();
+      adminActiveList = "general";
+      adminSelectedIds.clear();
+      renderAdminVerifyList();
+    });
+  }
+
+  if (adminListTabEventBtn) {
+    adminListTabEventBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      SFX.uiClick();
+      adminActiveList = "event";
+      adminSelectedIds.clear();
+      renderAdminVerifyList();
+    });
+  }
+
+  if (adminSelectAllBtn) {
+    adminSelectAllBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      SFX.uiClick();
+      const visibleRows = getFilteredAdminRows();
+      const allSelected = visibleRows.length > 0 && visibleRows.every((r) => adminSelectedIds.has(r.player_id));
+      if (allSelected) {
+        visibleRows.forEach((r) => adminSelectedIds.delete(r.player_id));
+      } else {
+        visibleRows.forEach((r) => adminSelectedIds.add(r.player_id));
+      }
+      renderAdminVerifyList();
+    });
+  }
+
+  if (adminDeleteSelectedBtn) {
+    adminDeleteSelectedBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      handleAdminDeleteSelected();
+    });
+  }
+
+  if (adminResetGeneralBtn) {
+    adminResetGeneralBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      handleAdminResetLeaderboard("general");
+    });
+  }
+
+  if (adminResetEventBtn) {
+    adminResetEventBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      handleAdminResetLeaderboard("event");
+    });
+  }
 
   adminRefreshListBtn.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -3466,7 +4163,7 @@
   }
 
   function triggerJumpPress() {
-    if (isPortraitBlocked || anyModalOpen()) return;
+    if (isPortraitBlocked || countdownActive || anyModalOpen()) return;
     initAudio();
     if (gameState !== STATE.PLAYING) return;
     player.jumpBufferTimer = 0.11;
@@ -3507,7 +4204,7 @@
 
     if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Enter") {
       e.preventDefault();
-      if (gameState !== STATE.PLAYING && !anyModalOpen() && !isPortraitBlocked) {
+      if (gameState !== STATE.PLAYING && !anyModalOpen() && !isPortraitBlocked && !countdownActive) {
         if (performance.now() >= gameOverLockUntil) {
           initAudio();
           tryStartGame();
@@ -3687,7 +4384,7 @@
   // 11. UPDATE-SCHLEIFE
   // ==========================================
   function update(dt) {
-    if (isPortraitBlocked || anyModalOpen()) return;
+    if (isPortraitBlocked || countdownActive || anyModalOpen()) return;
 
     if (shakeTime > 0) shakeTime -= dt;
     if (hudPulse > 0) hudPulse = Math.max(0, hudPulse - dt * 2.2);
@@ -4082,54 +4779,96 @@
     const finalMeters = Math.floor(meters);
     const lostCents = stageCents;
     const totalCollectedCents = securedCents + lostCents;
+    const totalCollectedCoins = currentRunSession.normalCoins + currentRunSession.doubleCoins;
+    const runDurationSec = Math.max(1, Math.round((Date.now() - (runStartedAtMs || Date.now())) / 1000));
     stageCents = 0;
 
-    // Best-Run-Prinzip: Nur ein besseres Ergebnis überschreibt den alten Bestwert
-    const prevBestMeters = saveData.bestMeters;
-    const prevBestCents = saveData.bestCents;
-    const isNewMeterBest = finalMeters > prevBestMeters;
-    const isNewEuroBest = securedCents > prevBestCents;
-    if (isNewMeterBest) saveData.bestMeters = finalMeters;
-    if (isNewEuroBest) saveData.bestCents = securedCents;
+    // 1. Persönliche 8 lokale Statistiken IMMER fortschreiben (Online & Offline, unabhängig von Admin-Resets)
+    const st = saveData.stats || createDefaultStats();
+    st.totalRuns += 1;
+    st.totalMeters += finalMeters;
+    st.totalPlaySeconds += runDurationSec;
+    st.totalCoins += totalCollectedCoins;
+    st.totalObstacles += obstaclesCleared;
+    st.totalMilestones += milestonesReached;
+    st.lastFailBiome = env.biomeName;
+    st.lastFailMeters = finalMeters;
+    const isNewPersonalAllTime = finalMeters > st.longestMeters;
+    if (isNewPersonalAllTime) st.longestMeters = finalMeters;
+    saveData.stats = st;
 
-    persistSave();
-    updatePiggyHUD(saveData.bestCents, isNewEuroBest);
-    sendLiveFrame(true);
-    updateOnlinePresence(false);
+    const canSubmitOnline = Boolean(runIsOnline && navigator.onLine && sb && cloudConnected && !isDefaultName(saveData.playerName));
+    let isNewMeterBest = false;
+    let isNewEuroBest = false;
 
-    if (isNewMeterBest || isNewEuroBest) {
-      submitCloudRunResult(finalMeters, securedCents, prevBestMeters, prevBestCents);
+    // 2. Ranglisten & Sparschwein-Bestwert NUR im Online-Modus aktualisieren
+    if (canSubmitOnline) {
+      isNewMeterBest = finalMeters > saveData.bestMeters;
+      isNewEuroBest = securedCents > saveData.bestCents;
+      if (isNewMeterBest) saveData.bestMeters = finalMeters;
+      if (isNewEuroBest) saveData.bestCents = securedCents;
+
+      if (currentRunSession.campaignActiveAtStart && isCampaignCurrentlyActive()) {
+        if (finalMeters > saveData.eventBestMeters) saveData.eventBestMeters = finalMeters;
+        if (securedCents > saveData.eventBestCents) saveData.eventBestCents = securedCents;
+      }
     }
 
-    const { rank, total } = getPlayerRankInfo();
-    const rankSuffix = rank > 0 ? ` · RANG #${rank}/${total}` : "";
-    const wonDuel = activeChallenge && finalMeters > activeChallenge.meters;
+    persistSave();
+    renderPersonalStats();
+    updatePiggyHUD(getActivePiggyCents(), canSubmitOnline && isNewEuroBest);
 
-    if (wonDuel) {
-      goBadge.textContent = `⚔️ DUELL GEWONNEN${rankSuffix}`;
-      goBadge.classList.add("new-record");
-      goRecordDiffEl.textContent = `Du hast ${activeChallenge.name} um ${formatMeters(finalMeters - activeChallenge.meters)} m geschlagen!`;
-      shareChallengeBtn.textContent = "Revanche senden";
-    } else if ((isNewMeterBest || isNewEuroBest) && finalMeters > 0) {
-      goBadge.textContent = `NEUER BEST-RUN${rankSuffix}`;
-      goBadge.classList.add("new-record");
-      goRecordDiffEl.textContent = isNewEuroBest
-        ? `Neuer Sparschwein-Bestwert: ${formatEuro(saveData.bestCents)}!`
-        : "Neue Bestmarke! Fordere jetzt deine Freunde heraus.";
-      shareChallengeBtn.textContent = "Rekord teilen";
-    } else {
-      goBadge.textContent = `${env.biomeName.toUpperCase()}${rankSuffix}`;
-      goBadge.classList.remove("new-record");
-      const nextRival = runRivalMarkers.find((r) => r.meters > finalMeters);
-      if (nextRival && nextRival.meters - finalMeters <= 400) {
-        goRecordDiffEl.textContent = `Knapp! Nur noch ${formatMeters(nextRival.meters - finalMeters)} m bis ${nextRival.name}`;
-      } else {
-        const diff = Math.max(0, saveData.bestMeters - finalMeters);
-        goRecordDiffEl.textContent = diff > 0
-          ? `Noch ${formatMeters(diff)} m bis zu deinem Rekord`
-          : "Bestwert eingestellt!";
+    if (canSubmitOnline) {
+      sendLiveFrame(true);
+      updateOnlinePresence(false);
+      if (finalMeters > 0) {
+        submitCloudRunResult(finalMeters, securedCents);
       }
+    }
+
+    const displayBestMeters = canSubmitOnline
+      ? (isCampaignCurrentlyActive() ? saveData.eventBestMeters : saveData.bestMeters)
+      : saveData.stats.longestMeters;
+
+    if (!canSubmitOnline) {
+      goBadge.textContent = `OFFLINE-MODUS · ${env.biomeName.toUpperCase()}`;
+      goBadge.classList.toggle("new-record", isNewPersonalAllTime && finalMeters > 0);
+      goRecordDiffEl.textContent = isNewPersonalAllTime && finalMeters > 0
+        ? "Neuer lokaler Allzeit-Rekord! (Offline – zählt nicht für die Rangliste)"
+        : "Offline-Lauf · Nur in deiner lokalen Statistik gespeichert.";
       shareChallengeBtn.textContent = "Herausfordern";
+    } else {
+      const boardForRank = isCampaignCurrentlyActive() ? "event" : "general";
+      const { rank, total } = getPlayerRankInfo(boardForRank);
+      const rankSuffix = rank > 0 ? ` · RANG #${rank}/${total}` : "";
+      const wonDuel = activeChallenge && finalMeters > activeChallenge.meters;
+
+      if (wonDuel) {
+        goBadge.textContent = `⚔️ DUELL GEWONNEN${rankSuffix}`;
+        goBadge.classList.add("new-record");
+        goRecordDiffEl.textContent = `Du hast ${activeChallenge.name} um ${formatMeters(finalMeters - activeChallenge.meters)} m geschlagen!`;
+        shareChallengeBtn.textContent = "Revanche senden";
+      } else if ((isNewMeterBest || isNewEuroBest) && finalMeters > 0) {
+        goBadge.textContent = `NEUER BEST-RUN${rankSuffix}`;
+        goBadge.classList.add("new-record");
+        goRecordDiffEl.textContent = isNewEuroBest
+          ? `Neuer Sparschwein-Bestwert: ${formatEuro(getActivePiggyCents())}!`
+          : "Neue Bestmarke! Fordere jetzt deine Freunde heraus.";
+        shareChallengeBtn.textContent = "Rekord teilen";
+      } else {
+        goBadge.textContent = `${env.biomeName.toUpperCase()}${rankSuffix}`;
+        goBadge.classList.remove("new-record");
+        const nextRival = runRivalMarkers.find((r) => r.meters > finalMeters);
+        if (nextRival && nextRival.meters - finalMeters <= 400) {
+          goRecordDiffEl.textContent = `Knapp! Nur noch ${formatMeters(nextRival.meters - finalMeters)} m bis ${nextRival.name}`;
+        } else {
+          const diff = Math.max(0, displayBestMeters - finalMeters);
+          goRecordDiffEl.textContent = diff > 0
+            ? `Noch ${formatMeters(diff)} m bis zu deinem Rekord`
+            : "Bestwert eingestellt!";
+        }
+        shareChallengeBtn.textContent = "Herausfordern";
+      }
     }
 
     journeyProgressEl.max = RAMP_METERS;
@@ -4140,7 +4879,7 @@
     statLostEl.textContent = lostCents > 0 ? `-${formatEuro(lostCents)}` : "0,00 €";
     statLostEl.classList.toggle("has-loss", lostCents > 0);
     statSecuredEl.textContent = formatEuro(securedCents);
-    statBestEl.textContent = `${formatMeters(saveData.bestMeters)} m`;
+    statBestEl.textContent = `${formatMeters(displayBestMeters)} m`;
     statMilestonesEl.textContent = `${milestonesReached}`;
     statObstaclesEl.textContent = `${obstaclesCleared}`;
 
@@ -5580,22 +6319,34 @@
 
     ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
     ctx.font = "700 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText(`BEST-RUN ${formatMeters(saveData.bestMeters)} m · ${formatEuro(saveData.bestCents)}`, leftPad, topSafe + 40);
-
-    const nextRival = runRivalMarkers.find((r) => !r.passed);
-    if (nextRival) {
-      const gapM = Math.max(1, Math.ceil(nextRival.meters - meters));
-      ctx.fillStyle = nextRival.isFriend ? "#38bdf8" : "#ffd166";
-      ctx.font = "800 11px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(`ZIEL: ${nextRival.name.toUpperCase()} (${formatMeters(gapM)} m)`, leftPad, topSafe + 56);
+    if (runIsOnline) {
+      const hudBestM = isCampaignCurrentlyActive() ? saveData.eventBestMeters : saveData.bestMeters;
+      const hudBestC = getActivePiggyCents();
+      ctx.fillText(`BEST-RUN ${formatMeters(hudBestM)} m · ${formatEuro(hudBestC)}`, leftPad, topSafe + 40);
     } else {
-      ctx.fillStyle = "#4ade80";
+      ctx.fillText(`LOKALER REKORD ${formatMeters(saveData.stats.longestMeters)} m`, leftPad, topSafe + 40);
+    }
+
+    if (!runIsOnline) {
+      ctx.fillStyle = "#fb7185";
       ctx.font = "800 11px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(
-        runRivalMarkers.length > 0 ? "★ PLATZ 1 · UNANGEFOCHTEN" : `★ SAISON #${activeCampaign.seasonId} · FÜHREND`,
-        leftPad,
-        topSafe + 56
-      );
+      ctx.fillText("● OFFLINE · LOKALE STATISTIK", leftPad, topSafe + 56);
+    } else {
+      const nextRival = runRivalMarkers.find((r) => !r.passed);
+      if (nextRival) {
+        const gapM = Math.max(1, Math.ceil(nextRival.meters - meters));
+        ctx.fillStyle = nextRival.isFriend ? "#38bdf8" : "#ffd166";
+        ctx.font = "800 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(`ZIEL: ${nextRival.name.toUpperCase()} (${formatMeters(gapM)} m)`, leftPad, topSafe + 56);
+      } else {
+        ctx.fillStyle = "#4ade80";
+        ctx.font = "800 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(
+          runRivalMarkers.length > 0 ? "★ PLATZ 1 · UNANGEFOCHTEN" : "★ PLATZ 1 · FÜHREND",
+          leftPad,
+          topSafe + 56
+        );
+      }
     }
     ctx.shadowBlur = 0;
 
@@ -5860,7 +6611,12 @@
     }
   });
 
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
   initOnline();
   requestAnimationFrame(loop);
 })();
-
