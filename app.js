@@ -130,6 +130,12 @@
   const sfxVolLabel = document.getElementById("sfx-vol-label");
   const playerNameInput = document.getElementById("player-name-input");
   const saveNameBtn = document.getElementById("save-name-btn");
+  const createBackupBtn = document.getElementById("create-backup-btn");
+  const backupCodeBox = document.getElementById("backup-code-box");
+  const backupCodeOutput = document.getElementById("backup-code-output");
+  const copyBackupBtn = document.getElementById("copy-backup-btn");
+  const backupCodeInput = document.getElementById("backup-code-input");
+  const restoreBackupBtn = document.getElementById("restore-backup-btn");
 
   const adminModal = document.getElementById("admin-modal");
   const adminAuthView = document.getElementById("admin-auth-view");
@@ -2642,6 +2648,7 @@
     sfxVolLabel.textContent = sVol === 0 ? "Aus" : `${sVol}%`;
 
     syncNameInputs(saveData.playerName);
+    setHidden(backupCodeBox, true);
     updateMusicVolume();
     updateSfxVolume();
   }
@@ -2787,6 +2794,222 @@
     }
 
     resetGame();
+  }
+
+  // Backup-Code für Gerätewechsel (UTF-8-sicher inkl. 4-stelliger Prüfsumme)
+  function encodeBase64UrlUtf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeBase64UrlUtf8(b64url) {
+    const b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
+    const pad = b64.length % 4 === 0 ? "" : "=".repeat(4 - (b64.length % 4));
+    const bin = atob(b64 + pad);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function computeBackupChecksum(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return ((h >>> 0) % 1679616).toString(36).toUpperCase().padStart(4, "0");
+  }
+
+  function copyBackupCodeText(code) {
+    if (!code) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code)
+        .then(() => showToast("Backup-Code kopiert! Sicher aufbewahren."))
+        .catch(() => showToast("Backup-Code erstellt – bitte manuell kopieren."));
+    } else {
+      showToast("Backup-Code erstellt – bitte manuell kopieren.");
+    }
+  }
+
+  function createBackupCode() {
+    initAudio();
+    if (isDefaultName(saveData.playerName)) {
+      SFX.slam();
+      showToast("Bitte speichere zuerst deinen Spielernamen.");
+      highlightNameRequired();
+      return;
+    }
+
+    try {
+      const payload = JSON.stringify([
+        1,
+        saveData.playerId,
+        saveData.playerName,
+        saveData.controlId,
+        saveData.seasonId,
+        saveData.bestMeters,
+        saveData.bestCents,
+        getMusicVol(),
+        getSfxVol()
+      ]);
+      const encoded = encodeBase64UrlUtf8(payload);
+      const checksum = computeBackupChecksum(encoded);
+      const code = `HZ1-${encoded}-${checksum}`;
+
+      if (backupCodeOutput) backupCodeOutput.textContent = code;
+      setHidden(backupCodeBox, false);
+      SFX.coin(3);
+      copyBackupCodeText(code);
+    } catch (_) {
+      SFX.slam();
+      showToast("Backup-Code konnte nicht erstellt werden.");
+    }
+  }
+
+  async function restoreBackupCode() {
+    initAudio();
+    if (gameState === STATE.PLAYING) {
+      SFX.slam();
+      showToast("Beende zuerst den laufenden Lauf, um ein Profil zu laden.");
+      return;
+    }
+
+    const raw = (backupCodeInput ? backupCodeInput.value : "").replace(/\s+/g, "");
+    if (!raw) {
+      SFX.slam();
+      showToast("Bitte gib zuerst einen Backup-Code ein.");
+      if (backupCodeInput) backupCodeInput.focus();
+      return;
+    }
+
+    if (!raw.startsWith("HZ1-")) {
+      SFX.slam();
+      showToast("Ungültiger Backup-Code (muss mit HZ1- beginnen).");
+      return;
+    }
+
+    const lastDash = raw.lastIndexOf("-");
+    if (lastDash <= 4) {
+      SFX.slam();
+      showToast("Ungültiger oder unvollständiger Backup-Code.");
+      return;
+    }
+
+    const encoded = raw.slice(4, lastDash);
+    const check = raw.slice(lastDash + 1).toUpperCase();
+    if (computeBackupChecksum(encoded) !== check) {
+      SFX.slam();
+      showToast("Backup-Code beschädigt oder fehlerhaft kopiert.");
+      return;
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(decodeBase64UrlUtf8(encoded));
+    } catch (_) {
+      SFX.slam();
+      showToast("Backup-Code konnte nicht gelesen werden.");
+      return;
+    }
+
+    if (
+      !Array.isArray(parsed) ||
+      parsed[0] !== 1 ||
+      typeof parsed[1] !== "string" ||
+      parsed[1].length < 8 ||
+      parsed[1].length > 64
+    ) {
+      SFX.slam();
+      showToast("Ungültiges Backup-Format.");
+      return;
+    }
+
+    const nextPlayerId = parsed[1];
+    let nextName = sanitizeName(parsed[2]);
+    if (isDefaultName(nextName)) {
+      SFX.slam();
+      showToast("Im Backup-Code ist kein gültiger Spielername hinterlegt.");
+      return;
+    }
+
+    if (nextPlayerId === saveData.playerId) {
+      SFX.uiClick();
+      showToast("Dieses Profil ist auf diesem Gerät bereits aktiv.");
+      if (backupCodeInput) backupCodeInput.value = "";
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Profil „${nextName}“ auf diesem Gerät laden?\n\nDer aktuell lokal gespeicherte Stand auf diesem Gerät wird dadurch ersetzt.`
+    );
+    if (!confirmed) return;
+
+    const nextControlId = sanitizeControlId(parsed[3]);
+    const nextSeason = Math.max(1, Math.floor(Number(parsed[4]) || 1));
+    let nextMeters = Math.max(0, Math.floor(Number(parsed[5]) || 0));
+    let nextCents = Math.max(0, Math.floor(Number(parsed[6]) || 0));
+    const nextMusic = typeof parsed[7] === "number" ? Math.max(0, Math.min(100, Math.floor(parsed[7]))) : saveData.musicVolume;
+    const nextSfx = typeof parsed[8] === "number" ? Math.max(0, Math.min(100, Math.floor(parsed[8]))) : saveData.sfxVolume;
+
+    if (restoreBackupBtn) {
+      restoreBackupBtn.disabled = true;
+      restoreBackupBtn.textContent = "Lädt...";
+    }
+
+    try {
+      // Falls online, aktuellen Cloud-Stand für diese Spieler-ID direkt mit einbeziehen
+      if (sb && navigator.onLine) {
+        try {
+          let res = await sb
+            .from("profiles")
+            .select("username, best_meters, best_cents")
+            .eq("player_id", nextPlayerId)
+            .maybeSingle();
+          if (res.error) {
+            res = await sb
+              .from("profiles")
+              .select("username, best_meters")
+              .eq("player_id", nextPlayerId)
+              .maybeSingle();
+          }
+          if (!res.error && res.data) {
+            if (res.data.username) nextName = sanitizeName(res.data.username) || nextName;
+            nextMeters = Math.max(nextMeters, Math.floor(Number(res.data.best_meters) || 0));
+            nextCents = Math.max(nextCents, Math.floor(Number(res.data.best_cents) || 0));
+          }
+        } catch (_) {}
+      }
+
+      saveData.playerId = nextPlayerId;
+      saveData.playerName = nextName;
+      saveData.controlId = nextControlId;
+      saveData.seasonId = nextSeason;
+      saveData.bestMeters = nextMeters;
+      saveData.bestCents = nextCents;
+      saveData.musicVolume = nextMusic;
+      saveData.sfxVolume = nextSfx;
+      saveData.rivals = [];
+
+      persistSave();
+      syncSettingsUI();
+      if (backupCodeInput) backupCodeInput.value = "";
+      setHidden(backupCodeBox, true);
+
+      await initOnline();
+      if (!isHidden(rewardModal)) renderRewardModal();
+      if (!isHidden(leaderboardModal)) renderLeaderboard();
+      if (!isHidden(friendsModal)) renderFriendsModal();
+
+      SFX.newZone();
+      showToast(`Profil „${saveData.playerName}“ erfolgreich geladen!`);
+    } finally {
+      if (restoreBackupBtn) {
+        restoreBackupBtn.disabled = false;
+        restoreBackupBtn.textContent = "Laden";
+      }
+    }
   }
 
   function shareChallengeLink() {
@@ -3135,6 +3358,40 @@
       initAudio();
       savePlayerName(playerNameInput, true);
       playerNameInput.blur();
+    });
+  }
+
+  if (createBackupBtn) {
+    createBackupBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      createBackupCode();
+    });
+  }
+
+  if (copyBackupBtn) {
+    copyBackupBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      SFX.uiClick();
+      const code = backupCodeOutput ? backupCodeOutput.textContent : "";
+      copyBackupCodeText(code);
+    });
+  }
+
+  if (restoreBackupBtn) {
+    restoreBackupBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      restoreBackupCode();
+    });
+  }
+
+  if (backupCodeInput) {
+    backupCodeInput.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter") {
+        e.preventDefault();
+        restoreBackupCode();
+      }
     });
   }
 
