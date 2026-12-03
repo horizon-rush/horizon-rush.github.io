@@ -414,13 +414,45 @@
             </div>
           </div>
 
-          <div class="setting-row column rules-box">
+          <div class="setting-row column">
+            <div class="btn-row">
+              <button id="toggle-stats-btn" type="button" class="btn btn-secondary btn-compact">Statistik</button>
+              <button id="toggle-rules-btn" type="button" class="btn btn-secondary btn-compact">Regeln</button>
+            </div>
+          </div>
+
+          <div id="player-stats-box" class="setting-row column is-hidden">
+            <div class="setting-title">Eigene Statistik</div>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span class="stat-label">RUNDEN</span>
+                <span class="stat-value" id="my-stat-runs">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">MÜNZEN</span>
+                <span class="stat-value gold" id="my-stat-coins">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">SCHNITT</span>
+                <span class="stat-value" id="my-stat-avg">0 m</span>
+              </div>
+            </div>
+            <div class="setting-sub" id="my-stat-stage">Zuletzt gescheitert: noch kein Lauf</div>
+            <label for="personal-goal-input" class="setting-title">Eigenes Ziel (Meter, nur für dich)</label>
+            <div class="name-row">
+              <input id="personal-goal-input" class="text-input" type="number" min="100" max="500000" step="100" placeholder="z. B. 3500" />
+              <button id="save-goal-btn" type="button" class="btn btn-secondary btn-save">Speichern</button>
+            </div>
+            <div class="setting-sub" id="personal-goal-status">Kein eigenes Ziel gesetzt.</div>
+          </div>
+
+          <div id="rules-box" class="setting-row column rules-box is-hidden">
             <div class="setting-title">Regeln &amp; Steuerung</div>
             <ul class="rules-list">
               <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Flug-Hindernisse (Wasserbälle, Möwen, Drohnen, Kometen) = am Boden bleiben und drunter durchlaufen.</li>
               <li><strong>500 m-Etappen &amp; Sparschwein:</strong> Jede gesammelte Münze entspricht <strong>1 Cent (0,01 €)</strong>. Erst beim Erreichen einer 500 m-Marke sind die Cents der laufenden Etappe gesichert. Jeder Lauf beginnt bei 0,00 € – dein stärkster Einzellauf überschreibt deinen bisherigen Bestwert (ungedeckelt).</li>
-              <li><strong>Die 4 Fähigkeiten:</strong> ⚡ Wellen-Gleiter / Raumgleiter (immun &amp; zerstört Hindernisse) · 🧲 Strömungs-Sog (zieht Cents an) · 🛟 Rettungsring (schützt vor 1 Treffer) · 🫧 <strong>2×-Blase</strong> (erscheint erst ab Maximalgeschwindigkeit bei 10.000 m und verdoppelt jede Münze auf 2 Cent).</li>
-              <li><strong>Rangliste &amp; Aktionen:</strong> Alle echten Spieler erscheinen genau einmal (mit ihrem besten Lauf). In aktiven Aktionszeiträumen siehst du im Sparschwein deine persönliche Kontroll-ID (Name #XXXX), die du einfach bei der Calendly-Buchung mit angibst.</li>
+              <li><strong>Die 4 Fähigkeiten:</strong> ⚡ Wellen-Gleiter / Raumgleiter (immun &amp; zerstört Hindernisse) · 🧲 Strömungs-Sog (zieht Cents an) · 🛟 Rettungsring (schützt vor 1 Treffer) · 🫧 <strong>2×-Blase</strong> (erscheint ab 7.000 m und verdoppelt jede Münze auf 2 Cent).</li>
+              <li><strong>Rangliste &amp; Aktionen:</strong> Alle echten Spieler erscheinen genau einmal (mit ihrem besten Lauf). In aktiven Aktionszeiträumen siehst du im Sparschwein deine persönliche Kontroll-ID (Name #XXXX), die du einfach bei der Buchung deiner nächsten Trainerstunde im Feld „Sonstige Fragen“ mit angibst.</li>
             </ul>
           </div>
         </div>
