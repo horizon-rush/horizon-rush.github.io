@@ -1,9 +1,13 @@
 {
-  "name": "HORIZON",
+  "id": "./",
+  "name": "HORIZON – LP SWIM",
   "short_name": "HORIZON",
+  "description": "Endlos-Runner von LP SWIM – online mit Bestenlisten oder komplett offline spielbar.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
   "orientation": "landscape",
-  "background_color": "#080b14",
-  "theme_color": "#080b14"
+  "background_color": "#070d19",
+  "theme_color": "#070d19"
 }
