@@ -54,9 +54,15 @@
     <button id="exit-spectate-btn" type="button" class="spectate-exit-btn">Beenden</button>
   </div>
 
-  <!-- Obere Leiste: Sparschwein (€) & Schnellzugriff -->
+  <!-- Obere Leiste: Admin (versteckt), Sparschwein (€) & Schnellzugriff -->
   <div class="top-bar">
-    <button id="piggy-pill" type="button" class="piggy-pill" aria-label="Sparschwein und LP-SWIM Belohnungen öffnen" title="Sparschwein &amp; LP-SWIM Rabatt">
+    <button id="open-admin-top" type="button" class="icon-btn icon-btn-admin is-hidden" aria-label="Admin-Steuerpult" title="Admin-Steuerpult">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+    </button>
+
+    <button id="piggy-pill" type="button" class="piggy-pill" aria-label="Sparschwein und LP-SWIM Aktionen öffnen" title="Sparschwein &amp; LP-SWIM Rabatt">
       <span class="piggy-icon" aria-hidden="true">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"></path>
@@ -119,12 +125,27 @@
           <span class="pill">Flug-Hindernisse · drunter durch</span>
         </div>
 
-        <div id="rank-pill" class="rank-pill is-hidden"></div>
+        <div class="start-meta-row">
+          <div id="rank-pill" class="rank-pill is-hidden"></div>
+          <div id="start-net-pill" class="net-pill">
+            <span class="net-dot" aria-hidden="true"></span>
+            <span id="start-net-text">Verbinde...</span>
+          </div>
+        </div>
+
         <div id="campaign-banner" class="campaign-banner is-hidden"></div>
         <div id="challenge-banner" class="challenge-banner is-hidden"></div>
       </div>
 
       <div class="panel-side">
+        <div class="quick-name-box">
+          <label for="start-name-input" class="quick-name-label">DEIN SPIELERNAME (FÜR DIE RANGLISTE)</label>
+          <div class="name-row">
+            <input id="start-name-input" class="text-input" type="text" maxlength="14" placeholder="z. B. Kim oder Lukas" autocomplete="off" spellcheck="false" />
+            <button id="start-save-name-btn" type="button" class="btn btn-secondary btn-save">Speichern</button>
+          </div>
+        </div>
+
         <div class="actions">
           <button id="start-btn" type="button" class="btn btn-primary">SPIELEN</button>
           <div class="btn-row">
@@ -200,7 +221,7 @@
     </div>
   </div>
 
-  <!-- Modal: Sparschwein & LP-SWIM Rabatt -->
+  <!-- Modal: Sparschwein & LP-SWIM Rabatt (Calendly-Flow + geheime Kontroll-ID) -->
   <div id="reward-modal" class="overlay modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="reward-modal-title">
     <div class="panel modal-panel modal-narrow">
       <div class="modal-header">
@@ -208,7 +229,12 @@
           <h3 id="reward-modal-title">SPARSCHWEIN &amp; LP SWIM</h3>
           <p class="modal-sub">Jeder Lauf startet bei 0,00 €. Dein stärkstes gesichertes Einzelergebnis zählt – ungedeckelt.</p>
         </div>
-        <button id="close-reward" type="button" class="close-btn" aria-label="Schließen">✕</button>
+        <button id="close-reward" type="button" class="close-btn" aria-label="Schließen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
 
       <div class="modal-scroll">
@@ -236,38 +262,50 @@
           <progress id="campaign-progress" class="campaign-progress" value="0" max="10000"></progress>
         </div>
 
-        <div id="voucher-box" class="voucher-box is-hidden">
-          <div class="voucher-label">DEIN VERIFIZIERTER LP-SWIM CODE</div>
-          <div class="voucher-code" id="voucher-code"></div>
-          <div class="voucher-note" id="voucher-note"></div>
-          <div class="actions">
-            <button id="copy-voucher-btn" type="button" class="btn btn-secondary btn-compact">Code kopieren</button>
+        <div id="calendly-box" class="calendly-box is-hidden">
+          <div class="calendly-title">EINLÖSEN BEI DEINER CALENDLY-BUCHUNG</div>
+          <p class="calendly-text" id="calendly-action-text"></p>
+          <div class="calendly-id-row">
+            <span id="calendly-id-code" class="calendly-id-code">Spieler #0000</span>
+            <button id="copy-calendly-id-btn" type="button" class="btn btn-secondary btn-compact">Kopieren</button>
           </div>
         </div>
 
-        <p class="reward-hint">
-          Sichere mindestens <strong>1,00 €</strong> in einem Lauf oder knacke das aktuelle Aktionsziel, um deinen persönlichen Einmal-Code serverseitig bestätigen zu lassen.
-        </p>
+        <div id="reward-inactive-box" class="reward-inactive-box is-hidden">
+          Aktuell läuft <strong>kein Aktionszeitraum</strong>. Dein Sparschwein speichert weiterhin deinen stärksten Einzellauf – sobald die nächste LP-SWIM Aktion startet, erscheint hier automatisch der Hinweis zur Einlösung über Calendly.
+        </div>
       </div>
 
       <div class="modal-footer">
         <div class="actions">
-          <button id="claim-voucher-btn" type="button" class="btn btn-lp">Gutscheincode anfordern</button>
-          <a id="lp-booking-link" class="btn btn-secondary" href="https://calendly.com/lp-swim" target="_blank" rel="noopener noreferrer">Termin bei LP SWIM buchen</a>
+          <a id="lp-booking-link" class="btn btn-lp" href="https://calendly.com/lp-swim" target="_blank" rel="noopener noreferrer">Termin bei LP SWIM buchen (Calendly)</a>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Bestenliste (1 Eintrag pro Spieler) -->
+  <!-- Modal: Echte, unbegrenzte Bestenliste (ohne Bots, 1 Eintrag pro Spieler) -->
   <div id="leaderboard-modal" class="overlay modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="lb-modal-title">
     <div class="panel modal-panel">
       <div class="modal-header">
         <div>
           <h3 id="lb-modal-title">BESTENLISTE</h3>
-          <p class="modal-sub">Pro Spieler zählt immer der beste Einzellauf. Alle Rivalen stehen als Markierung auf der Strecke.</p>
+          <p class="modal-sub">Alle echten Spieler – immer mit dem besten Einzellauf. Deine Rivalen stehen als Markierung auf der Strecke.</p>
         </div>
-        <button id="close-leaderboard" type="button" class="close-btn" aria-label="Schließen">✕</button>
+        <button id="close-leaderboard" type="button" class="close-btn" aria-label="Schließen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="lb-status-bar">
+        <div id="lb-net-pill" class="net-pill">
+          <span class="net-dot" aria-hidden="true"></span>
+          <span id="lb-net-text">Verbinde...</span>
+        </div>
+        <span id="lb-count" class="lb-count">0 Spieler</span>
       </div>
 
       <div class="modal-scroll">
@@ -292,7 +330,12 @@
           <h3 id="friends-modal-title">FREUNDE &amp; LIVE</h3>
           <p class="modal-sub" id="friends-status-sub">Füge Freunde per Username hinzu und schaue live zu.</p>
         </div>
-        <button id="close-friends" type="button" class="close-btn" aria-label="Schließen">✕</button>
+        <button id="close-friends" type="button" class="close-btn" aria-label="Schließen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
 
       <div class="friend-add-row">
@@ -322,7 +365,12 @@
           <h3 id="settings-modal-title">EINSTELLUNGEN &amp; REGELN</h3>
           <p class="modal-sub">Audio und eindeutiger Spielername für die Bestenliste.</p>
         </div>
-        <button id="close-settings" type="button" class="close-btn" aria-label="Schließen">✕</button>
+        <button id="close-settings" type="button" class="close-btn" aria-label="Schließen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
 
       <div class="modal-scroll">
@@ -363,7 +411,7 @@
               <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Flug-Hindernisse (Wasserbälle, Möwen, Drohnen, Kometen) = am Boden bleiben und drunter durchlaufen.</li>
               <li><strong>500 m-Etappen &amp; Sparschwein:</strong> Jede gesammelte Münze entspricht <strong>1 Cent (0,01 €)</strong>. Erst beim Erreichen einer 500 m-Marke sind die Cents der laufenden Etappe gesichert. Jeder Lauf beginnt bei 0,00 € – dein stärkster Einzellauf überschreibt deinen bisherigen Bestwert (ungedeckelt).</li>
               <li><strong>Die 4 Fähigkeiten:</strong> ⚡ Wellen-Gleiter / Raumgleiter (immun &amp; zerstört Hindernisse) · 🧲 Strömungs-Sog (zieht Cents an) · 🛟 Rettungsring (schützt vor 1 Treffer) · 🫧 <strong>2×-Blase</strong> (erscheint erst ab Maximalgeschwindigkeit bei 10.000 m und verdoppelt jede Münze auf 2 Cent).</li>
-              <li><strong>Rangliste &amp; Aktionen:</strong> Pro Spieler zählt immer genau ein Eintrag (der beste Lauf). In Aktionszeiträumen schaltest du über das Distanz-Ziel (z. B. 10.000 m) zusätzliche LP-SWIM Prozente frei.</li>
+              <li><strong>Rangliste &amp; Aktionen:</strong> Alle echten Spieler erscheinen genau einmal (mit ihrem besten Lauf). In aktiven Aktionszeiträumen siehst du im Sparschwein deine persönliche Kontroll-ID (Name #XXXX), die du einfach bei der Calendly-Buchung mit angibst.</li>
             </ul>
           </div>
         </div>
@@ -375,6 +423,91 @@
           <a href="impressum.html">Impressum</a>
           <span aria-hidden="true">·</span>
           <a href="datenschutz.html">Datenschutz</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Verstecktes Admin-Steuerpult (?admin=1) -->
+  <div id="admin-modal" class="overlay modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="panel modal-panel">
+      <div class="modal-header">
+        <div>
+          <h3 id="admin-modal-title">ADMIN-STEUERPULT</h3>
+          <p class="modal-sub">Aktionen steuern, Saison zurücksetzen &amp; Calendly-Kontroll-IDs prüfen.</p>
+        </div>
+        <button id="close-admin" type="button" class="close-btn" aria-label="Schließen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-scroll">
+        <!-- Passwort-Login (serverseitig geprüft) -->
+        <div id="admin-auth-view" class="admin-section">
+          <div class="admin-field">
+            <label for="admin-password-input" class="admin-label">ADMIN-PASSWORT</label>
+            <input id="admin-password-input" class="text-input" type="password" placeholder="Passwort eingeben" autocomplete="current-password" />
+          </div>
+          <button id="admin-login-btn" type="button" class="btn btn-lp">Steuerpult entsperren</button>
+        </div>
+
+        <!-- Entsperrtes Dashboard -->
+        <div id="admin-dashboard-view" class="admin-section is-hidden">
+          <label class="toggle-row" for="admin-campaign-enabled">
+            <div>
+              <div class="setting-title">Aktionszeitraum aktiv</div>
+              <div class="setting-sub">Zeigt Aktions-Banner, Calendly-Hinweis &amp; Kontroll-ID</div>
+            </div>
+            <input id="admin-campaign-enabled" type="checkbox" class="toggle-check" />
+          </label>
+
+          <div class="admin-field">
+            <label for="admin-campaign-title" class="admin-label">AKTIONSTITEL</label>
+            <input id="admin-campaign-title" class="text-input" type="text" maxlength="60" placeholder="z. B. LP-SWIM Aktions-Challenge" />
+          </div>
+
+          <div class="admin-grid-2">
+            <div class="admin-field">
+              <label for="admin-target-meters" class="admin-label">ZIEL (METER)</label>
+              <input id="admin-target-meters" class="text-input" type="number" min="500" max="500000" step="500" value="10000" />
+            </div>
+            <div class="admin-field">
+              <label for="admin-discount-percent" class="admin-label">RABATT (%)</label>
+              <input id="admin-discount-percent" class="text-input" type="number" min="0" max="100" step="1" value="10" />
+            </div>
+          </div>
+
+          <div class="admin-field">
+            <label for="admin-action-text" class="admin-label">AKTIONSTEXT &amp; CALENDLY-HINWEIS</label>
+            <textarea id="admin-action-text" class="text-area" maxlength="400" placeholder="Frei wählbarer Text für das Sparschwein-Modal..."></textarea>
+          </div>
+
+          <div class="admin-field">
+            <label for="admin-booking-url" class="admin-label">CALENDLY-LINK</label>
+            <input id="admin-booking-url" class="text-input" type="url" placeholder="https://calendly.com/lp-swim" />
+          </div>
+
+          <button id="admin-save-campaign-btn" type="button" class="btn btn-lp">Aktionseinstellungen speichern</button>
+
+          <div class="admin-danger-box">
+            <div class="setting-title">Saison-Reset (Rangliste zurücksetzen)</div>
+            <div id="admin-season-info" class="setting-sub">Aktuelle Saison: #1 · Setzt alle Meter &amp; Euro-Bestwerte weltweit auf 0 zurück (Namen, Audio &amp; Freunde bleiben erhalten).</div>
+            <button id="admin-reset-season-btn" type="button" class="btn btn-danger btn-compact">Rangliste &amp; Saison jetzt resetten</button>
+          </div>
+
+          <div class="admin-field">
+            <div class="section-mini-title">CALENDLY-PRÜFLISTE (MIT GEHEIMER KONTROLL-ID)</div>
+            <div class="friend-add-row">
+              <input id="admin-verify-search" class="text-input" type="text" placeholder="Nach Name oder #XXXX suchen..." autocomplete="off" spellcheck="false" />
+              <button id="admin-refresh-list-btn" type="button" class="btn btn-secondary btn-compact">Neu laden</button>
+            </div>
+            <div id="admin-verify-list" class="admin-verify-list"></div>
+          </div>
+
+          <button id="admin-logout-btn" type="button" class="btn btn-ghost">Admin-Sitzung sperren</button>
         </div>
       </div>
     </div>
