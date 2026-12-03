@@ -622,6 +622,7 @@
   // Lauf-Sitzung (nur online gestartete Läufe zählen für Bestenlisten)
   let runIsOnline = false;
   let runStartedAtMs = 0;
+  let runSessionPromise = null;
   let currentRunSession = {
     id: null,
     startedAtMs: 0,
@@ -817,7 +818,7 @@
     }
   }
 
-  async function startCloudRunSession() {
+  function startCloudRunSession() {
     currentRunSession = {
       id: null,
       startedAtMs: Date.now(),
@@ -825,22 +826,50 @@
       normalCoins: 0,
       doubleCoins: 0
     };
-    if (!runIsOnline || !sb || !navigator.onLine) return;
-    try {
-      const { data, error } = await sb.rpc("start_horizon_run", {
-        p_player_id: saveData.playerId
-      });
-      if (!error && data && data.session_id) {
-        currentRunSession.id = data.session_id;
-        currentRunSession.campaignActiveAtStart = Boolean(data.campaign_active);
+    if (!runIsOnline || !sb || !navigator.onLine) {
+      runSessionPromise = null;
+      return Promise.resolve(false);
+    }
+
+    const sessionRef = currentRunSession;
+    runSessionPromise = (async () => {
+      try {
+        const { data, error } = await sb.rpc("start_horizon_run", {
+          p_player_id: saveData.playerId,
+          p_username: saveData.playerName,
+          p_fallback_code: saveData.controlId
+        });
+        if (!error && data && data.session_id) {
+          sessionRef.id = data.session_id;
+          sessionRef.campaignActiveAtStart = Boolean(data.campaign_active);
+          return true;
+        }
+        if (error) console.warn("start_horizon_run error:", error.message);
+        else if (data && data.taken) showToast(`Name "${saveData.playerName}" ist schon vergeben – bitte ändern.`);
+      } catch (err) {
+        console.warn("start_horizon_run exception:", err);
       }
-    } catch (_) {}
+      return false;
+    })();
+    return runSessionPromise;
   }
 
   async function submitCloudRunResult(finalMeters, finalSecuredCents) {
     if (!runIsOnline || !sb || !navigator.onLine) return null;
     if (isDefaultName(saveData.playerName)) return null;
     if (finalMeters <= 0) return null;
+
+    // Erst abwarten, bis die beim Start angefragte Session-ID sicher da ist
+    if (runSessionPromise) {
+      await runSessionPromise;
+    }
+    if (!currentRunSession.id) {
+      await startCloudRunSession();
+    }
+    if (!currentRunSession.id) {
+      showToast("Online-Sitzung konnte nicht gestartet werden.");
+      return null;
+    }
 
     const durationMs = Math.max(1000, Date.now() - (currentRunSession.startedAtMs || Date.now()));
 
@@ -856,12 +885,14 @@
       });
 
       if (error) {
+        console.warn("submit_horizon_run error:", error.message);
         showToast("Ergebnis konnte gerade nicht übermittelt werden.");
         return null;
       }
 
       if (data && data.rejected) {
-        showToast("Lauf konnte serverseitig nicht verifiziert werden.");
+        console.warn("submit_horizon_run rejected:", data.reason);
+        showToast(`Lauf nicht gewertet (${data.reason || "unbekannt"}).`);
         return data;
       }
 
@@ -877,7 +908,9 @@
         await loadCloudLeaderboard();
         return data;
       }
-    } catch (_) {}
+    } catch (err) {
+      console.warn("submit_horizon_run exception:", err);
+    }
     return null;
   }
 
@@ -974,7 +1007,6 @@
         .maybeSingle();
 
       if (!error && data) {
-        cloudConnected = true;
         cloudFailed = false;
         activeCampaign = {
           enabled: Boolean(data.is_active),
@@ -4525,7 +4557,14 @@
       sendLiveFrame(true);
       updateOnlinePresence(false);
       if (finalMeters > 0) {
-        submitCloudRunResult(finalMeters, securedCents);
+        submitCloudRunResult(finalMeters, securedCents).then((res) => {
+          if (!res || !res.ok || gameState !== STATE.GAMEOVER) return;
+          const board = isCampaignCurrentlyActive() ? "event" : "general";
+          const { rank, total } = getPlayerRankInfo(board);
+          if (rank > 0 && goBadge && !goBadge.textContent.includes("RANG #")) {
+            goBadge.textContent = `${goBadge.textContent} · RANG #${rank}/${total}`;
+          }
+        });
       }
     }
 
