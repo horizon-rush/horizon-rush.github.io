@@ -814,7 +814,7 @@
     } catch (_) {}
   }
 
-  async function submitCloudRunResult(finalMeters, finalSecuredCents) {
+  async function submitCloudRunResult(finalMeters, finalSecuredCents, prevBestMeters = null, prevBestCents = null) {
     if (!sb || !navigator.onLine) return;
     if (isDefaultName(saveData.playerName)) return;
 
@@ -834,23 +834,15 @@
 
       if (!error && data) {
         if (data.rejected) {
+          if (typeof prevBestMeters === "number") saveData.bestMeters = prevBestMeters;
+          if (typeof prevBestCents === "number") saveData.bestCents = prevBestCents;
+          persistSave();
+          updatePiggyHUD(saveData.bestCents, false);
+          if (statBestEl) statBestEl.textContent = `${formatMeters(saveData.bestMeters)} m`;
+          if (!isHidden(rewardModal)) renderRewardModal();
           showToast("Lauf konnte serverseitig nicht verifiziert werden.");
           return;
         }
-        if (typeof data.season_id === "number" && data.season_id > saveData.seasonId) {
-          applySeasonResetIfNeeded(data.season_id, false);
-          return;
-        }
-        if (typeof data.best_meters === "number") {
-          saveData.bestMeters = Math.max(saveData.bestMeters, data.best_meters);
-        }
-        if (typeof data.best_cents === "number") {
-          saveData.bestCents = Math.max(saveData.bestCents, data.best_cents);
-        }
-        persistSave();
-        await loadCloudLeaderboard();
-        return;
-      }
     } catch (_) {}
 
     // 2. Fallback auf Profil-Upsert
@@ -2982,10 +2974,16 @@
         } catch (_) {}
       }
 
+      const effectiveSeason = Math.max(nextSeason, activeCampaign.seasonId || 1);
+      if (effectiveSeason > nextSeason) {
+        nextMeters = 0;
+        nextCents = 0;
+      }
+
       saveData.playerId = nextPlayerId;
       saveData.playerName = nextName;
       saveData.controlId = nextControlId;
-      saveData.seasonId = nextSeason;
+      saveData.seasonId = effectiveSeason;
       saveData.bestMeters = nextMeters;
       saveData.bestCents = nextCents;
       saveData.musicVolume = nextMusic;
@@ -4084,8 +4082,10 @@
     stageCents = 0;
 
     // Best-Run-Prinzip: Nur ein besseres Ergebnis überschreibt den alten Bestwert
-    const isNewMeterBest = finalMeters > saveData.bestMeters;
-    const isNewEuroBest = securedCents > saveData.bestCents;
+    const prevBestMeters = saveData.bestMeters;
+    const prevBestCents = saveData.bestCents;
+    const isNewMeterBest = finalMeters > prevBestMeters;
+    const isNewEuroBest = securedCents > prevBestCents;
     if (isNewMeterBest) saveData.bestMeters = finalMeters;
     if (isNewEuroBest) saveData.bestCents = securedCents;
 
@@ -4095,7 +4095,7 @@
     updateOnlinePresence(false);
 
     if (isNewMeterBest || isNewEuroBest) {
-      submitCloudRunResult(finalMeters, securedCents);
+      submitCloudRunResult(finalMeters, securedCents, prevBestMeters, prevBestCents);
     }
 
     const { rank, total } = getPlayerRankInfo();
