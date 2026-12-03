@@ -31,7 +31,7 @@
   const RAMP_METERS = 10000;
 
   const DEFAULT_ACTION_TEXT =
-    "Trage bei deiner Terminbuchung über Calendly einfach deine persönliche Kontroll-ID ins Notizfeld ein – dein erspielter Best-Run wird dir direkt angerechnet.";
+    "Herzlichen Glückwunsch zu deinem Run! Trage bei der Buchung deiner nächsten Trainerstunde deine persönliche Kontroll-ID im Feld „Sonstige Fragen“ ein. Nach Ende des Aktionszeitraums werten wir aus und erstatten deinen selbst erspielten Nachlass zurück.";
 
   // Aktionszeitraum & Saison-Stand (wird live aus Supabase synchronisiert)
   let activeCampaign = {
@@ -706,17 +706,12 @@
   async function ensureCloudControlId() {
     if (!sb || !navigator.onLine) return;
     try {
-      const { data, error } = await sb.rpc("ensure_horizon_control_id", {
+      const { data, error } = await sb.rpc("start_horizon_run", {
         p_player_id: saveData.playerId,
-        p_fallback_code: saveData.controlId
+        p_season_id: activeCampaign.seasonId || 1
       });
-      if (!error && data && data.control_id) {
-        const synced = sanitizeControlId(data.control_id);
-        if (synced !== saveData.controlId) {
-          saveData.controlId = synced;
-          persistSave();
-          if (!isHidden(rewardModal)) renderRewardModal();
-        }
+      if (!error && data && data.session_id) {
+        currentRunSession.id = data.session_id;
       }
     } catch (_) {}
   }
