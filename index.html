@@ -398,6 +398,22 @@
             </div>
           </div>
 
+          <div class="setting-row column">
+            <div>
+              <div class="setting-title">Gerätewechsel &amp; Backup-Code</div>
+              <div class="setting-sub">Übertrage dein Profil, deinen Best-Run und deine Freunde auf ein anderes Gerät.</div>
+            </div>
+            <button id="create-backup-btn" type="button" class="btn btn-secondary btn-compact">Backup-Code erstellen &amp; kopieren</button>
+            <div id="backup-code-box" class="backup-code-box is-hidden">
+              <code id="backup-code-output" class="backup-code-output"></code>
+              <button id="copy-backup-btn" type="button" class="btn btn-secondary btn-compact">Kopieren</button>
+            </div>
+            <div class="name-row">
+              <input id="backup-code-input" class="text-input" type="text" placeholder="Backup-Code einfügen (HZ1-...)" autocomplete="off" spellcheck="false" />
+              <button id="restore-backup-btn" type="button" class="btn btn-accent btn-save">Laden</button>
+            </div>
+          </div>
+
           <div class="setting-row column rules-box">
             <div class="setting-title">Regeln &amp; Steuerung</div>
             <ul class="rules-list">
