@@ -108,6 +108,14 @@ a:focus-visible {
   box-shadow: 0 0 0 2px var(--bg-deep), 0 0 0 4px var(--brand-aqua);
 }
 
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+  touch-action: manipulation;
+}
+
 /* 3. QUERFORMAT-SPERRE (NUR ZUM SPIELEN) & SAFARI-HINWEIS */
 .rotate-overlay {
   position: fixed;
@@ -217,16 +225,6 @@ a:focus-visible {
 
 /* 4. OBERE NAVIGATIONSLEISTE & SPARSCHWEIN-PILL */
 .top-bar {
-   body.is-playing #open-admin-top,
-   body.is-playing #open-leaderboard-top,
-   body.is-playing #open-friends-top {
-  display: none;
-}
-
-   body.is-playing .piggy-pill {
-  pointer-events: none;
-  cursor: default;
-}
   position: fixed;
   top: max(14px, var(--sat));
   right: max(16px, var(--sar));
@@ -234,6 +232,17 @@ a:focus-visible {
   align-items: center;
   gap: 8px;
   z-index: 25;
+}
+
+body.is-playing #open-admin-top,
+body.is-playing #open-leaderboard-top,
+body.is-playing #open-friends-top {
+  display: none;
+}
+
+body.is-playing .piggy-pill {
+  pointer-events: none;
+  cursor: default;
 }
 
 .piggy-pill {
@@ -630,6 +639,15 @@ a:focus-visible {
 }
 
 /* Direktes Namensfeld im Startmenü (damit jeder echte Spieler in der Rangliste erscheint) */
+.quick-name-box {
+  margin-bottom: 12px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: left;
+}
+
 .quick-name-box.needs-attention {
   border-color: var(--danger);
   box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.28);
@@ -640,13 +658,6 @@ a:focus-visible {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-5px); }
   75% { transform: translateX(5px); }
-}
-  margin-bottom: 12px;
-  padding: 11px 12px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  text-align: left;
 }
 
 .quick-name-label {
