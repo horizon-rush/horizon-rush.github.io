@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self' https://zaemooqoutyugaamifoa.supabase.co wss://zaemooqoutyugaamifoa.supabase.co; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests;" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self' https://zaemooqoutyugaamifoa.supabase.co wss://zaemooqoutyugaamifoa.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests;" />  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -31,14 +30,29 @@
       <p>Drehe dein Handy zur Seite, um <strong>HORIZON</strong> in voller Pracht zu spielen.</p>
       <div class="rotate-tips">
         <span>💡 Dreht sich nichts? Deaktiviere kurz die <strong>Ausrichtungssperre</strong> in den Schnelleinstellungen.</span>
-        <span id="ios-pwa-tip" class="is-hidden">✨ Safari-Tipp: Im Querformat kurz nach oben wischen blendet die Leiste aus – über <strong>Teilen → Zum Home-Bildschirm</strong> startet HORIZON dauerhaft im Vollbild.</span>
+        <span id="ios-pwa-tip" class="is-hidden">✨ iOS-Vollbild: Im Querformat links in der Adressleiste auf das Symbol tippen → <strong>Symbolleiste ausblenden</strong>, oder über <strong>Teilen → Zum Home-Bildschirm</strong> dauerhaft im Vollbild spielen.</span>
       </div>
       <button id="rotate-back-btn" type="button" class="btn btn-secondary rotate-back-btn">Zurück zum Menü</button>
     </div>
   </div>
 
-  <div id="safari-bar-hint" class="safari-bar-hint is-hidden">
-    ⬆️ Kurz nach oben wischen, um die Safari-Leiste auszublenden
+  <!-- 5-Sekunden-Countdown nach dem Drehen (inkl. iOS-Safari Vollbild-Hinweis) -->
+  <div id="rotate-countdown" class="countdown-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Start-Countdown">
+    <div class="countdown-card">
+      <div class="countdown-ring" aria-live="polite">
+        <span id="countdown-number" class="countdown-number">5</span>
+      </div>
+      <div class="countdown-body">
+        <div class="rotate-badge">MACH DICH BEREIT</div>
+        <h2>Los geht’s in Kürze</h2>
+        <div id="countdown-ios-guide" class="countdown-ios-guide is-hidden">
+          <div class="countdown-ios-title">iOS / Safari Vollbild-Tipp</div>
+          <p><strong>Sofort ausblenden:</strong> Links in der Adressleiste auf das Symbol tippen → <strong>Symbolleiste ausblenden</strong>.</p>
+          <p><strong>Dauerhaftes Vollbild:</strong> Über <strong>Teilen → Zum Home-Bildschirm</strong> starten.</p>
+        </div>
+        <button id="countdown-skip-btn" type="button" class="btn btn-primary btn-compact countdown-skip-btn">Jetzt starten</button>
+      </div>
+    </div>
   </div>
 
   <!-- Live-Benachrichtigungen & Zuschauermodus -->
@@ -133,7 +147,7 @@
 
       <div class="panel-side">
         <div class="quick-name-box">
-          <label for="start-name-input" class="quick-name-label">SPIELERNAME (PFLICHT FÜR DIE RANGLISTE)</label>
+          <label for="start-name-input" class="quick-name-label">SPIELERNAME (FÜR ONLINE-RANGLISTE)</label>
           <div class="name-row">
             <input id="start-name-input" class="text-input" type="text" maxlength="14" placeholder="Name eingeben" autocomplete="off" spellcheck="false" />
             <button id="start-save-name-btn" type="button" class="btn btn-secondary btn-save">Speichern</button>
@@ -283,7 +297,7 @@
       <div class="modal-header">
         <div>
           <h3 id="lb-modal-title">BESTENLISTE</h3>
-          <p class="modal-sub">Alle echten Spieler – immer mit dem besten Einzellauf. Deine Rivalen stehen als Markierung auf der Strecke.</p>
+          <p id="lb-modal-sub" class="modal-sub">Allgemeine Bestenliste aller echten Spieler – immer mit dem besten Online-Einzellauf.</p>
         </div>
         <button id="close-leaderboard" type="button" class="close-btn" aria-label="Schließen">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -291,6 +305,11 @@
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
+      </div>
+
+      <div id="lb-tabs" class="segmented-tabs is-hidden" role="tablist" aria-label="Bestenlisten-Auswahl">
+        <button id="lb-tab-general" type="button" class="seg-tab is-active" role="tab">Allgemein</button>
+        <button id="lb-tab-event" type="button" class="seg-tab" role="tab">Aktion</button>
       </div>
 
       <div class="lb-status-bar">
@@ -401,7 +420,7 @@
           <div class="setting-row column">
             <div>
               <div class="setting-title">Gerätewechsel &amp; Backup-Code</div>
-              <div class="setting-sub">Übertrage dein Profil, deinen Best-Run und deine Freunde auf ein anderes Gerät.</div>
+              <div class="setting-sub">Übertrage dein Profil, deine 8 persönlichen Statistiken und deine Freunde auf ein neues Gerät.</div>
             </div>
             <button id="create-backup-btn" type="button" class="btn btn-secondary btn-compact">Backup-Code erstellen &amp; kopieren</button>
             <div id="backup-code-box" class="backup-code-box is-hidden">
@@ -409,7 +428,7 @@
               <button id="copy-backup-btn" type="button" class="btn btn-secondary btn-compact">Kopieren</button>
             </div>
             <div class="name-row">
-              <input id="backup-code-input" class="text-input" type="text" placeholder="Backup-Code einfügen (HZ1-...)" autocomplete="off" spellcheck="false" />
+              <input id="backup-code-input" class="text-input" type="text" placeholder="Backup-Code einfügen (HZ2-...)" autocomplete="off" spellcheck="false" />
               <button id="restore-backup-btn" type="button" class="btn btn-accent btn-save">Laden</button>
             </div>
           </div>
@@ -422,22 +441,45 @@
           </div>
 
           <div id="player-stats-box" class="setting-row column is-hidden">
-            <div class="setting-title">Eigene Statistik</div>
-            <div class="stats-grid">
+            <div>
+              <div class="setting-title">Deine persönliche Statistik</div>
+              <div class="setting-sub">Lokal gespeichert (Online &amp; Offline) – bleibt von Bestenlisten-Resets unberührt.</div>
+            </div>
+            <div class="stats-grid stats-grid-personal">
               <div class="stat-box">
                 <span class="stat-label">RUNDEN</span>
                 <span class="stat-value" id="my-stat-runs">0</span>
               </div>
               <div class="stat-box">
-                <span class="stat-label">MÜNZEN</span>
+                <span class="stat-label">LÄNGSTE STRECKE</span>
+                <span class="stat-value gold" id="my-stat-longest">0 m</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Ø STRECKE</span>
+                <span class="stat-value" id="my-stat-avg-meters">0 m</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Ø ÜBERLEBEN</span>
+                <span class="stat-value" id="my-stat-avg-time">0 s</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">GESAMTSTRECKE</span>
+                <span class="stat-value" id="my-stat-total-meters">0 m</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">MÜNZEN GESAMT</span>
                 <span class="stat-value gold" id="my-stat-coins">0</span>
               </div>
               <div class="stat-box">
-                <span class="stat-label">SCHNITT</span>
-                <span class="stat-value" id="my-stat-avg">0 m</span>
+                <span class="stat-label">HINDERNISSE</span>
+                <span class="stat-value" id="my-stat-obstacles">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">500M-ETAPPEN</span>
+                <span class="stat-value secured" id="my-stat-milestones">0</span>
               </div>
             </div>
-            <div class="setting-sub" id="my-stat-stage">Zuletzt gescheitert: noch kein Lauf</div>
+            <div class="setting-sub" id="my-stat-stage">Noch kein abgeschlossener Lauf gespeichert.</div>
             <label for="personal-goal-input" class="setting-title">Eigenes Ziel (Meter, nur für dich)</label>
             <div class="name-row">
               <input id="personal-goal-input" class="text-input" type="number" min="100" max="500000" step="100" placeholder="z. B. 3500" />
@@ -450,9 +492,9 @@
             <div class="setting-title">Regeln &amp; Steuerung</div>
             <ul class="rules-list">
               <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Flug-Hindernisse (Wasserbälle, Möwen, Drohnen, Kometen) = am Boden bleiben und drunter durchlaufen.</li>
-              <li><strong>500 m-Etappen &amp; Sparschwein:</strong> Jede gesammelte Münze entspricht <strong>1 Cent (0,01 €)</strong>. Erst beim Erreichen einer 500 m-Marke sind die Cents der laufenden Etappe gesichert. Jeder Lauf beginnt bei 0,00 € – dein stärkster Einzellauf überschreibt deinen bisherigen Bestwert (ungedeckelt).</li>
+              <li><strong>500 m-Etappen &amp; Sparschwein:</strong> Jede gesammelte Münze entspricht <strong>1 Cent (0,01 €)</strong>. Erst beim Erreichen einer 500 m-Marke sind die Cents der laufenden Etappe gesichert. Jeder Lauf beginnt bei 0,00 € – dein stärkster Online-Einzellauf überschreibt deinen bisherigen Bestwert (ungedeckelt).</li>
               <li><strong>Die 4 Fähigkeiten:</strong> ⚡ Wellen-Gleiter / Raumgleiter (immun &amp; zerstört Hindernisse) · 🧲 Strömungs-Sog (zieht Cents an) · 🛟 Rettungsring (schützt vor 1 Treffer) · 🫧 <strong>2×-Blase</strong> (erscheint ab 7.000 m und verdoppelt jede Münze auf 2 Cent).</li>
-              <li><strong>Rangliste &amp; Aktionen:</strong> Alle echten Spieler erscheinen genau einmal (mit ihrem besten Lauf). In aktiven Aktionszeiträumen siehst du im Sparschwein deine persönliche Kontroll-ID (Name #XXXX), die du einfach bei der Buchung deiner nächsten Trainerstunde im Feld „Sonstige Fragen“ mit angibst.</li>
+              <li><strong>Bestenlisten &amp; Offline-Modus:</strong> Die allgemeine Bestenliste läuft dauerhaft; während einer LP-SWIM Aktion erscheint zusätzlich die separate Aktions-Bestenliste. Jeder Spieler steht pro Liste nur einmal (bei Namensänderung wird der Name direkt überschrieben). Offline-Läufe zählen ausschließlich für deine eigene Statistik.</li>
             </ul>
           </div>
         </div>
@@ -475,7 +517,7 @@
       <div class="modal-header">
         <div>
           <h3 id="admin-modal-title">ADMIN-STEUERPULT</h3>
-          <p class="modal-sub">Aktionen steuern, Saison zurücksetzen &amp; Calendly-Kontroll-IDs prüfen.</p>
+          <p class="modal-sub">Aktionen steuern, Bestenlisten getrennt verwalten &amp; Calendly-Kontroll-IDs prüfen.</p>
         </div>
         <button id="close-admin" type="button" class="close-btn" aria-label="Schließen">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -534,16 +576,27 @@
           <button id="admin-save-campaign-btn" type="button" class="btn btn-lp">Aktionseinstellungen speichern</button>
 
           <div class="admin-danger-box">
-            <div class="setting-title">Saison-Reset (Rangliste zurücksetzen)</div>
-            <div id="admin-season-info" class="setting-sub">Aktuelle Saison: #1 · Setzt alle Meter &amp; Euro-Bestwerte weltweit auf 0 zurück (Namen, Audio &amp; Freunde bleiben erhalten).</div>
-            <button id="admin-reset-season-btn" type="button" class="btn btn-danger btn-compact">Rangliste &amp; Saison jetzt resetten</button>
+            <div class="setting-title">Bestenlisten getrennt komplett leeren</div>
+            <div class="setting-sub">Entfernt alle Einträge vollständig aus der jeweiligen Liste (keine 0-Meter-Reste). Namen, Freunde, Kontroll-IDs und lokale Statistiken bleiben unberührt.</div>
+            <div class="btn-row">
+              <button id="admin-reset-event-btn" type="button" class="btn btn-danger btn-compact">Aktions-Liste leeren</button>
+              <button id="admin-reset-general-btn" type="button" class="btn btn-danger btn-compact">Allgemeine Liste leeren</button>
+            </div>
           </div>
 
           <div class="admin-field">
-            <div class="section-mini-title">CALENDLY-PRÜFLISTE (MIT GEHEIMER KONTROLL-ID)</div>
+            <div class="section-mini-title">BESTENLISTEN VERWALTEN &amp; CALENDLY-PRÜFLISTE</div>
+            <div class="segmented-tabs" role="tablist" aria-label="Admin Bestenliste wählen">
+              <button id="admin-list-tab-general" type="button" class="seg-tab is-active" role="tab">Allgemein (0)</button>
+              <button id="admin-list-tab-event" type="button" class="seg-tab" role="tab">Aktion (0)</button>
+            </div>
             <div class="friend-add-row">
               <input id="admin-verify-search" class="text-input" type="text" placeholder="Nach Name oder #XXXX suchen..." autocomplete="off" spellcheck="false" />
               <button id="admin-refresh-list-btn" type="button" class="btn btn-secondary btn-compact">Neu laden</button>
+            </div>
+            <div class="admin-select-bar">
+              <button id="admin-select-all-btn" type="button" class="btn btn-secondary btn-compact">Alle auswählen</button>
+              <button id="admin-delete-selected-btn" type="button" class="btn btn-danger btn-compact" disabled>Ausgewählte aus Liste löschen</button>
             </div>
             <div id="admin-verify-list" class="admin-verify-list"></div>
           </div>
