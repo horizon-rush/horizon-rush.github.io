@@ -706,12 +706,17 @@
   async function ensureCloudControlId() {
     if (!sb || !navigator.onLine) return;
     try {
-      const { data, error } = await sb.rpc("start_horizon_run", {
+      const { data, error } = await sb.rpc("ensure_horizon_control_id", {
         p_player_id: saveData.playerId,
-        p_season_id: activeCampaign.seasonId || 1
+        p_fallback_code: saveData.controlId
       });
-      if (!error && data && data.session_id) {
-        currentRunSession.id = data.session_id;
+      if (!error && data && data.control_id) {
+        const synced = sanitizeControlId(data.control_id);
+        if (synced !== saveData.controlId) {
+          saveData.controlId = synced;
+          persistSave();
+          if (!isHidden(rewardModal)) renderRewardModal();
+        }
       }
     } catch (_) {}
   }
@@ -801,7 +806,8 @@
     if (!sb || !navigator.onLine) return;
     try {
       const { data, error } = await sb.rpc("start_horizon_run", {
-        p_player_id: saveData.playerId
+        p_player_id: saveData.playerId,
+        p_season_id: activeCampaign.seasonId || 1
       });
       if (!error && data && data.session_id) {
         currentRunSession.id = data.session_id;
