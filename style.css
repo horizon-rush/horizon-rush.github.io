@@ -48,6 +48,7 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
@@ -89,17 +90,22 @@ canvas {
 }
 
 button,
+a,
 input,
 textarea {
   font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
-input,
-textarea {
-  user-select: text;
-  -webkit-user-select: text;
-  -webkit-touch-callout: default;
-  touch-action: manipulation;
+button:focus,
+a:focus {
+  outline: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--bg-deep), 0 0 0 4px var(--brand-aqua);
 }
 
 /* 3. QUERFORMAT-SPERRE (NUR ZUM SPIELEN) & SAFARI-HINWEIS */
@@ -211,6 +217,16 @@ textarea {
 
 /* 4. OBERE NAVIGATIONSLEISTE & SPARSCHWEIN-PILL */
 .top-bar {
+   body.is-playing #open-admin-top,
+   body.is-playing #open-leaderboard-top,
+   body.is-playing #open-friends-top {
+  display: none;
+}
+
+   body.is-playing .piggy-pill {
+  pointer-events: none;
+  cursor: default;
+}
   position: fixed;
   top: max(14px, var(--sat));
   right: max(16px, var(--sar));
@@ -614,7 +630,17 @@ textarea {
 }
 
 /* Direktes Namensfeld im Startmenü (damit jeder echte Spieler in der Rangliste erscheint) */
-.quick-name-box {
+.quick-name-box.needs-attention {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.28);
+  animation: nameShake 0.34s ease;
+}
+
+@keyframes nameShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
   margin-bottom: 12px;
   padding: 11px 12px;
   border-radius: var(--radius-md);
@@ -863,11 +889,12 @@ textarea {
 
 .btn-save {
   width: auto;
-  min-width: 96px;
+  min-width: 82px;
   height: 42px;
-  padding: 0 16px;
+  padding: 0 13px;
+  font-size: 12.5px;
   flex-shrink: 0;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.2px;
 }
 
 .btn-save.saved {
