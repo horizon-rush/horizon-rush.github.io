@@ -6319,8 +6319,67 @@
   });
 
   if ("serviceWorker" in navigator) {
+    let swReg = null;
+    let swRefreshing = false;
+    let pendingSwReload = false;
+    const hadController = Boolean(navigator.serviceWorker.controller);
+
+    const triggerSwReload = () => {
+      if (swRefreshing) return;
+      swRefreshing = true;
+      window.location.reload();
+    };
+
+    const checkSwUpdate = () => {
+      if (swReg && navigator.onLine) {
+        swReg.update().catch(() => {});
+      }
+    };
+
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController) return;
+      if (gameState === STATE.START && !anyModalOpen()) {
+        triggerSwReload();
+      } else {
+        pendingSwReload = true;
+        showToast("Update bereit – wird beim nächsten Start automatisch geladen.");
+      }
+    });
+
+    ["start-btn", "restart-btn"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener("click", (e) => {
+        if (!pendingSwReload) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        triggerSwReload();
+      }, true);
+    });
+
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker
+        .register("./sw.js", { updateViaCache: "none" })
+        .then((reg) => {
+          swReg = reg;
+          if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          reg.addEventListener("updatefound", () => {
+            const installing = reg.installing;
+            if (!installing) return;
+            installing.addEventListener("statechange", () => {
+              if (installing.state === "installed" && navigator.serviceWorker.controller) {
+                installing.postMessage({ type: "SKIP_WAITING" });
+              }
+            });
+          });
+          checkSwUpdate();
+        })
+        .catch(() => {});
+    });
+
+    window.addEventListener("online", checkSwUpdate);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) checkSwUpdate();
     });
   }
 
