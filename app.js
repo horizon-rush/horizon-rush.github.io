@@ -1066,7 +1066,12 @@
       return;
     }
     const targetRaw = sanitizeName(onlineFriendInput.value);
-    if (!targetRaw) return;
+    if (!targetRaw) {
+      SFX.slam();
+      showToast("Bitte gib zuerst einen Benutzernamen ein.");
+      onlineFriendInput.focus();
+      return;
+    }
     if (targetRaw.toLowerCase() === saveData.playerName.toLowerCase()) {
       showToast("Du kannst dir nicht selbst schreiben.");
       return;
@@ -1539,7 +1544,11 @@
   }
 
   async function handleAdminSaveCampaign() {
-    if (!adminPassword || !sb || !navigator.onLine) return;
+    if (!adminPassword || !sb || !navigator.onLine) {
+      SFX.slam();
+      showToast("Keine Internetverbindung oder Admin-Sitzung abgelaufen.");
+      return;
+    }
     initAudio();
     adminSaveCampaignBtn.disabled = true;
     adminSaveCampaignBtn.textContent = "Speichere...";
@@ -1576,7 +1585,11 @@
   }
 
   async function handleAdminResetSeason() {
-    if (!adminPassword || !sb || !navigator.onLine) return;
+    if (!adminPassword || !sb || !navigator.onLine) {
+      SFX.slam();
+      showToast("Keine Internetverbindung oder Admin-Sitzung abgelaufen.");
+      return;
+    }
     initAudio();
 
     const confirmed = window.confirm(
@@ -2288,13 +2301,12 @@
       } else {
         await requestNativeFullscreen();
       }
-    } catch (_) {}
+    } catch (_) {
+      showToast("Vollbild wird von diesem Browser gerade blockiert.");
+    }
   }
 
   function resetGame() {
-    // Falls im Startmenü ein neuer Name eingetippt wurde -> sofort automatisch übernehmen
-    commitTypedNameSilently();
-
     if (isMobilePortrait()) {
       pendingPlayAfterRotate = true;
       applyViewportLayout();
@@ -2308,6 +2320,7 @@
     if (activeChallenge) activeChallenge.beatenThisRun = false;
 
     gameState = STATE.PLAYING;
+    document.body.classList.add("is-playing");
     setHidden(overlay, true);
     setHidden(rewardModal, true);
     setHidden(leaderboardModal, true);
@@ -2664,10 +2677,11 @@
     const rawVal = sourceInput ? sourceInput.value : (startNameInput.value || playerNameInput.value);
     const clean = sanitizeName(rawVal);
 
-    if (!clean) {
+    if (isDefaultName(clean)) {
       if (showFeedback) {
         SFX.slam();
-        showToast("Bitte gib einen gültigen Spielernamen ein.");
+        showToast("Bitte gib zuerst einen gültigen Spielernamen ein.");
+        highlightNameRequired();
       }
       return false;
     }
@@ -2726,14 +2740,51 @@
     return true;
   }
 
-  // Übernimmt automatisch einen im Startmenü eingetippten Namen beim Klick auf SPIELEN
-  function commitTypedNameSilently() {
+  let nameShakeTimer = null;
+  function highlightNameRequired() {
+    const box = startNameInput ? startNameInput.closest(".quick-name-box") : null;
+    if (box) {
+      box.classList.remove("needs-attention");
+      void box.offsetWidth;
+      box.classList.add("needs-attention");
+      clearTimeout(nameShakeTimer);
+      nameShakeTimer = setTimeout(() => box.classList.remove("needs-attention"), 900);
+    }
+    if (startNameInput && !isHidden(startPanel)) {
+      startNameInput.focus();
+    }
+  }
+
+  async function tryStartGame() {
     const typedStart = sanitizeName(startNameInput ? startNameInput.value : "");
     const typedSettings = sanitizeName(playerNameInput ? playerNameInput.value : "");
     const candidate = typedStart || typedSettings;
-    if (candidate && candidate !== saveData.playerName) {
-      savePlayerName(typedStart ? startNameInput : playerNameInput, false);
+
+    if (isDefaultName(saveData.playerName)) {
+      if (isDefaultName(candidate)) {
+        SFX.slam();
+        showToast("Bitte gib zuerst deinen Spielernamen ein.");
+        highlightNameRequired();
+        return;
+      }
+      const ok = await savePlayerName(typedStart ? startNameInput : playerNameInput, false);
+      if (!ok) {
+        highlightNameRequired();
+        return;
+      }
+      resetGame();
+      return;
     }
+
+    if (candidate && candidate !== saveData.playerName && !isDefaultName(candidate)) {
+      const ok = await savePlayerName(typedStart ? startNameInput : playerNameInput, false);
+      if (!ok) {
+        highlightNameRequired();
+        return;
+      }
+    }
+
+    resetGame();
   }
 
   function shareChallengeLink() {
@@ -2809,6 +2860,7 @@
       pendingPlayAfterRotate = false;
       if (gameState === STATE.PLAYING) {
         gameState = STATE.START;
+        document.body.classList.remove("is-playing");
         updateOnlinePresence(false);
         updatePiggyHUD(saveData.bestCents, false);
         setHidden(startPanel, false);
@@ -2892,7 +2944,7 @@
     e.stopPropagation();
     initAudio();
     SFX.uiClick();
-    resetGame();
+    tryStartGame();
   });
 
   document.getElementById("restart-btn").addEventListener("click", (e) => {
@@ -2900,7 +2952,7 @@
     if (performance.now() < gameOverLockUntil) return;
     initAudio();
     SFX.uiClick();
-    resetGame();
+    tryStartGame();
   });
 
   document.getElementById("open-leaderboard-top").addEventListener("click", openModal(leaderboardModal, () => {
@@ -2919,7 +2971,10 @@
   });
 
   document.getElementById("open-settings-top").addEventListener("click", openModal(settingsModal, syncSettingsUI));
-  document.getElementById("open-set-start").addEventListener("click", openModal(settingsModal, syncSettingsUI));
+  const openSetStartBtn = document.getElementById("open-set-start");
+  if (openSetStartBtn) {
+    openSetStartBtn.addEventListener("click", openModal(settingsModal, syncSettingsUI));
+  }
   document.getElementById("close-settings").addEventListener("click", (e) => {
     e.stopPropagation();
     closeModal(settingsModal, () => {
@@ -3084,7 +3139,12 @@
   function addFriendFromInput() {
     initAudio();
     const raw = (friendCodeInput.value || "").trim();
-    if (!raw) return;
+    if (!raw) {
+      SFX.slam();
+      showToast("Bitte gib zuerst einen Freundes-Code (Name:Meter) ein.");
+      friendCodeInput.focus();
+      return;
+    }
 
     let payload = raw;
     if (raw.includes("rival=")) {
@@ -3096,7 +3156,7 @@
 
     const idx = payload.lastIndexOf(":");
     if (idx === -1) {
-      showToast("Format: Name:Meter (z. B. Max:1500)");
+      showToast("Format: Name:Meter");
       return;
     }
 
@@ -3190,7 +3250,7 @@
       if (gameState !== STATE.PLAYING && !anyModalOpen() && !isPortraitBlocked) {
         if (performance.now() >= gameOverLockUntil) {
           initAudio();
-          resetGame();
+          tryStartGame();
         }
       } else if (e.code !== "Enter") {
         triggerJumpPress();
@@ -3750,6 +3810,7 @@
 
   function triggerGameOver(env) {
     gameState = STATE.GAMEOVER;
+    document.body.classList.remove("is-playing");
     gameOverLockUntil = performance.now() + 300;
     shakeTime = 0.32;
     shakeStrength = 10;
@@ -5202,8 +5263,19 @@
     const currentMeters = Math.floor(meters);
     const milestoneProgress = (meters % STAGE_STEP_METERS) / STAGE_STEP_METERS;
 
-    const barW = Math.min(230, width * 0.36);
-    const barX = width * 0.5 - barW * 0.5;
+    const leftHudRight = leftPad + 165;
+    let rightSafeEdge = width - Math.max(20, safeInsets.right + 16);
+    if (topBarEl) {
+      const rect = topBarEl.getBoundingClientRect();
+      if (rect && rect.width > 0) {
+        rightSafeEdge = Math.min(rightSafeEdge, rect.left - 14);
+      }
+    }
+
+    const freeWidth = Math.max(110, rightSafeEdge - leftHudRight);
+    const centerX = freeWidth >= 140 ? leftHudRight + freeWidth * 0.5 : width * 0.5;
+    const barW = Math.min(220, Math.max(96, freeWidth - 16));
+    const barX = centerX - barW * 0.5;
     const barY = topSafe + 8;
 
     ctx.fillStyle = "rgba(15, 23, 42, 0.42)";
@@ -5221,16 +5293,22 @@
     ctx.shadowBlur = 4;
     ctx.font = "800 10px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(`${env.biomeName.toUpperCase()} · ETAPPE ${formatMeters(nextMilestone)} m`, width * 0.5, barY + 20);
+
+    const fullStageLabel = `${env.biomeName.toUpperCase()} · ETAPPE ${formatMeters(nextMilestone)} m`;
+    const shortStageLabel = `ETAPPE ${formatMeters(nextMilestone)} m`;
+    const stageLabel = ctx.measureText(fullStageLabel).width <= freeWidth - 6 ? fullStageLabel : shortStageLabel;
+    ctx.fillText(stageLabel, centerX, barY + 20);
 
     if (stageCents > 0) {
       ctx.fillStyle = "#ffd166";
       ctx.font = "800 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(`ETAPPEN-BEUTE: +${formatEuro(stageCents)} (UNGESICHERT)`, width * 0.5, barY + 35);
+      const fullLoot = `ETAPPEN-BEUTE: +${formatEuro(stageCents)} (UNGESICHERT)`;
+      const shortLoot = `BEUTE: +${formatEuro(stageCents)}`;
+      ctx.fillText(ctx.measureText(fullLoot).width <= freeWidth - 6 ? fullLoot : shortLoot, centerX, barY + 35);
     } else if (meters >= RAMP_METERS) {
       ctx.fillStyle = "#2dd4bf";
       ctx.font = "800 10px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText("MAX-TEMPO · 2×-BLASE AKTIVIERBAR", width * 0.5, barY + 35);
+      ctx.fillText("MAX-TEMPO · 2×-BLASE", centerX, barY + 35);
     }
 
     ctx.textAlign = "left";
