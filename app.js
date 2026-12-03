@@ -2750,7 +2750,9 @@
       clearTimeout(nameShakeTimer);
       nameShakeTimer = setTimeout(() => box.classList.remove("needs-attention"), 900);
     }
-    if (startNameInput && !isHidden(startPanel)) {
+    if (!isHidden(settingsModal) && playerNameInput) {
+      playerNameInput.focus();
+    } else if (startNameInput && !isHidden(startPanel)) {
       startNameInput.focus();
     }
   }
