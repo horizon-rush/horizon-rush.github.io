@@ -1401,14 +1401,14 @@
     showToast("Offline – Läufe zählen nur für deine lokalen Statistiken.");
   }
 
-  async function initOnline() {
+  async function initOnline(suppressConflictToast = false) {
     cloudFailed = false;
     updateNetworkStatusUI();
     if (!isCloudReady()) {
       cloudConnected = false;
       cloudFailed = true;
       updateMetaUI();
-      return;
+      return { ok: false, nameReassignedFrom: null };
     }
 
     teardownRealtimeChannels();
@@ -1418,7 +1418,16 @@
 
     await loadActiveCampaignFromCloud();
     await ensureCloudControlId();
-    await syncProfileToCloud();
+
+    let nameReassignedFrom = null;
+    const nameSyncRes = await syncProfileToCloud();
+    if (nameSyncRes && nameSyncRes.taken && !isDefaultName(saveData.playerName)) {
+      nameReassignedFrom = saveData.playerName;
+      saveData.playerName = "Spieler";
+      syncNameInputs("Spieler");
+      persistSave();
+    }
+
     await Promise.all([
       loadCloudSocial(),
       loadCloudLeaderboard()
@@ -1427,7 +1436,14 @@
     if (!cloudConnected) {
       cloudFailed = true;
       updateMetaUI();
-      return;
+      return { ok: false, nameReassignedFrom };
+    }
+
+    if (nameReassignedFrom) {
+      highlightNameRequired();
+      if (!suppressConflictToast) {
+        showToast(`Dein früherer Name „${nameReassignedFrom}“ ist inzwischen vergeben. Statistiken & Freunde sind sicher – bitte neuen Namen wählen.`);
+      }
     }
 
     presenceChannel = sb.channel("horizon_presence", {
@@ -1497,6 +1513,8 @@
         await loadCloudLeaderboard();
       })
       .subscribe();
+
+    return { ok: true, nameReassignedFrom };
   }
 
   // ==========================================
@@ -3281,13 +3299,18 @@
       if (backupCodeInput) backupCodeInput.value = "";
       setHidden(backupCodeBox, true);
 
-      await initOnline();
+      const onlineRes = await initOnline(true);
       if (!isHidden(rewardModal)) renderRewardModal();
       if (!isHidden(leaderboardModal)) renderLeaderboard();
       if (!isHidden(friendsModal)) renderFriendsModal();
 
-      SFX.newZone();
-      showToast(`Profil „${saveData.playerName}“ & Statistiken erfolgreich geladen!`);
+      if (onlineRes && onlineRes.nameReassignedFrom) {
+        SFX.slam();
+        showToast(`Statistiken & Freunde geladen! Dein alter Name „${onlineRes.nameReassignedFrom}“ ist vergeben – bitte neuen Namen wählen.`);
+      } else {
+        SFX.newZone();
+        showToast(`Profil „${saveData.playerName}“ & Statistiken erfolgreich geladen!`);
+      }
     } finally {
       if (restoreBackupBtn) {
         restoreBackupBtn.disabled = false;
