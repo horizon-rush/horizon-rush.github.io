@@ -844,6 +844,7 @@
           showToast("Lauf konnte serverseitig nicht verifiziert werden.");
           return;
         }
+      }
     } catch (_) {}
 
     // 2. Fallback auf Profil-Upsert
