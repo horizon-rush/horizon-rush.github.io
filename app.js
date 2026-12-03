@@ -30,17 +30,20 @@
   const MAX_SPEED = 1350;
   const RAMP_METERS = 10000;
 
-  // Aktionszeitraum & LP-SWIM Verknüpfung (kann bei Bedarf auch aus Supabase geladen werden)
+  const DEFAULT_ACTION_TEXT =
+    "Trage bei deiner Terminbuchung über Calendly einfach deine persönliche Kontroll-ID ins Notizfeld ein – dein erspielter Best-Run wird dir direkt angerechnet.";
+
+  // Aktionszeitraum & Saison-Stand (wird live aus Supabase synchronisiert)
   let activeCampaign = {
-    enabled: true,
-    id: "horizon-lp-swim-2026",
+    enabled: false,
+    id: "horizon-lp-swim-main",
     title: "LP-SWIM Aktions-Challenge",
     targetMeters: 10000,
     discountPercent: 10,
-    validFrom: "2026-01-01",
-    validUntil: "2027-12-31",
+    actionText: DEFAULT_ACTION_TEXT,
     bookingUrl: "https://calendly.com/lp-swim",
-    websiteUrl: "https://lp-swim.github.io/"
+    websiteUrl: "https://lp-swim.github.io/",
+    seasonId: 1
   };
 
   // ==========================================
@@ -51,6 +54,7 @@
   const iosPwaTip = document.getElementById("ios-pwa-tip");
   const safariBarHint = document.getElementById("safari-bar-hint");
 
+  const openAdminTopBtn = document.getElementById("open-admin-top");
   const piggyPill = document.getElementById("piggy-pill");
   const piggyAmountEl = document.getElementById("piggy-amount");
   const fullscreenBtn = document.getElementById("fullscreen-btn");
@@ -68,8 +72,12 @@
   const startPanel = document.getElementById("start-panel");
   const gameoverPanel = document.getElementById("gameover-panel");
   const rankPill = document.getElementById("rank-pill");
+  const startNetPill = document.getElementById("start-net-pill");
+  const startNetText = document.getElementById("start-net-text");
   const campaignBanner = document.getElementById("campaign-banner");
   const challengeBanner = document.getElementById("challenge-banner");
+  const startNameInput = document.getElementById("start-name-input");
+  const startSaveNameBtn = document.getElementById("start-save-name-btn");
 
   const goBadge = document.getElementById("go-badge");
   const goScoreEl = document.getElementById("go-score");
@@ -91,14 +99,17 @@
   const campaignPillEl = document.getElementById("campaign-pill");
   const campaignDescEl = document.getElementById("campaign-desc");
   const campaignProgressEl = document.getElementById("campaign-progress");
-  const voucherBoxEl = document.getElementById("voucher-box");
-  const voucherCodeEl = document.getElementById("voucher-code");
-  const voucherNoteEl = document.getElementById("voucher-note");
-  const copyVoucherBtn = document.getElementById("copy-voucher-btn");
-  const claimVoucherBtn = document.getElementById("claim-voucher-btn");
+  const calendlyBoxEl = document.getElementById("calendly-box");
+  const calendlyActionTextEl = document.getElementById("calendly-action-text");
+  const calendlyIdCodeEl = document.getElementById("calendly-id-code");
+  const copyCalendlyIdBtn = document.getElementById("copy-calendly-id-btn");
+  const rewardInactiveBoxEl = document.getElementById("reward-inactive-box");
   const lpBookingLink = document.getElementById("lp-booking-link");
 
   const leaderboardModal = document.getElementById("leaderboard-modal");
+  const lbNetPill = document.getElementById("lb-net-pill");
+  const lbNetText = document.getElementById("lb-net-text");
+  const lbCountEl = document.getElementById("lb-count");
   const leaderboardListEl = document.getElementById("leaderboard-list");
   const friendCodeInput = document.getElementById("friend-code-input");
   const addFriendBtn = document.getElementById("add-friend-btn");
@@ -118,6 +129,26 @@
   const sfxVolLabel = document.getElementById("sfx-vol-label");
   const playerNameInput = document.getElementById("player-name-input");
   const saveNameBtn = document.getElementById("save-name-btn");
+
+  const adminModal = document.getElementById("admin-modal");
+  const adminAuthView = document.getElementById("admin-auth-view");
+  const adminDashboardView = document.getElementById("admin-dashboard-view");
+  const adminPasswordInput = document.getElementById("admin-password-input");
+  const adminLoginBtn = document.getElementById("admin-login-btn");
+  const adminCampaignEnabled = document.getElementById("admin-campaign-enabled");
+  const adminCampaignTitle = document.getElementById("admin-campaign-title");
+  const adminTargetMeters = document.getElementById("admin-target-meters");
+  const adminDiscountPercent = document.getElementById("admin-discount-percent");
+  const adminActionText = document.getElementById("admin-action-text");
+  const adminBookingUrl = document.getElementById("admin-booking-url");
+  const adminSaveCampaignBtn = document.getElementById("admin-save-campaign-btn");
+  const adminSeasonInfo = document.getElementById("admin-season-info");
+  const adminResetSeasonBtn = document.getElementById("admin-reset-season-btn");
+  const adminVerifySearch = document.getElementById("admin-verify-search");
+  const adminRefreshListBtn = document.getElementById("admin-refresh-list-btn");
+  const adminVerifyListEl = document.getElementById("admin-verify-list");
+  const adminLogoutBtn = document.getElementById("admin-logout-btn");
+
   const toastEl = document.getElementById("toast");
 
   function setHidden(el, hidden) {
@@ -147,19 +178,37 @@
   }
 
   function isCampaignCurrentlyActive() {
-    if (!activeCampaign || !activeCampaign.enabled) return false;
-    const now = Date.now();
-    const start = Date.parse(`${activeCampaign.validFrom}T00:00:00Z`);
-    const end = Date.parse(`${activeCampaign.validUntil}T23:59:59Z`);
-    if (Number.isNaN(start) || Number.isNaN(end)) return Boolean(activeCampaign.enabled);
-    return now >= start && now <= end;
+    return Boolean(activeCampaign && activeCampaign.enabled);
   }
 
   function sanitizeName(raw) {
     return String(raw || "")
       .replace(/[^a-zA-Z0-9äöüÄÖÜß _-]/g, "")
+      .replace(/\s+/g, " ")
       .trim()
       .slice(0, 14);
+  }
+
+  function isDefaultName(name) {
+    const clean = sanitizeName(name);
+    return !clean || clean.toLowerCase() === "spieler";
+  }
+
+  function generateControlId() {
+    try {
+      if (window.crypto && crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        crypto.getRandomValues(arr);
+        return String(1000 + (arr[0] % 9000));
+      }
+    } catch (_) {}
+    return String(Math.floor(1000 + Math.random() * 9000));
+  }
+
+  function sanitizeControlId(raw) {
+    const digits = String(raw || "").replace(/\D/g, "");
+    if (digits.length === 4) return digits;
+    return generateControlId();
   }
 
   function safeReadStorage(key) {
@@ -230,23 +279,14 @@
     toastEl.textContent = msg;
     setHidden(toastEl, false);
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => setHidden(toastEl, true), 2700);
+    toastTimer = setTimeout(() => setHidden(toastEl, true), 2800);
   }
 
   // ==========================================
-  // 2. PERSISTENTER SPEICHER (BEST-RUN-PRINZIP)
+  // 2. PERSISTENTER SPEICHER (BEST-RUN & SAISON)
   // ==========================================
   const SAVE_KEY = "horizon_lpswim_save_v1";
   const LEGACY_SAVE_KEY = "horizon_runner_save_v4";
-
-  const DEFAULT_RIVALS = [
-    { name: "Julia",   meters: 500,   cents: 12,  isBot: true },
-    { name: "Jonas",   meters: 1500,  cents: 42,  isBot: true },
-    { name: "Lukas",   meters: 2500,  cents: 78,  isBot: true },
-    { name: "Phillip", meters: 4500,  cents: 145, isBot: true },
-    { name: "Tim",     meters: 8000,  cents: 265, isBot: true },
-    { name: "Laura",   meters: 11500, cents: 430, isBot: true }
-  ];
 
   function createPlayerId() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -254,15 +294,16 @@
   }
 
   let saveData = {
-    version: 1,
+    version: 2,
     playerId: createPlayerId(),
     playerName: "Spieler",
+    controlId: generateControlId(),
+    seasonId: 1,
     bestMeters: 0,
     bestCents: 0,
     musicVolume: 50,
     sfxVolume: 50,
-    rivals: [],
-    lastVoucher: null
+    rivals: []
   };
 
   let activeChallenge = null;
@@ -275,10 +316,14 @@
       saveData = {
         ...saveData,
         ...parsed,
+        playerName: sanitizeName(parsed.playerName) || "Spieler",
+        controlId: sanitizeControlId(parsed.controlId),
+        seasonId: Math.max(1, Math.floor(Number(parsed.seasonId) || 1)),
         bestMeters: Math.max(0, Math.floor(Number(parsed.bestMeters) || 0)),
         bestCents: Math.max(0, Math.floor(Number(parsed.bestCents) || 0)),
         rivals: Array.isArray(parsed.rivals) ? parsed.rivals : []
       };
+      delete saveData.lastVoucher;
       if (!saveData.playerId) saveData.playerId = createPlayerId();
     } else {
       const legacyRaw = safeReadStorage(LEGACY_SAVE_KEY);
@@ -306,13 +351,41 @@
   function getPlayerRankInfo() {
     const entries = getLeaderboardEntries();
     const idx = entries.findIndex((e) => e.isMe);
-    return { rank: idx >= 0 ? idx + 1 : entries.length, total: entries.length };
+    return {
+      rank: idx >= 0 ? idx + 1 : 0,
+      total: entries.length
+    };
+  }
+
+  function updateNetworkStatusUI() {
+    const online = Boolean(navigator.onLine);
+    const connected = Boolean(online && sb && cloudConnected);
+
+    const pills = [
+      { pill: startNetPill, text: startNetText },
+      { pill: lbNetPill, text: lbNetText }
+    ];
+
+    pills.forEach(({ pill, text }) => {
+      if (!pill || !text) return;
+      pill.classList.remove("is-online", "is-offline");
+      if (!online) {
+        pill.classList.add("is-offline");
+        text.textContent = "Offline · Lokaler Modus";
+      } else if (connected) {
+        pill.classList.add("is-online");
+        text.textContent = `Online · Saison #${activeCampaign.seasonId}`;
+      } else {
+        text.textContent = "Verbinde...";
+      }
+    });
   }
 
   function updateMetaUI() {
+    const { rank, total } = getPlayerRankInfo();
     if (saveData.bestMeters > 0 || saveData.bestCents > 0) {
-      const { rank, total } = getPlayerRankInfo();
-      rankPill.textContent = `🏆 Rang #${rank}/${total}  ·  Best-Run: ${formatEuro(saveData.bestCents)}`;
+      const rankText = rank > 0 ? `🏆 Rang #${rank}/${total}  ·  ` : "";
+      rankPill.textContent = `${rankText}Best-Run: ${formatEuro(saveData.bestCents)}`;
       setHidden(rankPill, false);
     } else {
       setHidden(rankPill, true);
@@ -320,13 +393,18 @@
 
     if (isCampaignCurrentlyActive()) {
       const unlocked = saveData.bestMeters >= activeCampaign.targetMeters;
+      const pctPart = activeCampaign.discountPercent > 0
+        ? `${activeCampaign.discountPercent} % Rabatt`
+        : "Aktions-Bonus";
       campaignBanner.textContent = unlocked
-        ? `🎉 ${activeCampaign.discountPercent} % LP-SWIM Aktions-Rabatt freigeschaltet! Klicke auf das Sparschwein.`
-        : `🏊 Aktionszeitraum: Erreiche ${formatMeters(activeCampaign.targetMeters)} m für ${activeCampaign.discountPercent} % Rabatt oder sammle echte Cents!`;
+        ? `🎉 ${activeCampaign.title}: Ziel erreicht (${pctPart})! Öffne das Sparschwein für deine Calendly-ID.`
+        : `🏊 ${activeCampaign.title}: Erreiche ${formatMeters(activeCampaign.targetMeters)} m für ${pctPart} oder sammle echte Cents!`;
       setHidden(campaignBanner, false);
     } else {
       setHidden(campaignBanner, true);
     }
+
+    updateNetworkStatusUI();
   }
 
   function persistSave() {
@@ -339,29 +417,61 @@
     updateMetaUI();
   }
 
-  // Beim Start IndexedDB abgleichen (behält stabile playerId & höhere Bestwerte)
+  // Saison-Reset sauber anwenden (Name, Audio, Freunde & Kontroll-ID bleiben erhalten!)
+  function applySeasonResetIfNeeded(serverSeasonId, silent = false) {
+    const nextSeason = Math.max(1, Math.floor(Number(serverSeasonId) || 1));
+    if (nextSeason <= saveData.seasonId) return false;
+
+    saveData.seasonId = nextSeason;
+    saveData.bestMeters = 0;
+    saveData.bestCents = 0;
+    // Lokale Link-Rivalen aus alter Saison behalten ihre Namen, Meter werden nicht manipuliert,
+    // aber eigene Bestwerte starten sauber neu bei 0 m / 0,00 €
+    persistSave();
+
+    if (gameState !== STATE.PLAYING) {
+      updatePiggyHUD(0, false);
+    }
+    if (!isHidden(rewardModal)) renderRewardModal();
+    if (!isHidden(leaderboardModal)) renderLeaderboard();
+
+    if (!silent) {
+      showToast(`Neue Saison #${nextSeason} gestartet – Best-Run auf 0 m / 0,00 € zurückgesetzt.`);
+    }
+    return true;
+  }
+
+  // Beim Start IndexedDB abgleichen (behält stabile playerId, controlId & Bestwerte gleicher Saison)
   readIDB(SAVE_KEY).then((rawIdb) => {
     if (!rawIdb) return;
     try {
       const parsed = JSON.parse(rawIdb);
       let changed = false;
-      if (parsed.playerId && saveData.bestMeters === 0 && saveData.bestCents === 0) {
+      const idbSeason = Math.max(1, Math.floor(Number(parsed.seasonId) || 1));
+
+      if (parsed.playerId && saveData.bestMeters === 0 && saveData.bestCents === 0 && isDefaultName(saveData.playerName)) {
         saveData.playerId = parsed.playerId;
         if (parsed.playerName) saveData.playerName = sanitizeName(parsed.playerName) || saveData.playerName;
+        if (parsed.controlId) saveData.controlId = sanitizeControlId(parsed.controlId);
         changed = true;
       }
-      if ((parsed.bestMeters || 0) > saveData.bestMeters) {
-        saveData.bestMeters = Math.floor(parsed.bestMeters);
+
+      if (idbSeason > saveData.seasonId) {
+        saveData.seasonId = idbSeason;
+        saveData.bestMeters = Math.max(0, Math.floor(Number(parsed.bestMeters) || 0));
+        saveData.bestCents = Math.max(0, Math.floor(Number(parsed.bestCents) || 0));
         changed = true;
+      } else if (idbSeason === saveData.seasonId) {
+        if ((parsed.bestMeters || 0) > saveData.bestMeters) {
+          saveData.bestMeters = Math.floor(parsed.bestMeters);
+          changed = true;
+        }
+        if ((parsed.bestCents || 0) > saveData.bestCents) {
+          saveData.bestCents = Math.floor(parsed.bestCents);
+          changed = true;
+        }
       }
-      if ((parsed.bestCents || 0) > saveData.bestCents) {
-        saveData.bestCents = Math.floor(parsed.bestCents);
-        changed = true;
-      }
-      if (!saveData.lastVoucher && parsed.lastVoucher) {
-        saveData.lastVoucher = parsed.lastVoucher;
-        changed = true;
-      }
+
       if (changed) {
         persistSave();
         syncSettingsUI();
@@ -369,10 +479,16 @@
     } catch (_) {}
   });
 
-  // Herausforderungs-Link (?rival=Name:Meter) sicher auswerten
-  function parseIncomingChallenge() {
+  // Herausforderungs-Link (?rival=Name:Meter) & Admin-Parameter (?admin=1) prüfen
+  let isAdminUrlEnabled = false;
+  function parseUrlParams() {
     try {
       const params = new URLSearchParams(window.location.search);
+      if (params.get("admin") === "1") {
+        isAdminUrlEnabled = true;
+        setHidden(openAdminTopBtn, false);
+      }
+
       const rawRival = params.get("rival");
       if (!rawRival) return;
 
@@ -400,11 +516,13 @@
   }
 
   // ==========================================
-  // 3. ONLINE-MODUL: 1 EINTRAG PRO SPIELER, FREUNDE & ANTI-CHEAT
+  // 3. ONLINE-MODUL: ECHTE RANGLISTE, FREUNDE, SAISON & ADMIN
   // ==========================================
   let sb = null;
+  let cloudConnected = false;
   let presenceChannel = null;
   let socialSubChannel = null;
+  let configSubChannel = null;
   let broadcastChannel = null;
   let spectateChannel = null;
   let cloudFriends = [];
@@ -414,6 +532,10 @@
   let spectatorCount = 0;
   let broadcastAccum = 0;
   let socialPopupTimer = null;
+
+  // Admin-Sitzung (Passwort bleibt ausschließlich im Arbeitsspeicher)
+  let adminPassword = null;
+  let adminVerifyRows = [];
 
   // Lauf-Sitzung für serverseitige Plausibilitätsprüfung
   let currentRunSession = {
@@ -487,10 +609,10 @@
     return Array.from(map.values());
   }
 
-  // Eindeutige Rangliste: Garantiert maximal 1 Eintrag pro Spieler / Gerät
+  // Echte, unbegrenzte Rangliste OHNE Bots – garantiert genau 1 Eintrag pro Spieler
   function getLeaderboardEntries() {
     const byKey = new Map();
-    const myName = saveData.playerName || "Spieler";
+    const friendIds = new Set(cloudFriends.map((f) => f.player_id));
     const myKey = `id:${saveData.playerId}`;
 
     const putEntry = (key, entry) => {
@@ -509,39 +631,23 @@
       }
     };
 
-    // 1. Bots als Richtwerte
-    DEFAULT_RIVALS.forEach((r) => {
-      putEntry(`name:${r.name.toLowerCase()}`, {
-        name: r.name,
-        meters: r.meters,
-        cents: r.cents,
-        isBot: true
-      });
-    });
-
-    // 2. Globale Top-Spieler aus Supabase (eindeutig über player_id)
-    const friendIds = new Set(cloudFriends.map((f) => f.player_id));
+    // 1. Alle echten Spieler aus Supabase (unbegrenzt seitenweise geladen, ohne geheime Kontroll-ID)
     cloudLeaderboard.forEach((row) => {
-      if (!row || !row.username) return;
+      if (!row || !row.player_id || !row.username) return;
       if (row.player_id === saveData.playerId) return;
-      const lower = row.username.toLowerCase();
-      // Falls gleicher Name wie ein Bot, ersetzt der echte Spieler den Bot
-      if (byKey.has(`name:${lower}`) && byKey.get(`name:${lower}`).isBot) {
-        byKey.delete(`name:${lower}`);
-      }
       putEntry(`id:${row.player_id}`, {
         name: row.username,
-        meters: Math.floor(row.best_meters || 0),
-        cents: Math.floor(row.best_cents || 0),
+        meters: Math.max(0, Math.floor(Number(row.best_meters) || 0)),
+        cents: Math.max(0, Math.floor(Number(row.best_cents) || 0)),
         isFriend: friendIds.has(row.player_id),
         isCloud: true
       });
     });
 
-    // 3. Freunde (Cloud + lokal per Link)
+    // 2. Online- & lokale Link-Freunde
     getMergedFriends().forEach((f) => {
-      const key = f.playerId ? `id:${f.playerId}` : `name:${f.name.toLowerCase()}`;
       if (f.playerId === saveData.playerId) return;
+      const key = f.playerId ? `id:${f.playerId}` : `name:${f.name.toLowerCase()}`;
       putEntry(key, {
         name: f.name,
         meters: f.meters,
@@ -550,21 +656,21 @@
       });
     });
 
-    // 4. Eigener Eintrag (genau einmal, überschreibt eventuellen gleichnamigen Bot)
-    const myNameKey = `name:${myName.toLowerCase()}`;
-    if (byKey.has(myNameKey) && byKey.get(myNameKey).isBot) {
-      byKey.delete(myNameKey);
+    // 3. Eigener Eintrag (genau einmal, sobald Name gesetzt oder ein Lauf vorhanden ist)
+    const hasOwnIdentity = !isDefaultName(saveData.playerName) || saveData.bestMeters > 0 || saveData.bestCents > 0;
+    if (hasOwnIdentity) {
+      putEntry(myKey, {
+        name: saveData.playerName || "Spieler",
+        meters: saveData.bestMeters,
+        cents: saveData.bestCents,
+        isMe: true
+      });
     }
-    putEntry(myKey, {
-      name: myName,
-      meters: saveData.bestMeters,
-      cents: saveData.bestCents,
-      isMe: true
-    });
 
     return Array.from(byKey.values()).sort((a, b) => {
       if (b.meters !== a.meters) return b.meters - a.meters;
-      return (b.cents || 0) - (a.cents || 0);
+      if ((b.cents || 0) !== (a.cents || 0)) return (b.cents || 0) - (a.cents || 0);
+      return a.name.localeCompare(b.name, "de");
     });
   }
 
@@ -590,28 +696,62 @@
     runRivalMarkers = list.sort((a, b) => a.meters - b.meters);
   }
 
+  async function ensureCloudControlId() {
+    if (!sb || !navigator.onLine) return;
+    try {
+      const { data, error } = await sb.rpc("ensure_horizon_control_id", {
+        p_player_id: saveData.playerId,
+        p_fallback_code: saveData.controlId
+      });
+      if (!error && data && data.control_id) {
+        const synced = sanitizeControlId(data.control_id);
+        if (synced !== saveData.controlId) {
+          saveData.controlId = synced;
+          persistSave();
+          if (!isHidden(rewardModal)) renderRewardModal();
+        }
+      }
+    } catch (_) {}
+  }
+
   async function syncProfileToCloud(explicitName = null) {
     if (!sb || !navigator.onLine) return { ok: false, offline: true };
-    const desiredName = (explicitName || saveData.playerName || "").trim();
-    if (!desiredName || desiredName.toLowerCase() === "spieler") {
+    const desiredName = sanitizeName(explicitName !== null ? explicitName : saveData.playerName);
+    if (isDefaultName(desiredName)) {
       return { ok: true, skippedDefault: true };
     }
 
     const lower = desiredName.toLowerCase();
 
-    // Bevorzugt sichere Server-RPC (Phase 4 SQL)
+    // 1. Bevorzugt sichere Server-RPC (inkl. geheimer Kontroll-ID außerhalb der Rangliste)
     try {
       const { data: rpcData, error: rpcErr } = await sb.rpc("register_horizon_username", {
         p_player_id: saveData.playerId,
-        p_username: desiredName
+        p_username: desiredName,
+        p_fallback_code: saveData.controlId
       });
       if (!rpcErr && rpcData) {
         if (rpcData.taken) return { ok: false, taken: true };
+        if (rpcData.control_id) {
+          saveData.controlId = sanitizeControlId(rpcData.control_id);
+        }
         return { ok: true };
       }
     } catch (_) {}
 
-    // Fallback auf bestehende profiles-Tabelle (falls RPC noch nicht angelegt)
+    // 2. Fallback auf 2-Parameter-RPC (Abwärtskompatibilität vor SQL-Schritt 3)
+    try {
+      const { data: rpcData2, error: rpcErr2 } = await sb.rpc("register_horizon_username", {
+        p_player_id: saveData.playerId,
+        p_username: desiredName
+      });
+      if (!rpcErr2 && rpcData2) {
+        if (rpcData2.taken) return { ok: false, taken: true };
+        return { ok: true };
+      }
+    } catch (_) {}
+
+    // 3. Fallback direkt auf profiles-Tabelle
     const { data: existing, error: checkErr } = await sb
       .from("profiles")
       .select("player_id, username")
@@ -628,12 +768,20 @@
       username: desiredName,
       username_lower: lower,
       best_meters: saveData.bestMeters || 0,
+      best_cents: saveData.bestCents || 0,
       updated_at: new Date().toISOString()
     };
 
-    const { error: upsertErr } = await sb
+    let { error: upsertErr } = await sb
       .from("profiles")
       .upsert(payload, { onConflict: "player_id" });
+
+    if (upsertErr && upsertErr.code !== "23505") {
+      // Fallback falls Spalte best_cents noch nicht existiert
+      delete payload.best_cents;
+      const retry = await sb.from("profiles").upsert(payload, { onConflict: "player_id" });
+      upsertErr = retry.error;
+    }
 
     if (upsertErr) {
       return { ok: false, taken: upsertErr.code === "23505", error: upsertErr.message };
@@ -661,9 +809,11 @@
 
   async function submitCloudRunResult(finalMeters, finalSecuredCents) {
     if (!sb || !navigator.onLine) return;
+    if (isDefaultName(saveData.playerName)) return;
+
     const durationMs = Math.max(1000, Date.now() - (currentRunSession.startedAtMs || Date.now()));
 
-    // 1. Primär über serverseitig geprüfte RPC (Anti-Cheat + 1-Eintrag-Bestwert)
+    // 1. Primär über serverseitig geprüfte RPC
     try {
       const { data, error } = await sb.rpc("submit_horizon_run", {
         p_player_id: saveData.playerId,
@@ -680,6 +830,10 @@
           showToast("Lauf konnte serverseitig nicht verifiziert werden.");
           return;
         }
+        if (typeof data.season_id === "number" && data.season_id > saveData.seasonId) {
+          applySeasonResetIfNeeded(data.season_id, false);
+          return;
+        }
         if (typeof data.best_meters === "number") {
           saveData.bestMeters = Math.max(saveData.bestMeters, data.best_meters);
         }
@@ -692,123 +846,124 @@
       }
     } catch (_) {}
 
-    // 2. Fallback auf bestehende Tabelle (solange SQL-Upgrade noch aussteht)
+    // 2. Fallback auf Profil-Upsert
     await syncProfileToCloud();
     await loadCloudLeaderboard();
   }
 
-  async function claimVoucherFromCloud() {
-    initAudio();
-    SFX.uiClick();
-
-    const hasCents = saveData.bestCents >= 100;
-    const hasCampaign = isCampaignCurrentlyActive() && saveData.bestMeters >= activeCampaign.targetMeters;
-
-    if (!hasCents && !hasCampaign) {
-      SFX.slam();
-      showToast("Sichere mind. 1,00 € oder erreiche das Aktionsziel!");
-      return;
-    }
-
-    if (!sb || !navigator.onLine) {
-      SFX.slam();
-      showToast("Für einen verifizierten Gutscheincode ist Internet erforderlich.");
-      return;
-    }
-
-    if (!saveData.playerName || saveData.playerName.toLowerCase() === "spieler") {
-      SFX.slam();
-      showToast("Bitte zuerst deinen Spielername in den Einstellungen speichern.");
-      return;
-    }
-
-    claimVoucherBtn.disabled = true;
-    claimVoucherBtn.textContent = "Wird geprüft...";
-
-    try {
-      const { data, error } = await sb.rpc("claim_horizon_voucher", {
-        p_player_id: saveData.playerId,
-        p_campaign_id: isCampaignCurrentlyActive() ? activeCampaign.id : null
-      });
-
-      if (error || !data || !data.code) {
-        SFX.slam();
-        showToast("Gutschein-Server noch nicht aktiviert (SQL-Setup folgt in Schritt 4).");
-        return;
-      }
-
-      saveData.lastVoucher = {
-        code: data.code,
-        cents: Number(data.cents) || saveData.bestCents,
-        discountPercent: Number(data.discount_percent) || 0,
-        expiresAt: data.expires_at || ""
-      };
-      persistSave();
-      renderRewardModal();
-      SFX.newZone();
-      showToast(`Gutscheincode erstellt: ${data.code}`);
-    } catch (_) {
-      SFX.slam();
-      showToast("Verbindung zum Gutschein-Server fehlgeschlagen.");
-    } finally {
-      claimVoucherBtn.disabled = false;
-      claimVoucherBtn.textContent = "Gutscheincode anfordern";
-    }
-  }
-
+  // Seitenweises Laden ALLER echten Spieler ohne 25er-Limit (und ohne geheime Kontroll-ID)
+  let leaderboardLoadSeq = 0;
   async function loadCloudLeaderboard() {
     if (!sb || !navigator.onLine) return;
+    const seq = ++leaderboardLoadSeq;
+    const pageSize = 1000;
+    const allRows = [];
+    let offset = 0;
+    let useLegacyCols = false;
+
     try {
-      let { data, error } = await sb
-        .from("profiles")
-        .select("player_id, username, best_meters, best_cents")
-        .order("best_meters", { ascending: false })
-        .limit(25);
+      while (offset < 50000) {
+        const cols = useLegacyCols
+          ? "player_id, username, best_meters"
+          : "player_id, username, best_meters, best_cents";
 
-      if (error) {
-        // Fallback falls Spalte best_cents noch nicht existiert
-        const retry = await sb
+        let query = sb
           .from("profiles")
-          .select("player_id, username, best_meters")
-          .order("best_meters", { ascending: false })
-          .limit(25);
-        data = retry.data;
-        error = retry.error;
+          .select(cols)
+          .order("best_meters", { ascending: false });
+
+        if (!useLegacyCols) {
+          query = query.order("best_cents", { ascending: false });
+        }
+
+        const { data, error } = await query.range(offset, offset + pageSize - 1);
+
+        if (error) {
+          if (!useLegacyCols && offset === 0) {
+            useLegacyCols = true;
+            continue;
+          }
+          break;
+        }
+
+        if (!Array.isArray(data) || data.length === 0) break;
+        allRows.push(...data);
+
+        if (data.length < pageSize) break;
+        offset += pageSize;
       }
 
-      if (!error && Array.isArray(data)) {
-        cloudLeaderboard = data;
-        updateMetaUI();
-        if (!isHidden(leaderboardModal)) renderLeaderboard();
+      if (seq !== leaderboardLoadSeq) return;
+
+      cloudLeaderboard = allRows;
+      cloudConnected = true;
+
+      // Eigenen Cloud-Stand in derselben Saison abgleichen
+      const myRow = allRows.find((r) => r.player_id === saveData.playerId);
+      if (myRow) {
+        let localChanged = false;
+        const srvM = Math.max(0, Math.floor(Number(myRow.best_meters) || 0));
+        const srvC = Math.max(0, Math.floor(Number(myRow.best_cents) || 0));
+        if (srvM > saveData.bestMeters) {
+          saveData.bestMeters = srvM;
+          localChanged = true;
+        }
+        if (srvC > saveData.bestCents) {
+          saveData.bestCents = srvC;
+          localChanged = true;
+        }
+        if (localChanged) persistSave();
       }
-    } catch (_) {}
+
+      updateMetaUI();
+      if (!isHidden(leaderboardModal)) renderLeaderboard();
+    } catch (_) {
+      updateNetworkStatusUI();
+    }
   }
 
   async function loadActiveCampaignFromCloud() {
     if (!sb || !navigator.onLine) return;
     try {
-      const { data, error } = await sb
+      let { data, error } = await sb
         .from("campaigns")
-        .select("id, title, target_meters, discount_percent, valid_from, valid_until, booking_url, is_active")
-        .eq("is_active", true)
-        .order("valid_until", { ascending: false })
+        .select("id, title, target_meters, discount_percent, action_text, booking_url, is_active, season_id")
+        .order("updated_at", { ascending: false })
         .limit(1)
         .maybeSingle();
 
+      if (error) {
+        // Fallback falls Spalten action_text / season_id noch nicht existieren
+        const retry = await sb
+          .from("campaigns")
+          .select("id, title, target_meters, discount_percent, booking_url, is_active")
+          .limit(1)
+          .maybeSingle();
+        data = retry.data;
+        error = retry.error;
+      }
+
       if (!error && data) {
+        cloudConnected = true;
+        const srvSeason = Math.max(1, Math.floor(Number(data.season_id) || 1));
         activeCampaign = {
           enabled: Boolean(data.is_active),
-          id: data.id,
-          title: data.title || activeCampaign.title,
-          targetMeters: Number(data.target_meters) || activeCampaign.targetMeters,
-          discountPercent: Number(data.discount_percent) || activeCampaign.discountPercent,
-          validFrom: data.valid_from || activeCampaign.validFrom,
-          validUntil: data.valid_until || activeCampaign.validUntil,
-          bookingUrl: data.booking_url || activeCampaign.bookingUrl,
-          websiteUrl: activeCampaign.websiteUrl
+          id: data.id || activeCampaign.id,
+          title: data.title || "LP-SWIM Aktions-Challenge",
+          targetMeters: Math.max(500, Number(data.target_meters) || 10000),
+          discountPercent: Math.max(0, Number(data.discount_percent) || 0),
+          actionText: (data.action_text || "").trim() || DEFAULT_ACTION_TEXT,
+          bookingUrl: (data.booking_url || "").trim() || "https://calendly.com/lp-swim",
+          websiteUrl: activeCampaign.websiteUrl,
+          seasonId: srvSeason
         };
+
+        const didReset = applySeasonResetIfNeeded(srvSeason, false);
         updateMetaUI();
         if (!isHidden(rewardModal)) renderRewardModal();
+        if (didReset) {
+          await loadCloudLeaderboard();
+        }
       }
     } catch (_) {}
   }
@@ -870,7 +1025,10 @@
   }
 
   async function respondFriendRequest(friendshipId, accept) {
-    if (!sb) return;
+    if (!sb || !navigator.onLine) {
+      showToast("Keine Internetverbindung.");
+      return;
+    }
     initAudio();
     if (accept) {
       await sb.from("friendships").update({ status: "accepted" }).eq("id", friendshipId);
@@ -885,7 +1043,10 @@
   }
 
   async function removeFriend(friendshipId, name) {
-    if (!sb) return;
+    if (!sb || !navigator.onLine) {
+      showToast("Keine Internetverbindung.");
+      return;
+    }
     initAudio();
     await sb.from("friendships").delete().eq("id", friendshipId);
     SFX.uiClick();
@@ -899,8 +1060,8 @@
       showToast("Nur mit Internetverbindung möglich.");
       return;
     }
-    if (!saveData.playerName || saveData.playerName.toLowerCase() === "spieler") {
-      showToast("Bitte zuerst eigenen Username in den Einstellungen speichern.");
+    if (isDefaultName(saveData.playerName)) {
+      showToast("Bitte zuerst deinen Spielernamen speichern.");
       return;
     }
     const targetRaw = sanitizeName(onlineFriendInput.value);
@@ -965,7 +1126,7 @@
   }
 
   function updateOnlinePresence(isPlaying = false) {
-    if (!presenceChannel || !sb) return;
+    if (!presenceChannel || !sb || !navigator.onLine) return;
     try {
       presenceChannel.track({
         player_id: saveData.playerId,
@@ -995,7 +1156,7 @@
   }
 
   function sendLiveFrame(ended = false) {
-    if (!broadcastChannel || spectatorCount <= 0) return;
+    if (!broadcastChannel || spectatorCount <= 0 || !navigator.onLine) return;
     if (ended) {
       broadcastChannel.send({
         type: "broadcast",
@@ -1138,26 +1299,56 @@
     }
   }
 
+  function teardownRealtimeChannels() {
+    if (!sb) return;
+    try {
+      if (presenceChannel) sb.removeChannel(presenceChannel);
+      if (socialSubChannel) sb.removeChannel(socialSubChannel);
+      if (configSubChannel) sb.removeChannel(configSubChannel);
+      if (broadcastChannel) sb.removeChannel(broadcastChannel);
+    } catch (_) {}
+    presenceChannel = null;
+    socialSubChannel = null;
+    configSubChannel = null;
+    broadcastChannel = null;
+    presenceMap = new Map();
+    spectatorCount = 0;
+  }
+
+  function handleOfflineEvent() {
+    cloudConnected = false;
+    teardownRealtimeChannels();
+    if (spectating.active) stopSpectating(false);
+    updateNetworkStatusUI();
+    if (!isHidden(friendsModal)) renderFriendsModal();
+    if (!isHidden(leaderboardModal)) renderLeaderboard();
+    showToast("Verbindung getrennt – lokaler Offline-Modus aktiv.");
+  }
+
   async function initOnline() {
-    if (!isCloudReady()) return;
-    if (sb) {
-      try {
-        if (presenceChannel) sb.removeChannel(presenceChannel);
-        if (socialSubChannel) sb.removeChannel(socialSubChannel);
-        if (broadcastChannel) sb.removeChannel(broadcastChannel);
-      } catch (_) {}
-      presenceChannel = null;
-      socialSubChannel = null;
-      broadcastChannel = null;
+    updateNetworkStatusUI();
+    if (!isCloudReady()) {
+      cloudConnected = false;
+      updateNetworkStatusUI();
+      return;
     }
 
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    teardownRealtimeChannels();
+    if (!sb) {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    // Zuerst Kampagne & Saison prüfen, bevor lokale Bestwerte hochgeladen werden
+    await loadActiveCampaignFromCloud();
+    await ensureCloudControlId();
     await syncProfileToCloud();
     await Promise.all([
       loadCloudSocial(),
-      loadCloudLeaderboard(),
-      loadActiveCampaignFromCloud()
+      loadCloudLeaderboard()
     ]);
+
+    cloudConnected = true;
+    updateNetworkStatusUI();
 
     presenceChannel = sb.channel("horizon_presence", {
       config: { presence: { key: saveData.playerId } }
@@ -1211,6 +1402,213 @@
         }
       })
       .subscribe();
+
+    // Live-Erkennung von Admin-Änderungen (Aktionszeitraum oder Saison-Reset)
+    configSubChannel = sb
+      .channel("horizon_campaigns_live")
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "campaigns"
+      }, async () => {
+        await loadActiveCampaignFromCloud();
+        await loadCloudLeaderboard();
+      })
+      .subscribe();
+  }
+
+  // ==========================================
+  // 3B. VERSTECKTES ADMIN-STEUERPULT (?admin=1)
+  // ==========================================
+  function renderAdminVerifyList() {
+    if (!adminVerifyListEl) return;
+    adminVerifyListEl.replaceChildren();
+
+    const q = (adminVerifySearch.value || "").trim().toLowerCase();
+    const filtered = adminVerifyRows.filter((row) => {
+      if (!q) return true;
+      const nameMatch = String(row.username || "").toLowerCase().includes(q);
+      const codeMatch = String(row.control_id || "").toLowerCase().includes(q.replace("#", ""));
+      return nameMatch || codeMatch;
+    });
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "lb-empty";
+      empty.textContent = adminVerifyRows.length === 0
+        ? "Noch keine Spieler in dieser Saison vorhanden."
+        : "Kein Eintrag passt zu deiner Suche.";
+      adminVerifyListEl.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach((row, idx) => {
+      const item = document.createElement("div");
+      item.className = "admin-verify-row";
+
+      const left = document.createElement("div");
+      left.className = "lb-left";
+
+      const rankSpan = document.createElement("span");
+      rankSpan.className = "lb-rank";
+      rankSpan.textContent = `${idx + 1}.`;
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "lb-name";
+      nameSpan.textContent = row.username || "Spieler";
+
+      const codeChip = document.createElement("span");
+      codeChip.className = "admin-code-chip";
+      codeChip.textContent = `#${row.control_id || "----"}`;
+
+      left.appendChild(rankSpan);
+      left.appendChild(nameSpan);
+      left.appendChild(codeChip);
+
+      const right = document.createElement("div");
+      right.className = "lb-right";
+
+      const scoreSpan = document.createElement("span");
+      scoreSpan.className = "lb-score";
+      scoreSpan.textContent = `${formatMeters(row.best_meters || 0)} m`;
+
+      const euroSpan = document.createElement("span");
+      euroSpan.className = "lb-euro";
+      euroSpan.textContent = formatEuro(row.best_cents || 0);
+
+      right.appendChild(scoreSpan);
+      right.appendChild(euroSpan);
+
+      item.appendChild(left);
+      item.appendChild(right);
+      adminVerifyListEl.appendChild(item);
+    });
+  }
+
+  function populateAdminFields(campaignObj) {
+    if (!campaignObj) return;
+    adminCampaignEnabled.checked = Boolean(campaignObj.is_active);
+    adminCampaignTitle.value = campaignObj.title || "LP-SWIM Aktions-Challenge";
+    adminTargetMeters.value = String(campaignObj.target_meters || 10000);
+    adminDiscountPercent.value = String(campaignObj.discount_percent ?? 10);
+    adminActionText.value = campaignObj.action_text || DEFAULT_ACTION_TEXT;
+    adminBookingUrl.value = campaignObj.booking_url || "https://calendly.com/lp-swim";
+    adminSeasonInfo.textContent = `Aktuelle Saison: #${campaignObj.season_id || 1} · Setzt alle Meter- & Euro-Bestwerte weltweit auf 0 zurück (Namen, Audio & Freunde bleiben erhalten).`;
+  }
+
+  async function loadAdminDashboard(passwordToUse) {
+    if (!sb || !navigator.onLine) {
+      showToast("Für das Admin-Steuerpult ist Internet erforderlich.");
+      return false;
+    }
+
+    const { data, error } = await sb.rpc("admin_get_dashboard", {
+      p_password: passwordToUse
+    });
+
+    if (error) {
+      SFX.slam();
+      showToast("Admin-RPC noch nicht eingerichtet (SQL folgt in Schritt 3).");
+      return false;
+    }
+
+    if (!data || !data.ok) {
+      SFX.slam();
+      showToast("Falsches Admin-Passwort.");
+      return false;
+    }
+
+    adminPassword = passwordToUse;
+    adminPasswordInput.value = "";
+    setHidden(adminAuthView, true);
+    setHidden(adminDashboardView, false);
+
+    if (data.campaign) populateAdminFields(data.campaign);
+    adminVerifyRows = Array.isArray(data.players) ? data.players : [];
+    renderAdminVerifyList();
+    return true;
+  }
+
+  function lockAdminSession() {
+    adminPassword = null;
+    adminVerifyRows = [];
+    adminPasswordInput.value = "";
+    setHidden(adminDashboardView, true);
+    setHidden(adminAuthView, false);
+  }
+
+  async function handleAdminSaveCampaign() {
+    if (!adminPassword || !sb || !navigator.onLine) return;
+    initAudio();
+    adminSaveCampaignBtn.disabled = true;
+    adminSaveCampaignBtn.textContent = "Speichere...";
+
+    try {
+      const payload = {
+        p_password: adminPassword,
+        p_is_active: Boolean(adminCampaignEnabled.checked),
+        p_title: (adminCampaignTitle.value || "").trim().slice(0, 60) || "LP-SWIM Aktions-Challenge",
+        p_target_meters: Math.max(500, parseInt(adminTargetMeters.value, 10) || 10000),
+        p_discount_percent: Math.max(0, Math.min(100, parseInt(adminDiscountPercent.value, 10) || 0)),
+        p_action_text: (adminActionText.value || "").trim().slice(0, 400) || DEFAULT_ACTION_TEXT,
+        p_booking_url: (adminBookingUrl.value || "").trim() || "https://calendly.com/lp-swim"
+      };
+
+      const { data, error } = await sb.rpc("admin_update_campaign", payload);
+      if (error || !data || !data.ok) {
+        SFX.slam();
+        showToast("Speichern fehlgeschlagen – bitte erneut prüfen.");
+        return;
+      }
+
+      SFX.newZone();
+      await loadActiveCampaignFromCloud();
+      if (data.campaign) populateAdminFields(data.campaign);
+      showToast("Aktionseinstellungen live aktualisiert!");
+    } catch (_) {
+      SFX.slam();
+      showToast("Verbindungsfehler beim Speichern.");
+    } finally {
+      adminSaveCampaignBtn.disabled = false;
+      adminSaveCampaignBtn.textContent = "Aktionseinstellungen speichern";
+    }
+  }
+
+  async function handleAdminResetSeason() {
+    if (!adminPassword || !sb || !navigator.onLine) return;
+    initAudio();
+
+    const confirmed = window.confirm(
+      "Wirklich die gesamte Rangliste und alle Euro-Bestwerte auf 0 zurücksetzen und eine neue Saison starten?\n\nNamen, Audio-Einstellungen, Freunde und Kontroll-IDs bleiben erhalten."
+    );
+    if (!confirmed) return;
+
+    adminResetSeasonBtn.disabled = true;
+    adminResetSeasonBtn.textContent = "Setze Saison zurück...";
+
+    try {
+      const { data, error } = await sb.rpc("admin_reset_season", {
+        p_password: adminPassword
+      });
+
+      if (error || !data || !data.ok) {
+        SFX.slam();
+        showToast("Saison-Reset fehlgeschlagen.");
+        return;
+      }
+
+      SFX.milestone();
+      await loadActiveCampaignFromCloud();
+      await loadCloudLeaderboard();
+      await loadAdminDashboard(adminPassword);
+      showToast(`Saison #${data.season_id} gestartet – alle Bestwerte zurückgesetzt!`);
+    } catch (_) {
+      SFX.slam();
+      showToast("Verbindungsfehler beim Saison-Reset.");
+    } finally {
+      adminResetSeasonBtn.disabled = false;
+      adminResetSeasonBtn.textContent = "Rangliste & Saison jetzt resetten";
+    }
   }
 
   // ==========================================
@@ -1893,6 +2291,9 @@
   }
 
   function resetGame() {
+    // Falls im Startmenü ein neuer Name eingetippt wurde -> sofort automatisch übernehmen
+    commitTypedNameSilently();
+
     if (isMobilePortrait()) {
       pendingPlayAfterRotate = true;
       applyViewportLayout();
@@ -1911,6 +2312,7 @@
     setHidden(leaderboardModal, true);
     setHidden(settingsModal, true);
     setHidden(friendsModal, true);
+    setHidden(adminModal, true);
 
     startHostBroadcastChannel();
     updateOnlinePresence(true);
@@ -1962,11 +2364,16 @@
   }
 
   // ==========================================
-  // 7. MODALS: SPARSCHWEIN, RANGLISTE, FREUNDE, SETTINGS (OHNE innerHTML)
+  // 7. MODALS, SYNCHRONE NAMENSFELDER & CALENDLY-FLOW
   // ==========================================
+  function getFormattedControlTag() {
+    const displayName = !isDefaultName(saveData.playerName) ? saveData.playerName : "Spieler";
+    return `${displayName} #${saveData.controlId}`;
+  }
+
   function renderRewardModal() {
     rewardAmountEl.textContent = formatEuro(saveData.bestCents);
-    rewardMetaEl.textContent = `Dein bester Einzellauf: ${formatMeters(saveData.bestMeters)} m · Ungedeckelt`;
+    rewardMetaEl.textContent = `Dein bester Einzellauf (Saison #${activeCampaign.seasonId}): ${formatMeters(saveData.bestMeters)} m · Ungedeckelt`;
 
     if (lpBookingLink && activeCampaign.bookingUrl) {
       lpBookingLink.href = activeCampaign.bookingUrl;
@@ -1974,36 +2381,56 @@
 
     const campaignActive = isCampaignCurrentlyActive();
     setHidden(campaignCardEl, !campaignActive);
+    setHidden(calendlyBoxEl, !campaignActive);
+    setHidden(rewardInactiveBoxEl, campaignActive);
+
     if (campaignActive) {
       const unlocked = saveData.bestMeters >= activeCampaign.targetMeters;
       const remaining = Math.max(0, activeCampaign.targetMeters - saveData.bestMeters);
       campaignTitleEl.textContent = activeCampaign.title;
-      campaignPillEl.textContent = unlocked
-        ? `${activeCampaign.discountPercent} % FREIGESCHALTET`
-        : `${activeCampaign.discountPercent} % RABATT`;
+
+      if (activeCampaign.discountPercent > 0) {
+        campaignPillEl.textContent = unlocked
+          ? `${activeCampaign.discountPercent} % FREIGESCHALTET`
+          : `${activeCampaign.discountPercent} % RABATT`;
+      } else {
+        campaignPillEl.textContent = unlocked ? "ZIEL ERREICHT" : "AKTIONSZEITRAUM";
+      }
       campaignPillEl.classList.toggle("unlocked", unlocked);
+
       campaignDescEl.textContent = unlocked
-        ? `Stark! Du hast ${formatMeters(activeCampaign.targetMeters)} m geknackt und dir ${activeCampaign.discountPercent} % Aktions-Rabatt erspielt.`
-        : `Erreiche ${formatMeters(activeCampaign.targetMeters)} m in einem Lauf für ${activeCampaign.discountPercent} % Rabatt (noch ${formatMeters(remaining)} m).`;
+        ? `Stark! Du hast ${formatMeters(activeCampaign.targetMeters)} m in einem Lauf geknackt.`
+        : `Erreiche ${formatMeters(activeCampaign.targetMeters)} m in einem Lauf (noch ${formatMeters(remaining)} m) oder sichere echte Cents im Sparschwein.`;
+
       campaignProgressEl.max = activeCampaign.targetMeters;
       campaignProgressEl.value = Math.min(activeCampaign.targetMeters, saveData.bestMeters);
-    }
 
-    if (saveData.lastVoucher && saveData.lastVoucher.code) {
-      voucherCodeEl.textContent = saveData.lastVoucher.code;
-      const parts = [];
-      if (saveData.lastVoucher.cents > 0) parts.push(`Sparschwein: ${formatEuro(saveData.lastVoucher.cents)}`);
-      if (saveData.lastVoucher.discountPercent > 0) parts.push(`Aktions-Rabatt: ${saveData.lastVoucher.discountPercent} %`);
-      voucherNoteEl.textContent = `${parts.join(" · ")} · Bei der Buchung angeben`;
-      setHidden(voucherBoxEl, false);
-    } else {
-      setHidden(voucherBoxEl, true);
+      calendlyActionTextEl.textContent = isDefaultName(saveData.playerName)
+        ? `${activeCampaign.actionText} (Tipp: Speichere zuerst deinen Spielernamen, damit dein Name in der Prüfliste eindeutig zugeordnet wird.)`
+        : activeCampaign.actionText;
+
+      calendlyIdCodeEl.textContent = getFormattedControlTag();
     }
   }
 
   function renderLeaderboard() {
     leaderboardListEl.replaceChildren();
     const entries = getLeaderboardEntries();
+    updateNetworkStatusUI();
+
+    if (lbCountEl) {
+      lbCountEl.textContent = entries.length === 1 ? "1 Spieler" : `${entries.length} Spieler`;
+    }
+
+    if (entries.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "lb-empty";
+      empty.textContent = navigator.onLine
+        ? "Noch keine Spieler in dieser Saison. Gib im Startmenü deinen Namen ein und leg den ersten Lauf hin!"
+        : "Offline – verbinde dich mit dem Internet, um alle echten Spieler aus der Rangliste zu laden.";
+      leaderboardListEl.appendChild(empty);
+      return;
+    }
 
     entries.forEach((entry, idx) => {
       const row = document.createElement("div");
@@ -2017,6 +2444,7 @@
       rank.textContent = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
 
       const nameSpan = document.createElement("span");
+      nameSpan.className = "lb-name";
       nameSpan.textContent = entry.name;
 
       left.appendChild(rank);
@@ -2061,11 +2489,12 @@
       friendsStatusSub.textContent = navigator.onLine
         ? "Online-Server im Offline-Modus."
         : "Offline – Freunde & Live-View sind mit Internetverbindung verfügbar.";
+    } else if (isDefaultName(saveData.playerName)) {
+      friendsStatusSub.textContent = "Speichere zuerst deinen Spielernamen, damit dich Freunde finden können.";
     } else {
       friendsStatusSub.textContent = `Angemeldet als "${saveData.playerName}" · Freunde erscheinen automatisch auf deiner Strecke.`;
     }
 
-    // Offene Anfragen (sicher ohne innerHTML)
     friendRequestsListEl.replaceChildren();
     setHidden(friendRequestsSection, pendingRequests.length === 0);
 
@@ -2107,7 +2536,6 @@
       friendRequestsListEl.appendChild(row);
     });
 
-    // Freundesliste (sicher ohne innerHTML)
     friendsListEl.replaceChildren();
     if (cloudFriends.length === 0) {
       const empty = document.createElement("div");
@@ -2178,6 +2606,17 @@
     });
   }
 
+  // Synchronisiert beide Namensfelder (Startmenü & Einstellungen) sauber ohne Fokus-Konflikt
+  function syncNameInputs(valueToSet, skipEl = null) {
+    const displayVal = isDefaultName(valueToSet) ? "" : valueToSet;
+    if (startNameInput && skipEl !== startNameInput && document.activeElement !== startNameInput) {
+      startNameInput.value = displayVal;
+    }
+    if (playerNameInput && skipEl !== playerNameInput && document.activeElement !== playerNameInput) {
+      playerNameInput.value = displayVal;
+    }
+  }
+
   function syncSettingsUI() {
     const mVol = getMusicVol();
     const sVol = getSfxVol();
@@ -2188,47 +2627,111 @@
     sfxVolumeSlider.value = String(sVol);
     sfxVolLabel.textContent = sVol === 0 ? "Aus" : `${sVol}%`;
 
-    if (document.activeElement !== playerNameInput) {
-      playerNameInput.value = saveData.playerName || "Spieler";
-    }
+    syncNameInputs(saveData.playerName);
     updateMusicVolume();
     updateSfxVolume();
   }
   syncSettingsUI();
 
-  async function savePlayerName(showFeedback = true) {
-    const clean = sanitizeName(playerNameInput.value);
-    const nextName = clean || "Spieler";
+  // Fehlerfreier Namens-Speicher (Kims Feedback): sofort lokal + eindeutiger Online-Abgleich
+  let nameSaveSeq = 0;
+  let nameFeedbackTimer = null;
 
-    if (sb && navigator.onLine && nextName.toLowerCase() !== "spieler") {
-      const res = await syncProfileToCloud(nextName);
-      if (res && res.taken) {
-        SFX.slam();
-        playerNameInput.value = saveData.playerName || "Spieler";
-        if (showFeedback) showToast(`"${nextName}" ist leider schon vergeben!`);
-        return;
+  function flashSaveButtons(success) {
+    const btns = [startSaveNameBtn, saveNameBtn].filter(Boolean);
+    clearTimeout(nameFeedbackTimer);
+    btns.forEach((btn) => {
+      if (success) {
+        btn.textContent = "Gespeichert ✓";
+        btn.classList.add("saved");
+      } else {
+        btn.textContent = "Speichern";
+        btn.classList.remove("saved");
       }
-      if (res && !res.ok && !res.offline) {
+    });
+    if (success) {
+      nameFeedbackTimer = setTimeout(() => {
+        btns.forEach((btn) => {
+          btn.textContent = "Speichern";
+          btn.classList.remove("saved");
+        });
+      }, 1400);
+    }
+  }
+
+  async function savePlayerName(sourceInput, showFeedback = true) {
+    const rawVal = sourceInput ? sourceInput.value : (startNameInput.value || playerNameInput.value);
+    const clean = sanitizeName(rawVal);
+
+    if (!clean) {
+      if (showFeedback) {
         SFX.slam();
-        if (showFeedback) showToast(`Cloud-Fehler: ${res.error || "Unbekannt"}`);
-        return;
+        showToast("Bitte gib einen gültigen Spielernamen ein.");
       }
+      return false;
     }
 
-    saveData.playerName = nextName;
-    playerNameInput.value = nextName;
+    const previousName = saveData.playerName;
+    const isUnchanged = clean === previousName;
+
+    // 1. Sofort lokal speichern und beide Felder synchron halten
+    saveData.playerName = clean;
+    if (startNameInput) startNameInput.value = clean;
+    if (playerNameInput) playerNameInput.value = clean;
     persistSave();
     updateOnlinePresence(gameState === STATE.PLAYING);
+    if (!isHidden(rewardModal)) renderRewardModal();
+    if (!isHidden(leaderboardModal)) renderLeaderboard();
 
     if (showFeedback) {
       SFX.coin(3);
-      saveNameBtn.textContent = "Gespeichert ✓";
-      saveNameBtn.classList.add("saved");
-      setTimeout(() => {
-        saveNameBtn.textContent = "Speichern";
-        saveNameBtn.classList.remove("saved");
-      }, 1300);
-      showToast(`Username reserviert: ${saveData.playerName}`);
+      flashSaveButtons(true);
+    }
+
+    // 2. Sauberer Online-Abgleich mit Sequenz-Zähler (keine Race-Conditions)
+    if (!sb || !navigator.onLine) {
+      if (showFeedback) showToast(`Name lokal gespeichert: ${clean} (wird online abgeglichen)`);
+      return true;
+    }
+
+    const mySeq = ++nameSaveSeq;
+    const res = await syncProfileToCloud(clean);
+
+    // Falls der Nutzer inzwischen weitergetippt/neu gespeichert hat, altes Ergebnis ignorieren
+    if (mySeq !== nameSaveSeq) return true;
+
+    if (res && res.taken) {
+      SFX.slam();
+      flashSaveButtons(false);
+      // Auf den letzten gültigen Namen zurücksetzen
+      saveData.playerName = previousName;
+      syncNameInputs(previousName);
+      persistSave();
+      showToast(`"${clean}" ist leider schon vergeben! Wähle einen anderen Namen.`);
+      return false;
+    }
+
+    if (res && !res.ok && !res.offline) {
+      if (showFeedback) showToast(`Name lokal gespeichert (${clean}) – Online-Abgleich folgt.`);
+      return true;
+    }
+
+    await loadCloudLeaderboard();
+    if (showFeedback && !isUnchanged) {
+      showToast(`Spielername gespeichert: ${clean}`);
+    } else if (showFeedback) {
+      showToast(`Spielername aktiv: ${clean}`);
+    }
+    return true;
+  }
+
+  // Übernimmt automatisch einen im Startmenü eingetippten Namen beim Klick auf SPIELEN
+  function commitTypedNameSilently() {
+    const typedStart = sanitizeName(startNameInput ? startNameInput.value : "");
+    const typedSettings = sanitizeName(playerNameInput ? playerNameInput.value : "");
+    const candidate = typedStart || typedSettings;
+    if (candidate && candidate !== saveData.playerName) {
+      savePlayerName(typedStart ? startNameInput : playerNameInput, false);
     }
   }
 
@@ -2242,8 +2745,9 @@
     const baseUrl = `${window.location.origin}${window.location.pathname}`;
     const shareUrl = `${baseUrl}?rival=${safeName}:${scoreToShare}`;
     const { rank } = getPlayerRankInfo();
+    const rankPart = rank > 0 ? ` auf Platz #${rank}` : "";
 
-    let shareText = `Ich bin bei HORIZON × LP SWIM auf Platz #${rank} mit ${formatMeters(scoreToShare)} m (${euroText} im Sparschwein)! Schlägst du meine Markierung?`;
+    let shareText = `Ich bin bei HORIZON × LP SWIM${rankPart} mit ${formatMeters(scoreToShare)} m (${euroText} im Sparschwein)! Schlägst du meine Markierung?`;
     if (activeChallenge && scoreToShare > activeChallenge.meters) {
       shareText = `Revanche in HORIZON: Ich habe deine ${formatMeters(activeChallenge.meters)} m mit ${formatMeters(scoreToShare)} m geschlagen!`;
     }
@@ -2277,10 +2781,14 @@
     setHidden(modal, true);
   }
 
-  [rewardModal, leaderboardModal, settingsModal, friendsModal].forEach((modal) => {
+  [rewardModal, leaderboardModal, settingsModal, friendsModal, adminModal].forEach((modal) => {
+    if (!modal) return;
     modal.addEventListener("click", (e) => {
       if (e.target === modal) {
-        closeModal(modal, modal === settingsModal ? () => savePlayerName(false) : null);
+        closeModal(modal, modal === settingsModal ? () => {
+          const typed = sanitizeName(playerNameInput.value);
+          if (typed && typed !== saveData.playerName) savePlayerName(playerNameInput, false);
+        } : null);
       }
     });
   });
@@ -2315,33 +2823,39 @@
     if (gameState === STATE.PLAYING) return;
     initAudio();
     SFX.uiClick();
+    loadActiveCampaignFromCloud();
     renderRewardModal();
     setHidden(rewardModal, false);
   });
 
-  document.getElementById("open-reward-start").addEventListener("click", openModal(rewardModal, renderRewardModal));
-  document.getElementById("open-reward-go").addEventListener("click", openModal(rewardModal, renderRewardModal));
+  document.getElementById("open-reward-start").addEventListener("click", openModal(rewardModal, () => {
+    loadActiveCampaignFromCloud();
+    renderRewardModal();
+  }));
+  document.getElementById("open-reward-go").addEventListener("click", openModal(rewardModal, () => {
+    loadActiveCampaignFromCloud();
+    renderRewardModal();
+  }));
   document.getElementById("close-reward").addEventListener("click", (e) => {
     e.stopPropagation();
     closeModal(rewardModal);
   });
 
-  claimVoucherBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    claimVoucherFromCloud();
-  });
-
-  copyVoucherBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    initAudio();
-    SFX.uiClick();
-    if (!saveData.lastVoucher || !saveData.lastVoucher.code) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(saveData.lastVoucher.code)
-        .then(() => showToast("Gutscheincode kopiert!"))
-        .catch(() => showToast(`Code: ${saveData.lastVoucher.code}`));
-    }
-  });
+  if (copyCalendlyIdBtn) {
+    copyCalendlyIdBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      SFX.uiClick();
+      const tag = getFormattedControlTag();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(tag)
+          .then(() => showToast(`Kontroll-ID kopiert: ${tag}`))
+          .catch(() => showToast(`Deine Kontroll-ID: ${tag}`));
+      } else {
+        showToast(`Deine Kontroll-ID: ${tag}`);
+      }
+    });
+  }
 
   openFriendsTopBtn.addEventListener("click", openModal(friendsModal, () => {
     loadCloudSocial();
@@ -2389,12 +2903,14 @@
   });
 
   document.getElementById("open-leaderboard-top").addEventListener("click", openModal(leaderboardModal, () => {
-    loadCloudLeaderboard();
     renderLeaderboard();
+    loadActiveCampaignFromCloud();
+    loadCloudLeaderboard();
   }));
   document.getElementById("open-lb-start").addEventListener("click", openModal(leaderboardModal, () => {
-    loadCloudLeaderboard();
     renderLeaderboard();
+    loadActiveCampaignFromCloud();
+    loadCloudLeaderboard();
   }));
   document.getElementById("close-leaderboard").addEventListener("click", (e) => {
     e.stopPropagation();
@@ -2405,7 +2921,76 @@
   document.getElementById("open-set-start").addEventListener("click", openModal(settingsModal, syncSettingsUI));
   document.getElementById("close-settings").addEventListener("click", (e) => {
     e.stopPropagation();
-    closeModal(settingsModal, () => savePlayerName(false));
+    closeModal(settingsModal, () => {
+      const typed = sanitizeName(playerNameInput.value);
+      if (typed && typed !== saveData.playerName) savePlayerName(playerNameInput, false);
+    });
+  });
+
+  // Verstecktes Admin-Steuerpult Events
+  if (openAdminTopBtn) {
+    openAdminTopBtn.addEventListener("click", openModal(adminModal, () => {
+      if (adminPassword) {
+        loadAdminDashboard(adminPassword);
+      } else {
+        setHidden(adminDashboardView, true);
+        setHidden(adminAuthView, false);
+        setTimeout(() => adminPasswordInput && adminPasswordInput.focus(), 50);
+      }
+    }));
+  }
+
+  document.getElementById("close-admin").addEventListener("click", (e) => {
+    e.stopPropagation();
+    closeModal(adminModal);
+  });
+
+  adminLoginBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    initAudio();
+    const pw = (adminPasswordInput.value || "").trim();
+    if (!pw) {
+      showToast("Bitte Admin-Passwort eingeben.");
+      return;
+    }
+    loadAdminDashboard(pw);
+  });
+
+  adminPasswordInput.addEventListener("keydown", (e) => {
+    e.stopPropagation();
+    if (e.key === "Enter") {
+      e.preventDefault();
+      adminLoginBtn.click();
+    }
+  });
+
+  adminSaveCampaignBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    handleAdminSaveCampaign();
+  });
+
+  adminResetSeasonBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    handleAdminResetSeason();
+  });
+
+  adminRefreshListBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    initAudio();
+    SFX.uiClick();
+    if (adminPassword) loadAdminDashboard(adminPassword);
+  });
+
+  adminVerifySearch.addEventListener("input", () => {
+    renderAdminVerifyList();
+  });
+
+  adminLogoutBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    initAudio();
+    SFX.uiClick();
+    lockAdminSession();
+    showToast("Admin-Sitzung gesperrt.");
   });
 
   shareChallengeBtn.addEventListener("click", (e) => {
@@ -2446,26 +3031,54 @@
     if (saveData.sfxVolume > 0) SFX.coin(2);
   });
 
-  saveNameBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    initAudio();
-    savePlayerName(true);
-    playerNameInput.blur();
-  });
+  // Live-Synchronisierung beider Namensfelder (ohne doppeltes change+click!)
+  if (startNameInput) {
+    startNameInput.addEventListener("input", () => {
+      if (playerNameInput) playerNameInput.value = startNameInput.value;
+    });
+    startNameInput.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter") {
+        e.preventDefault();
+        initAudio();
+        savePlayerName(startNameInput, true);
+        startNameInput.blur();
+      }
+    });
+  }
 
-  playerNameInput.addEventListener("keydown", (e) => {
-    e.stopPropagation();
-    if (e.key === "Enter") {
-      e.preventDefault();
+  if (startSaveNameBtn) {
+    startSaveNameBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       initAudio();
-      savePlayerName(true);
-      playerNameInput.blur();
-    }
-  });
+      savePlayerName(startNameInput, true);
+      startNameInput.blur();
+    });
+  }
 
-  playerNameInput.addEventListener("change", () => {
-    savePlayerName(false);
-  });
+  if (playerNameInput) {
+    playerNameInput.addEventListener("input", () => {
+      if (startNameInput) startNameInput.value = playerNameInput.value;
+    });
+    playerNameInput.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter") {
+        e.preventDefault();
+        initAudio();
+        savePlayerName(playerNameInput, true);
+        playerNameInput.blur();
+      }
+    });
+  }
+
+  if (saveNameBtn) {
+    saveNameBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      savePlayerName(playerNameInput, true);
+      playerNameInput.blur();
+    });
+  }
 
   function addFriendFromInput() {
     initAudio();
@@ -2518,7 +3131,7 @@
   });
 
   persistSave();
-  parseIncomingChallenge();
+  parseUrlParams();
 
   // ==========================================
   // 8. STEUERUNG (Touch, Maus & Tastatur)
@@ -2527,7 +3140,8 @@
     return !isHidden(rewardModal) ||
            !isHidden(leaderboardModal) ||
            !isHidden(settingsModal) ||
-           !isHidden(friendsModal);
+           !isHidden(friendsModal) ||
+           !isHidden(adminModal);
   }
 
   function triggerJumpPress() {
@@ -2546,12 +3160,8 @@
   }
 
   window.addEventListener("keydown", (e) => {
-    if (
-      document.activeElement === playerNameInput ||
-      document.activeElement === friendCodeInput ||
-      document.activeElement === onlineFriendInput
-    ) return;
-    if (e.repeat) return;
+    const activeTag = document.activeElement ? document.activeElement.tagName : "";
+    const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA";
 
     if (e.code === "Escape") {
       if (spectating.active) {
@@ -2562,13 +3172,17 @@
         setHidden(rewardModal, true);
         setHidden(leaderboardModal, true);
         setHidden(friendsModal, true);
+        setHidden(adminModal, true);
         if (!isHidden(settingsModal)) {
-          savePlayerName(false);
+          const typed = sanitizeName(playerNameInput.value);
+          if (typed && typed !== saveData.playerName) savePlayerName(playerNameInput, false);
           setHidden(settingsModal, true);
         }
         return;
       }
     }
+
+    if (isTyping || e.repeat) return;
 
     if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Enter") {
       e.preventDefault();
@@ -2838,7 +3452,7 @@
       addFloatingText("MAX-TEMPO! 2×-BLASE FREIGESCHALTET!", width * 0.5, height * 0.23, "#ffd166");
     }
 
-    // Rivalen-Überholungen (reines Prestige, keine Gratis-Cents)
+    // Rivalen-Überholungen (nur echte Spieler)
     for (const r of runRivalMarkers) {
       if (!r.passed && meters >= r.meters) {
         r.passed = true;
@@ -2882,7 +3496,7 @@
       nextMilestone += STAGE_STEP_METERS;
     }
 
-    // Sprung-Physik (unverändert präzise)
+    // Sprung-Physik
     if (player.grounded) player.coyoteTimer = 0.085;
     else player.coyoteTimer -= dt;
 
@@ -3164,22 +3778,23 @@
     }
 
     const { rank, total } = getPlayerRankInfo();
+    const rankSuffix = rank > 0 ? ` · RANG #${rank}/${total}` : "";
     const wonDuel = activeChallenge && finalMeters > activeChallenge.meters;
 
     if (wonDuel) {
-      goBadge.textContent = `⚔️ DUELL GEWONNEN · RANG #${rank}`;
+      goBadge.textContent = `⚔️ DUELL GEWONNEN${rankSuffix}`;
       goBadge.classList.add("new-record");
       goRecordDiffEl.textContent = `Du hast ${activeChallenge.name} um ${formatMeters(finalMeters - activeChallenge.meters)} m geschlagen!`;
       shareChallengeBtn.textContent = "Revanche senden";
     } else if ((isNewMeterBest || isNewEuroBest) && finalMeters > 0) {
-      goBadge.textContent = `NEUER BEST-RUN · RANG #${rank}/${total}`;
+      goBadge.textContent = `NEUER BEST-RUN${rankSuffix}`;
       goBadge.classList.add("new-record");
       goRecordDiffEl.textContent = isNewEuroBest
         ? `Neuer Sparschwein-Bestwert: ${formatEuro(saveData.bestCents)}!`
         : "Neue Bestmarke! Fordere jetzt deine Freunde heraus.";
       shareChallengeBtn.textContent = "Rekord teilen";
     } else {
-      goBadge.textContent = `${env.biomeName.toUpperCase()} · RANG #${rank}/${total}`;
+      goBadge.textContent = `${env.biomeName.toUpperCase()}${rankSuffix}`;
       goBadge.classList.remove("new-record");
       const nextRival = runRivalMarkers.find((r) => r.meters > finalMeters);
       if (nextRival && nextRival.meters - finalMeters <= 400) {
@@ -3286,11 +3901,9 @@
     const now = performance.now();
 
     if (biomeId === "pool") {
-      // Glitzernde Freibad-Wasserfläche im Hintergrund
       ctx.fillStyle = "rgba(14, 165, 233, 0.34)";
       ctx.fillRect(0, groundY - 30, width, 20);
 
-      // Schwimmleinen-Bojen auf dem Wasser
       const buoyStep = 54;
       const buoyShift = (worldOffset * 0.22) % buoyStep;
       for (let x = -buoyStep; x <= width + buoyStep; x += buoyStep) {
@@ -3301,7 +3914,6 @@
         ctx.fillRect(bx, groundY - 22, 12, 3);
       }
 
-      // Fliesen-Terrasse / Liegewiese
       ctx.fillStyle = "rgba(224, 242, 254, 0.26)";
       ctx.fillRect(0, groundY - 10, width, 10);
 
@@ -3313,14 +3925,12 @@
         const r = hash(idx + 41);
 
         if (r < 0.34) {
-          // Sprungturm (1m / 3m / 5m Plattformen)
           ctx.fillStyle = "rgba(241, 245, 249, 0.52)";
           ctx.fillRect(bx + 42, groundY - 82, 8, 72);
           ctx.fillRect(bx + 26, groundY - 82, 30, 5);
           ctx.fillRect(bx + 30, groundY - 56, 24, 4);
           ctx.fillRect(bx + 34, groundY - 34, 20, 4);
         } else if (r < 0.68) {
-          // Sonnenschirme & kleine Bäume am Beckenrand
           const ux = bx + 84;
           ctx.strokeStyle = "rgba(226, 232, 240, 0.55)";
           ctx.lineWidth = 2;
@@ -3341,7 +3951,6 @@
           ctx.arc(bx + 168, groundY - 18, 12, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          // Hallenbad-Pavillon mit Flaggen
           ctx.fillStyle = "rgba(30, 58, 138, 0.44)";
           ctx.beginPath();
           ctx.roundRect(bx + 24, groundY - 44, 78, 34, [12, 12, 0, 0]);
@@ -3773,14 +4382,13 @@
   function drawPlayer(env) {
     const now = performance.now();
     const currentH = player.h;
-    const progressLevel = env.biomeIndex; // 0 bis 5: Aura wächst mit Fortschritt
+    const progressLevel = env.biomeIndex;
 
     ctx.save();
     if (powerState.graceTimer > 0 && Math.floor(now / 80) % 2 === 0) {
       ctx.globalAlpha = 0.45;
     }
 
-    // 1. Strömungs-Sog (Magnet)
     if (powerState.magnetTimer > 0) {
       ctx.strokeStyle = "rgba(244, 114, 182, 0.5)";
       ctx.lineWidth = 1.8;
@@ -3789,7 +4397,6 @@
       ctx.stroke();
     }
 
-    // 2. Rettungsring-Schild
     if (powerState.hasShield) {
       const sy = player.y - currentH * 0.5;
       ctx.fillStyle = "rgba(74, 222, 128, 0.14)";
@@ -3809,7 +4416,6 @@
       });
     }
 
-    // 3. Wellen-Gleiter / Raumgleiter (Turbo)
     if (powerState.turboTimer > 0) {
       ctx.save();
       ctx.translate(player.x, player.y);
@@ -3845,13 +4451,11 @@
         ctx.closePath();
         ctx.fill();
       } else {
-        // LP-SWIM Wellen-Gleiter (Jet-Ski)
         ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
         ctx.beginPath();
         ctx.ellipse(-4, 0, 28, 4.5, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Gischt am Heck
         ctx.fillStyle = "rgba(224, 242, 254, 0.82)";
         ctx.beginPath();
         ctx.moveTo(-22, -5);
@@ -3860,7 +4464,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Rumpf in Weiß & LP-SWIM Blau
         ctx.fillStyle = "#f8fafc";
         ctx.strokeStyle = "#0f172a";
         ctx.lineWidth = 1.2;
@@ -3876,7 +4479,6 @@
         ctx.fillStyle = "#0284c7";
         ctx.fillRect(-19, -12, 41, 4);
 
-        // Lenker & Athlet auf dem Gleiter
         ctx.strokeStyle = "#0f172a";
         ctx.lineWidth = 2.4;
         ctx.beginPath();
@@ -3902,7 +4504,6 @@
       return;
     }
 
-    // Dynamisches LP-SWIM Stirnband / Band
     ctx.strokeStyle = progressLevel >= 4 ? "#ffd166" : "#38bdf8";
     ctx.lineWidth = 4.6;
     ctx.lineCap = "round";
@@ -3914,7 +4515,6 @@
     });
     ctx.stroke();
 
-    // Bodenschatten
     const distFromGround = Math.max(0, groundY - player.y);
     const shadowScale = Math.max(0.28, 1 - distFromGround / 210);
     ctx.fillStyle = "rgba(0,0,0,0.4)";
@@ -3924,7 +4524,6 @@
 
     ctx.translate(player.x, player.y);
 
-    // Fortschritts-Aura (wächst sanft mit jeder erreichten Welt)
     if (progressLevel >= 1) {
       ctx.shadowColor = progressLevel >= 5 ? "#ffd166" : progressLevel >= 4 ? "#2dd4bf" : "#38bdf8";
       ctx.shadowBlur = Math.min(18, 4 + progressLevel * 2.8);
@@ -3937,7 +4536,6 @@
     const swing = player.grounded ? Math.sin(player.runCycle) : 0.55;
     const hipY = -currentH * 0.36;
 
-    // Hinteres Bein
     ctx.lineCap = "round";
     ctx.lineWidth = 4;
     ctx.strokeStyle = "rgba(100, 116, 139, 0.85)";
@@ -3946,7 +4544,6 @@
     ctx.lineTo(-1 - swing * 11, -2);
     ctx.stroke();
 
-    // Athletik-Oberkörper (Weiß mit LP-SWIM Marine/Aqua Streifen)
     ctx.fillStyle = "#f8fafc";
     ctx.strokeStyle = "rgba(15, 23, 42, 0.55)";
     ctx.lineWidth = 1.2;
@@ -3954,13 +4551,11 @@
     ctx.roundRect(-9.5, -currentH + 11, 19, currentH * 0.55, 6);
     ctx.fill(); ctx.stroke();
 
-    // LP-SWIM Bruststreifen
     ctx.fillStyle = "#0284c7";
     ctx.fillRect(-9.5, -currentH + 21, 19, 4.5);
     ctx.fillStyle = "#38bdf8";
     ctx.fillRect(-9.5, -currentH + 25.5, 19, 2.2);
 
-    // Vorderes Bein
     ctx.strokeStyle = "#f8fafc";
     ctx.lineWidth = 4.2;
     ctx.beginPath();
@@ -3969,27 +4564,23 @@
     ctx.lineTo(2 + swing * 11, -2);
     ctx.stroke();
 
-    // Arm
     ctx.lineWidth = 3.2;
     ctx.beginPath();
     ctx.moveTo(2, -currentH + 17);
     ctx.lineTo(2 - swing * 8, -currentH + 26);
     ctx.stroke();
 
-    // Kopf mit Schwimmkappe & Schwimmbrille
     ctx.fillStyle = "#f8fafc";
     ctx.beginPath();
     ctx.arc(1, -currentH + 6.5, 7.5, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
 
-    // Blaue Badekappe
     ctx.fillStyle = "#0284c7";
     ctx.beginPath();
     ctx.arc(1, -currentH + 5.8, 7.6, Math.PI * 1.05, Math.PI * 1.98);
     ctx.closePath();
     ctx.fill();
 
-    // Leuchtende Schwimmbrille
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(1.5, -currentH + 3.6, 7.4, 3.8);
     ctx.fillStyle = "#38bdf8";
@@ -3998,7 +4589,6 @@
     ctx.shadowBlur = 0;
     ctx.restore();
 
-    // 4. Fähigkeit: 2×-Blase (schimmert rund um den Athleten)
     ctx.save();
     drawBubbleOverlay(now, currentH);
     ctx.restore();
@@ -4026,14 +4616,12 @@
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Glanzreflex oben links
     ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.arc(cx, cy, r - 5, Math.PI * 1.15, Math.PI * 1.48);
     ctx.stroke();
 
-    // Kleine 2×-Plakette oben an der Blase
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
     ctx.roundRect(cx - 13, cy - r - 11, 26, 15, 7);
@@ -4072,7 +4660,6 @@
       if (obs.type === "small") {
         if (b === "pool") {
           if (obs.variant === 0) {
-            // Startblock (Nr. 1)
             ctx.fillStyle = "#cbd5e1";
             ctx.beginPath();
             ctx.moveTo(obs.x + 12, obs.y);
@@ -4096,7 +4683,6 @@
             ctx.textAlign = "center";
             ctx.fillText("1", obs.x + 25, obs.y - 7);
           } else if (obs.variant === 1) {
-            // Schwimmbrett-Stapel (Kickboards)
             const boardCols = ["#0284c7", "#38bdf8", "#ffd166"];
             boardCols.forEach((col, idx) => {
               const by = obs.y - 9 - idx * 8.5;
@@ -4106,7 +4692,6 @@
               ctx.fill(); ctx.stroke();
             });
           } else if (obs.variant === 2) {
-            // Poolnudel-Hürde
             ctx.fillStyle = "#475569";
             ctx.fillRect(obs.x + 6, obs.y - 24, 5, 24);
             ctx.fillRect(obs.x + 35, obs.y - 24, 5, 24);
@@ -4122,7 +4707,6 @@
             ctx.roundRect(obs.x + 4, obs.y - 14, 38, 7, 3.5);
             ctx.fill(); ctx.stroke();
           } else {
-            // Korb mit Schwimmflossen & Brillen
             ctx.fillStyle = "#0ea5e9";
             ctx.beginPath();
             ctx.moveTo(obs.x + 7, obs.y);
@@ -4132,7 +4716,6 @@
             ctx.closePath();
             ctx.fill(); ctx.stroke();
 
-            // Flossen-Spitzen oben heraus
             ctx.fillStyle = "#ffd166";
             ctx.beginPath();
             ctx.roundRect(obs.x + 10, obs.y - 30, 10, 12, 3);
@@ -4144,7 +4727,6 @@
           }
         } else if (b === "coast") {
           if (obs.variant === 0) {
-            // Strandkorb
             ctx.fillStyle = "#e2e8f0";
             ctx.beginPath();
             ctx.roundRect(obs.x + 6, obs.y - 30, 34, 30, [14, 14, 2, 2]);
@@ -4156,7 +4738,6 @@
             ctx.fillRect(obs.x + 6, obs.y - 12, 34, 12);
             ctx.strokeRect(obs.x + 6, obs.y - 12, 34, 12);
           } else if (obs.variant === 1) {
-            // Sandburg mit wehender Fahne
             ctx.fillStyle = "#f59e0b";
             ctx.fillRect(obs.x + 5, obs.y - 16, 36, 16);
             ctx.strokeRect(obs.x + 5, obs.y - 16, 36, 16);
@@ -4183,7 +4764,6 @@
             ctx.closePath();
             ctx.fill();
           } else if (obs.variant === 2) {
-            // Strandkrabbe
             const cx = obs.x + 23;
             const pinch = Math.sin(now * 0.012 + seed) * 2.5;
             ctx.strokeStyle = "#b91c1c";
@@ -4212,7 +4792,6 @@
             ctx.ellipse(cx, obs.y - 10, 12.5, 7.5, 0, 0, Math.PI * 2);
             ctx.fill(); ctx.stroke();
           } else {
-            // Poller mit Rettungsring
             ctx.fillStyle = "#78350f";
             ctx.beginPath();
             ctx.roundRect(obs.x + 17, obs.y - 30, 12, 30, [4, 4, 1, 1]);
@@ -4239,7 +4818,6 @@
           }
         } else if (b === "harbor") {
           if (obs.variant === 0) {
-            // Baustellen-Absperrung mit Blinklicht
             ctx.fillStyle = "#475569";
             ctx.fillRect(obs.x + 5, obs.y - 23, 4, 23);
             ctx.fillRect(obs.x + 37, obs.y - 23, 4, 23);
@@ -4258,7 +4836,6 @@
             ctx.arc(lx, ly, 3.8, 0, Math.PI * 2);
             ctx.fill(); ctx.stroke();
           } else if (obs.variant === 1) {
-            // Doppel-Leitkegel
             [obs.x + 12, obs.x + 34].forEach((cx) => {
               ctx.fillStyle = "#1e293b";
               ctx.beginPath();
@@ -4277,7 +4854,6 @@
               ctx.fillRect(cx - 3.4, obs.y - 22, 6.8, 3.5);
             });
           } else if (obs.variant === 2) {
-            // Roter Hydrant
             const cx = obs.x + 23;
             ctx.fillStyle = "#dc2626";
             ctx.beginPath();
@@ -4287,7 +4863,6 @@
             ctx.fillRect(cx - 11, obs.y - 18, 22, 4.5);
             ctx.strokeRect(cx - 11, obs.y - 18, 22, 4.5);
           } else {
-            // Schwerer Hafen-Poller mit Tau
             const cx = obs.x + 23;
             ctx.fillStyle = "#334155";
             ctx.beginPath();
@@ -4308,7 +4883,6 @@
           }
         } else if (b === "mountains") {
           if (obs.variant === 0) {
-            // Schneefels
             ctx.fillStyle = "#64748b";
             ctx.beginPath();
             ctx.moveTo(obs.x + 3, obs.y);
@@ -4327,7 +4901,6 @@
             ctx.closePath();
             ctx.fill();
           } else if (obs.variant === 1) {
-            // Holzstapel
             [[14, -7], [25, -7], [36, -7], [19, -16], [30, -16], [24.5, -24]].forEach(([dx, dy]) => {
               ctx.fillStyle = "#92400e";
               ctx.beginPath();
@@ -4339,7 +4912,6 @@
               ctx.fill();
             });
           } else {
-            // Wegweiser-Stein
             ctx.fillStyle = "#94a3b8";
             ctx.beginPath();
             ctx.roundRect(obs.x + 10, obs.y - 28, 26, 28, [8, 8, 2, 2]);
@@ -4350,7 +4922,6 @@
             ctx.fillRect(obs.x + 14, obs.y - 16, 18, 4);
           }
         } else if (b === "stratosphere") {
-          // Leuchtende Höhen-Boje / Wetter-Sensor
           const cx = obs.x + 23;
           ctx.fillStyle = "#334155";
           ctx.beginPath();
@@ -4367,7 +4938,6 @@
           ctx.lineTo(cx, obs.y - 31);
           ctx.stroke();
         } else {
-          // Kosmos: Energie-Kristall / Solar-Barriere
           const cx = obs.x + 23;
           ctx.fillStyle = obs.variant === 0 ? "#38bdf8" : "#c084fc";
           ctx.beginPath();
@@ -4392,7 +4962,6 @@
         const wing = Math.sin(now * 0.018 + seed) * 9;
 
         if (b === "pool") {
-          // Rotierender bunter Wasserball
           ctx.save();
           ctx.translate(cx, cy);
           ctx.rotate(-now * 0.006 + seed);
@@ -4417,7 +4986,6 @@
           ctx.fill();
           ctx.restore();
         } else if (b === "coast") {
-          // Möwe im Tiefflug
           ctx.fillStyle = "#f8fafc";
           ctx.beginPath();
           ctx.ellipse(cx, cy, 13, 6.5, -0.05, 0, Math.PI * 2);
@@ -4437,7 +5005,6 @@
           ctx.closePath();
           ctx.fill();
         } else if (b === "harbor" || b === "stratosphere") {
-          // Drohne / Höhen-Sonde
           ctx.strokeStyle = "#334155";
           ctx.lineWidth = 2.4;
           ctx.beginPath();
@@ -4453,7 +5020,6 @@
           ctx.arc(cx - 5, cy - 1.5, 2.2, 0, Math.PI * 2);
           ctx.fill();
         } else if (b === "space") {
-          // Leuchtender Komet / Meteorit
           const tail = ctx.createLinearGradient(cx - 14, cy, cx + 32, cy);
           tail.addColorStop(0, "rgba(255, 209, 102, 0.85)");
           tail.addColorStop(1, "rgba(56, 189, 248, 0)");
@@ -4474,7 +5040,6 @@
           ctx.arc(cx - 11, cy - 2, 4.5, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          // Steinadler im Hochgebirge
           ctx.fillStyle = "#78350f";
           ctx.beginPath();
           ctx.ellipse(cx, cy, 13.5, 6, 0, 0, Math.PI * 2);
@@ -4494,14 +5059,12 @@
           ctx.fill();
         }
       } else {
-        // Hohe Boden-Hindernisse (type === "tall")
         const w = obs.w;
         const h = obs.h;
         const cx = obs.x + w * 0.5;
 
         if (b === "pool") {
           if (obs.variant === 0) {
-            // Bademeister-Stuhl (Lifeguard Tower)
             ctx.strokeStyle = "#f8fafc";
             ctx.lineWidth = 3;
             ctx.beginPath();
@@ -4524,7 +5087,6 @@
             ctx.fillStyle = "#f8fafc";
             ctx.fillRect(cx - 5, obs.y - 62, 10, 8);
           } else if (obs.variant === 1) {
-            // Hoher Becken-Sonnenschirm
             ctx.strokeStyle = "#cbd5e1";
             ctx.lineWidth = 3.2;
             ctx.beginPath();
@@ -4548,7 +5110,6 @@
             ctx.closePath();
             ctx.fill();
           } else {
-            // Outdoor-Freibad-Dusche
             ctx.strokeStyle = "#e2e8f0";
             ctx.lineWidth = 4;
             ctx.beginPath();
@@ -4565,7 +5126,6 @@
           }
         } else if (b === "coast") {
           if (obs.variant === 0) {
-            // Blinkende Seeboje
             ctx.fillStyle = "#ef4444";
             ctx.beginPath();
             ctx.moveTo(cx - 16, obs.y);
@@ -4581,7 +5141,6 @@
             ctx.arc(cx, obs.y - h + 7, 4.5, 0, Math.PI * 2);
             ctx.fill(); ctx.stroke();
           } else {
-            // Surfer-Säule mit aufrechtem Surfbrett
             ctx.fillStyle = "#0ea5e9";
             ctx.beginPath();
             ctx.ellipse(cx, obs.y - 32, 11, 31, 0, 0, Math.PI * 2);
@@ -4590,7 +5149,6 @@
             ctx.fillRect(cx - 3, obs.y - 58, 6, 52);
           }
         } else if (b === "harbor") {
-          // Hafen-Container / Warnmast
           ctx.fillStyle = obs.variant === 0 ? "#0f766e" : "#1d4ed8";
           ctx.beginPath();
           ctx.roundRect(obs.x + 3, obs.y - h + 6, w - 6, h - 6, [3, 3, 1, 1]);
@@ -4599,7 +5157,6 @@
           ctx.fillRect(obs.x + 6, obs.y - 14, w - 12, 5);
           ctx.fillRect(obs.x + 6, obs.y - h + 14, w - 12, 4);
         } else if (b === "mountains") {
-          // Große Gebirgs-Tanne
           ctx.fillStyle = "#78350f";
           ctx.fillRect(cx - 5, obs.y - 12, 10, 12);
           ctx.fillStyle = "#15803d";
@@ -4612,7 +5169,6 @@
             ctx.fill(); ctx.stroke();
           });
         } else {
-          // Stratosphäre & Kosmos: Orbital-Turm / Relais-Mast
           ctx.fillStyle = "#1e293b";
           ctx.beginPath();
           ctx.moveTo(cx - 13, obs.y);
@@ -4635,7 +5191,7 @@
   }
 
   // ==========================================
-  // 16. IN-GAME HUD & RENDER-LOOP
+    // 16. IN-GAME HUD & RENDER-LOOP
   // ==========================================
   function drawHUD(env) {
     if (gameState !== STATE.PLAYING) return;
@@ -4694,7 +5250,11 @@
     } else {
       ctx.fillStyle = "#4ade80";
       ctx.font = "800 11px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText("★ PLATZ 1 · UNANGEFOCHTEN", leftPad, topSafe + 56);
+      ctx.fillText(
+        runRivalMarkers.length > 0 ? "★ PLATZ 1 · UNANGEFOCHTEN" : `★ SAISON #${activeCampaign.seasonId} · FÜHREND`,
+        leftPad,
+        topSafe + 56
+      );
     }
     ctx.shadowBlur = 0;
 
@@ -4925,7 +5485,7 @@
   }
 
   // ==========================================
-  // 17. HAUPTSCHLEIFE
+  // 17. HAUPTSCHLEIFE & NETZWERK-EVENTS
   // ==========================================
   let lastTime = performance.now();
   function loop(now) {
@@ -4937,7 +5497,29 @@
     requestAnimationFrame(loop);
   }
 
-  window.addEventListener("online", () => initOnline());
+  window.addEventListener("online", () => {
+    updateNetworkStatusUI();
+    showToast("Wieder online – synchronisiere Daten...");
+    initOnline();
+  });
+
+  window.addEventListener("offline", () => {
+    handleOfflineEvent();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    updateNetworkStatusUI();
+    if (!navigator.onLine) return;
+    if (!cloudConnected) {
+      initOnline();
+    } else if (sb) {
+      loadActiveCampaignFromCloud();
+      loadCloudLeaderboard();
+    }
+  });
+
   initOnline();
   requestAnimationFrame(loop);
 })();
+
