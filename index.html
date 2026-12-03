@@ -37,22 +37,31 @@
     </div>
   </div>
 
-  <!-- 5-Sekunden-Countdown nach dem Drehen (inkl. iOS-Safari Vollbild-Hinweis) -->
-  <div id="rotate-countdown" class="countdown-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Start-Countdown">
-    <div class="countdown-card">
-      <div class="countdown-ring" aria-live="polite">
-        <span id="countdown-number" class="countdown-number">5</span>
-      </div>
-      <div class="countdown-body">
-        <div class="rotate-badge">MACH DICH BEREIT</div>
-        <h2>Los geht’s in Kürze</h2>
-        <div id="countdown-ios-guide" class="countdown-ios-guide is-hidden">
-          <div class="countdown-ios-title">iOS / Safari Vollbild-Tipp</div>
-          <p><strong>Sofort ausblenden:</strong> Links in der Adressleiste auf das Symbol tippen → <strong>Symbolleiste ausblenden</strong>.</p>
-          <p><strong>Dauerhaftes Vollbild:</strong> Über <strong>Teilen → Zum Home-Bildschirm</strong> starten.</p>
+  <!-- Vollbild-Hinweis ausschließlich für iOS / Apple Safari (Spiel startet automatisch im Vollbild) -->
+  <div id="ios-fullscreen-prompt" class="ios-fs-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Vollbild für iOS erforderlich">
+    <div class="ios-fs-card">
+      <div class="rotate-badge">VOLLBILD ERFORDERLICH · iOS</div>
+      <h2>Spiel startet automatisch im Vollbild</h2>
+      <p class="ios-fs-sub">Blende kurz die Safari-Leiste aus – sobald du im Vollbild bist, geht es sofort los:</p>
+
+      <div class="ios-fs-options">
+        <div class="ios-fs-option">
+          <span class="ios-fs-step">1</span>
+          <div>
+            <div class="ios-fs-opt-title">Sofort in Safari</div>
+            <p>Wische hier kurz <strong>nach oben</strong> oder tippe links in der Adressleiste auf das Symbol → <strong>Symbolleiste ausblenden</strong>.</p>
+          </div>
         </div>
-        <button id="countdown-skip-btn" type="button" class="btn btn-primary btn-compact countdown-skip-btn">Jetzt starten</button>
+        <div class="ios-fs-option">
+          <span class="ios-fs-step">2</span>
+          <div>
+            <div class="ios-fs-opt-title">Dauerhaftes Vollbild</div>
+            <p>Tippe auf <strong>Teilen → Zum Home-Bildschirm</strong> – dort startet HORIZON immer direkt ohne Leiste.</p>
+          </div>
+        </div>
       </div>
+
+      <button id="ios-fs-back-btn" type="button" class="btn btn-secondary btn-compact ios-fs-back-btn">Zurück zum Menü</button>
     </div>
   </div>
 
