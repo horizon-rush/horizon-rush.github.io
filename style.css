@@ -63,17 +63,6 @@ body {
   background: var(--bg-deep);
 }
 
-html.ios-safari-landscape,
-html.ios-safari-landscape body {
-  position: relative;
-  inset: auto;
-  height: calc(100vh + 120px);
-  min-height: calc(100vh + 120px);
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-}
-
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: var(--text-main);
@@ -203,24 +192,97 @@ textarea {
   height: 40px;
 }
 
-.safari-bar-hint {
+.countdown-overlay {
   position: fixed;
-  bottom: max(10px, var(--sab));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 75;
-  padding: 8px 16px;
-  border-radius: var(--radius-pill);
-  background: rgba(9, 17, 34, 0.9);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  color: #bae6fd;
-  font-size: 11.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  touch-action: pan-y;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  inset: 0;
+  z-index: 115;
+  background: radial-gradient(circle at 50% 35%, rgba(15, 36, 68, 0.88) 0%, rgba(7, 13, 25, 0.95) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, var(--sat)) max(18px, var(--sar)) max(16px, var(--sab)) max(18px, var(--sal));
+}
+
+.countdown-card {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--bg-panel-top) 0%, var(--bg-panel-bot) 100%);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  text-align: left;
+}
+
+.countdown-ring {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  border: 3px solid var(--brand-aqua);
+  background: rgba(56, 189, 248, 0.14);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.countdown-number {
+  font-size: 38px;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.countdown-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.countdown-body h2 {
+  font-size: 19px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.countdown-ios-guide {
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  font-size: 12px;
+  line-height: 1.48;
+  color: #e0f2fe;
+}
+
+.countdown-ios-guide p + p {
+  margin-top: 5px;
+}
+
+.countdown-ios-guide strong {
+  color: #ffffff;
+}
+
+.countdown-ios-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--brand-aqua);
+  margin-bottom: 5px;
+}
+
+.countdown-skip-btn {
+  margin-top: 6px;
+  width: auto;
+  min-width: 140px;
 }
 
 /* 4. OBERE NAVIGATIONSLEISTE & SPARSCHWEIN-PILL */
@@ -350,33 +412,43 @@ body.is-playing .piggy-pill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: var(--radius-pill);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 800;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-muted);
 }
 
 .net-pill.is-online {
-  border-color: rgba(74, 222, 128, 0.35);
-  background: rgba(74, 222, 128, 0.1);
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(74, 222, 128, 0.13);
   color: #bbf7d0;
 }
 
 .net-pill.is-offline {
-  border-color: rgba(251, 113, 133, 0.4);
-  background: rgba(251, 113, 133, 0.12);
-  color: #fecdd3;
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.16);
+  color: #fecaca;
 }
 
 .net-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--text-muted);
   flex-shrink: 0;
+}
+
+.net-pill.is-online .net-dot {
+  background: #22c55e;
+  box-shadow: 0 0 9px rgba(34, 197, 94, 0.85);
+}
+
+.net-pill.is-offline .net-dot {
+  background: #ef4444;
+  box-shadow: 0 0 9px rgba(239, 68, 68, 0.85);
 }
 
 .social-popup {
@@ -850,6 +922,12 @@ body.is-playing .piggy-pill {
   border-color: rgba(255, 255, 255, 0.26);
 }
 
+.btn-secondary.is-active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #e0f2fe;
+}
+
 .btn-accent {
   background: linear-gradient(135deg, var(--brand-ocean), #2563eb);
   color: #ffffff;
@@ -1233,6 +1311,42 @@ body.is-playing .piggy-pill {
   color: var(--text-main);
 }
 
+/* Umschalt-Tabs (Bestenlisten & Admin) */
+.segmented-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.seg-tab {
+  height: 34px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.seg-tab:hover {
+  color: var(--text-main);
+}
+
+.seg-tab.is-active {
+  background: linear-gradient(135deg, var(--brand-ocean), #2563eb);
+  color: #ffffff;
+}
+
 /* Rangliste & Freunde */
 .lb-status-bar {
   display: flex;
@@ -1611,6 +1725,18 @@ body.is-playing .piggy-pill {
   gap: 8px;
 }
 
+.stats-grid-personal {
+  grid-template-columns: repeat(2, 1fr);
+  margin-bottom: 4px;
+}
+
+.admin-select-bar {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
 .admin-verify-list {
   display: flex;
   flex-direction: column;
@@ -1627,6 +1753,21 @@ body.is-playing .piggy-pill {
   background: var(--bg-surface);
   border: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.admin-verify-row:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+}
+
+.admin-row-check {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--danger);
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 .admin-code-chip {
@@ -1803,6 +1944,46 @@ body.is-playing .piggy-pill {
   .settings-footer {
     margin-top: 10px;
     padding-top: 9px;
+  }
+
+  .stats-grid-personal {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .countdown-card {
+    max-width: 540px;
+    padding: 16px 20px;
+    gap: 16px;
+  }
+
+  .countdown-ring {
+    width: 68px;
+    height: 68px;
+  }
+
+  .countdown-number {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 540px) {
+  .countdown-card {
+    flex-direction: column;
+    text-align: center;
+    padding: 20px 18px;
+    gap: 14px;
+  }
+
+  .countdown-ios-guide {
+    text-align: left;
+  }
+
+  .countdown-skip-btn {
+    width: 100%;
+  }
+
+  .admin-select-bar {
+    grid-template-columns: 1fr;
   }
 }
 
