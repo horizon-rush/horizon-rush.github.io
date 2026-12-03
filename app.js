@@ -29,6 +29,7 @@
   const BASE_SPEED = 435;
   const MAX_SPEED = 1350;
   const RAMP_METERS = 10000;
+  const BUBBLE_UNLOCK_METERS = 7000;
 
   const DEFAULT_ACTION_TEXT =
     "Herzlichen Glückwunsch zu deinem Run! Trage bei der Buchung deiner nächsten Trainerstunde deine persönliche Kontroll-ID im Feld „Sonstige Fragen“ ein. Nach Ende des Aktionszeitraums werten wir aus und erstatten deinen selbst erspielten Nachlass zurück.";
@@ -3669,12 +3670,12 @@
   }
 
   function spawnPowerup(x) {
-    const isMaxSpeed = meters >= RAMP_METERS;
+    const isBubbleUnlocked = meters >= BUBBLE_UNLOCK_METERS;
     const pool = ["turbo", "magnet"];
     if (!powerState.hasShield) pool.push("shield");
 
-    // 4. Fähigkeit (2×-Blase) erscheint exklusiv ab Maximalgeschwindigkeit (10.000 m+)
-    if (isMaxSpeed && powerState.bubbleTimer <= 0) {
+    // 4. Fähigkeit (2×-Blase) erscheint ab 7.000 m
+    if (isBubbleUnlocked && powerState.bubbleTimer <= 0) {
       pool.push("bubble2x", "bubble2x");
     }
 
@@ -3765,11 +3766,11 @@
     worldOffset += stepPx;
     meters += stepPx / 28;
 
-    // Ankündigung sobald Maximalgeschwindigkeit erreicht ist -> 2×-Blase aktiv!
-    if (!maxSpeedAnnounced && meters >= RAMP_METERS) {
+    // Ankündigung sobald die 2×-Blase ab 7.000 m freigeschaltet wird
+    if (!maxSpeedAnnounced && meters >= BUBBLE_UNLOCK_METERS) {
       maxSpeedAnnounced = true;
       SFX.bubblePowerup();
-      addFloatingText("MAX-TEMPO! 2×-BLASE FREIGESCHALTET!", width * 0.5, height * 0.23, "#ffd166");
+      addFloatingText("7.000 m! 2×-BLASE FREIGESCHALTET!", width * 0.5, height * 0.23, "#ffd166");
     }
 
     // Rivalen-Überholungen (nur echte Spieler)
@@ -5566,10 +5567,10 @@
       const fullLoot = `ETAPPEN-BEUTE: +${formatEuro(stageCents)} (UNGESICHERT)`;
       const shortLoot = `BEUTE: +${formatEuro(stageCents)}`;
       ctx.fillText(ctx.measureText(fullLoot).width <= freeWidth - 6 ? fullLoot : shortLoot, centerX, barY + 35);
-    } else if (meters >= RAMP_METERS) {
+    } else if (meters >= BUBBLE_UNLOCK_METERS) {
       ctx.fillStyle = "#2dd4bf";
       ctx.font = "800 10px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText("MAX-TEMPO · 2×-BLASE", centerX, barY + 35);
+      ctx.fillText("7.000 m+ · 2×-BLASE BEREIT", centerX, barY + 35);
     }
 
     ctx.textAlign = "left";
