@@ -63,6 +63,17 @@ body {
   background: var(--bg-deep);
 }
 
+html.ios-fs-scroll,
+html.ios-fs-scroll body {
+  position: relative;
+  inset: auto;
+  height: calc(100vh + 120px);
+  min-height: calc(100vh + 120px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: var(--text-main);
@@ -192,19 +203,6 @@ textarea {
   height: 40px;
 }
 
-.countdown-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 115;
-  background: radial-gradient(circle at 50% 35%, rgba(15, 36, 68, 0.88) 0%, rgba(7, 13, 25, 0.95) 100%);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: max(16px, var(--sat)) max(18px, var(--sar)) max(16px, var(--sab)) max(18px, var(--sal));
-}
-
 .countdown-card {
   width: 100%;
   max-width: 560px;
@@ -279,10 +277,98 @@ textarea {
   margin-bottom: 5px;
 }
 
-.countdown-skip-btn {
-  margin-top: 6px;
+.ios-fs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 115;
+  background: radial-gradient(circle at 50% 35%, rgba(15, 36, 68, 0.9) 0%, rgba(7, 13, 25, 0.96) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(12px, var(--sat)) max(18px, var(--sar)) max(12px, var(--sab)) max(18px, var(--sal));
+  touch-action: pan-y;
+}
+
+.ios-fs-card {
+  width: 100%;
+  max-width: 580px;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--bg-panel-top) 0%, var(--bg-panel-bot) 100%);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+  text-align: center;
+  touch-action: pan-y;
+}
+
+.ios-fs-card h2 {
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.ios-fs-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.ios-fs-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  text-align: left;
+  margin-bottom: 12px;
+}
+
+.ios-fs-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+
+.ios-fs-step {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand-aqua);
+  color: #061322;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ios-fs-opt-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 3px;
+}
+
+.ios-fs-option p {
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: #e0f2fe;
+}
+
+.ios-fs-option strong {
+  color: #ffffff;
+}
+
+.ios-fs-back-btn {
   width: auto;
-  min-width: 140px;
+  min-width: 160px;
+  height: 36px;
 }
 
 /* 4. OBERE NAVIGATIONSLEISTE & SPARSCHWEIN-PILL */
@@ -1950,35 +2036,29 @@ body.is-playing .piggy-pill {
     grid-template-columns: repeat(4, 1fr);
   }
 
-  .countdown-card {
-    max-width: 540px;
-    padding: 16px 20px;
-    gap: 16px;
+  .ios-fs-card {
+    padding: 14px 18px;
   }
 
-  .countdown-ring {
-    width: 68px;
-    height: 68px;
+  .ios-fs-card h2 {
+    font-size: 16px;
   }
 
-  .countdown-number {
-    font-size: 30px;
+  .ios-fs-sub {
+    margin-bottom: 9px;
+  }
+
+  .ios-fs-option {
+    padding: 9px 10px;
   }
 }
 
 @media (max-width: 540px) {
-  .countdown-card {
-    flex-direction: column;
-    text-align: center;
-    padding: 20px 18px;
-    gap: 14px;
+  .ios-fs-options {
+    grid-template-columns: 1fr;
   }
 
-  .countdown-ios-guide {
-    text-align: left;
-  }
-
-  .countdown-skip-btn {
+  .ios-fs-back-btn {
     width: 100%;
   }
 
