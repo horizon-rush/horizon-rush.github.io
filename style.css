@@ -945,7 +945,6 @@ body.is-playing .piggy-pill {
 /* 16px Schriftgröße verhindert automatischen iOS-Safari-Zoom beim Tippen */
 .text-input,
 .text-area {
-  flex: 1;
   min-width: 0;
   width: 100%;
   padding: 0 13px;
@@ -959,14 +958,20 @@ body.is-playing .piggy-pill {
   transition: border-color 0.15s ease;
 }
 
+.name-row .text-input,
+.friend-add-row .text-input {
+  flex: 1;
+}
+
 .text-input {
   height: 42px;
 }
 
 .text-area {
-  min-height: 74px;
-  padding: 10px 13px;
-  line-height: 1.4;
+  min-height: 112px;
+  padding: 11px 13px;
+  font-weight: 500;
+  line-height: 1.45;
   resize: vertical;
 }
 
@@ -1045,10 +1050,9 @@ body.is-playing .piggy-pill {
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  padding-right: 2px;
+  padding-right: 6px;
   flex: 1 1 auto;
   min-height: 0;
-  max-height: 58dvh;
 }
 
 .modal-scroll::-webkit-scrollbar {
