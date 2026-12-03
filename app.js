@@ -67,6 +67,7 @@
   const spectateBar = document.getElementById("spectate-bar");
   const spectateLabel = document.getElementById("spectate-label");
   const exitSpectateBtn = document.getElementById("exit-spectate-btn");
+  const topBarEl = document.querySelector(".top-bar");
 
   const overlay = document.getElementById("overlay");
   const startPanel = document.getElementById("start-panel");
