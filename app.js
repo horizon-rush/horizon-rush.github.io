@@ -52,10 +52,8 @@
   const rotatePrompt = document.getElementById("rotate-prompt");
   const rotateBackBtn = document.getElementById("rotate-back-btn");
   const iosPwaTip = document.getElementById("ios-pwa-tip");
-  const rotateCountdown = document.getElementById("rotate-countdown");
-  const countdownNumberEl = document.getElementById("countdown-number");
-  const countdownIosGuide = document.getElementById("countdown-ios-guide");
-  const countdownSkipBtn = document.getElementById("countdown-skip-btn");
+  const iosFullscreenPrompt = document.getElementById("ios-fullscreen-prompt");
+  const iosFsBackBtn = document.getElementById("ios-fs-back-btn");
 
   const openAdminTopBtn = document.getElementById("open-admin-top");
   const piggyPill = document.getElementById("piggy-pill");
@@ -2351,41 +2349,70 @@
   );
 
   let pendingPlayAfterRotate = false;
-  let countdownActive = false;
-  let countdownMode = "start";
-  let countdownSeconds = 5;
-  let countdownTimer = null;
+  let waitingForIOSFullscreen = false;
+  let iosFsMode = "start";
+  let iosFsPollTimer = null;
 
-  if (fullscreenBtn && (!canUseFullscreenAPI || isIPhone)) {
+  if (fullscreenBtn && (!canUseFullscreenAPI || isIOSDevice)) {
     setHidden(fullscreenBtn, true);
   }
   if (iosPwaTip && isIOSDevice && !isStandalonePWA) {
     setHidden(iosPwaTip, false);
   }
 
-  function isMobilePortrait() {
-    const isCoarse = Boolean(
+  function isCoarseMobile() {
+    return Boolean(
       (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
       (navigator.maxTouchPoints > 0 && Math.min(window.screen.width, window.screen.height) <= 960)
     );
+  }
+
+  function isMobilePortrait() {
     const vv = window.visualViewport;
     const vw = vv ? vv.width : window.innerWidth;
     const vh = vv ? vv.height : window.innerHeight;
-    return Boolean(isCoarse && vh > vw && Math.min(vw, vh) <= 960);
+    return Boolean(isCoarseMobile() && vh > vw && Math.min(vw, vh) <= 960);
   }
 
-  function cancelRotateCountdown() {
-    if (countdownTimer) {
-      clearInterval(countdownTimer);
-      countdownTimer = null;
+  function isIOSFullscreenNow() {
+    if (!isIOSDevice || isStandalonePWA) return true;
+    const vv = window.visualViewport;
+    const vw = Math.round(vv ? vv.width : window.innerWidth);
+    const vh = Math.round(vv ? vv.height : window.innerHeight);
+    const shortEdge = Math.min(window.screen.width || 0, window.screen.height || 0);
+    const longEdge = Math.max(window.screen.width || 0, window.screen.height || 0);
+    if (!shortEdge) return true;
+    if (!isIPhone && longEdge > 0 && vw < longEdge - 120) return true;
+    const tolerance = isIPhone ? 32 : 44;
+    return vh >= shortEdge - tolerance;
+  }
+
+  function updateIOSScrollMode(mobilePortrait) {
+    if (!isIOSDevice || isStandalonePWA) {
+      document.documentElement.classList.remove("ios-fs-scroll");
+      return;
     }
-    countdownActive = false;
-    setHidden(rotateCountdown, true);
+    if (mobilePortrait) {
+      document.documentElement.classList.remove("ios-fs-scroll");
+      try { window.scrollTo(0, 0); } catch (_) {}
+      return;
+    }
+    const keepForScrolledBar = (gameState === STATE.PLAYING || gameState === STATE.GAMEOVER) && window.scrollY > 4;
+    document.documentElement.classList.toggle("ios-fs-scroll", Boolean(waitingForIOSFullscreen || keepForScrolledBar));
   }
 
-  function finishRotateCountdown() {
-    const mode = countdownMode;
-    cancelRotateCountdown();
+  function stopIOSFullscreenGate() {
+    if (iosFsPollTimer) {
+      clearInterval(iosFsPollTimer);
+      iosFsPollTimer = null;
+    }
+    waitingForIOSFullscreen = false;
+    setHidden(iosFullscreenPrompt, true);
+  }
+
+  function completeIOSFullscreenGate() {
+    const mode = iosFsMode;
+    stopIOSFullscreenGate();
     if (isMobilePortrait()) {
       pendingPlayAfterRotate = mode === "start";
       applyViewportLayout();
@@ -2395,8 +2422,265 @@
       resetGame();
     } else if (mode === "resume" && gameState === STATE.PLAYING) {
       powerState.graceTimer = Math.max(powerState.graceTimer, 0.85);
+      updateIOSScrollMode(false);
       updateMusicVolume();
     }
+  }
+
+  function startIOSFullscreenGate(mode = "start") {
+    if (isIOSFullscreenNow()) {
+      iosFsMode = mode;
+      completeIOSFullscreenGate();
+      return;
+    }
+    stopIOSFullscreenGate();
+    waitingForIOSFullscreen = true;
+    iosFsMode = mode;
+    updateIOSScrollMode(false);
+    setHidden(iosFullscreenPrompt, false);
+
+    iosFsPollTimer = setInterval(() => {
+      if (!waitingForIOSFullscreen) {
+        stopIOSFullscreenGate();
+        return;
+      }
+      if (!isMobilePortrait() && isIOSFullscreenNow()) {
+        completeIOSFullscreenGate();
+      }
+    }, 250);
+  }
+
+  function applyViewportLayout() {
+    const vv = window.visualViewport;
+    const vw = Math.round(vv ? vv.width : window.innerWidth);
+    const vh = Math.round(vv ? vv.height : window.innerHeight);
+
+    const mobilePortrait = isMobilePortrait();
+    const wasBlocked = isPortraitBlocked;
+    isPortraitBlocked = Boolean(mobilePortrait && (gameState === STATE.PLAYING || pendingPlayAfterRotate || waitingForIOSFullscreen));
+    setHidden(rotatePrompt, !isPortraitBlocked);
+
+    if (isPortraitBlocked) {
+      if (waitingForIOSFullscreen) {
+        if (iosFsMode === "start") pendingPlayAfterRotate = true;
+        stopIOSFullscreenGate();
+      }
+      player.holdingJump = false;
+    }
+
+    if (waitingForIOSFullscreen && !mobilePortrait && isIOSFullscreenNow()) {
+      completeIOSFullscreenGate();
+      return;
+    }
+
+    updateIOSScrollMode(mobilePortrait);
+    updateMusicVolume();
+    readSafeInsets();
+
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    width = vw;
+    height = vh;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    groundY = Math.round(height * 0.78);
+    player.x = Math.max(76 + safeInsets.left, Math.min(195 + safeInsets.left, width * 0.16));
+
+    if (player.grounded || gameState === STATE.START) {
+      player.y = groundY;
+    }
+
+    if (stars.length === 0) {
+      for (let i = 0; i < 105; i++) {
+        stars.push({
+          x: Math.random(),
+          y: Math.random() * 0.72,
+          r: Math.random() * 1.6 + 0.4,
+          twinkle: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    if (!mobilePortrait && pendingPlayAfterRotate) {
+      pendingPlayAfterRotate = false;
+      if (isIOSDevice && !isStandalonePWA && !isIOSFullscreenNow()) {
+        startIOSFullscreenGate("start");
+      } else {
+        setTimeout(() => resetGame(), 60);
+      }
+    } else if (!mobilePortrait && wasBlocked && gameState === STATE.PLAYING) {
+      if (isIOSDevice && !isStandalonePWA && !isIOSFullscreenNow()) {
+        startIOSFullscreenGate("resume");
+      } else {
+        powerState.graceTimer = Math.max(powerState.graceTimer, 0.85);
+      }
+    }
+  }
+
+  function resize() {
+    applyViewportLayout();
+  }
+
+  window.addEventListener("resize", resize);
+  window.addEventListener("scroll", () => {
+    if (waitingForIOSFullscreen && !isMobilePortrait() && isIOSFullscreenNow()) {
+      completeIOSFullscreenGate();
+    }
+  }, { passive: true });
+  window.addEventListener("orientationchange", () => {
+    setTimeout(resize, 180);
+  });
+  document.addEventListener("fullscreenchange", () => setTimeout(resize, 60));
+  document.addEventListener("webkitfullscreenchange", () => setTimeout(resize, 60));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", resize);
+  }
+  resize();
+
+  function initRibbon() {
+    player.ribbonPoints = [];
+    for (let i = 0; i < 8; i++) {
+      player.ribbonPoints.push({ x: player.x - i * 6, y: player.y - 36 });
+    }
+  }
+  initRibbon();
+
+  function requestNativeFullscreen(lockLandscape = false) {
+    if (!canUseFullscreenAPI || isIOSDevice) return;
+    const el = document.documentElement;
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+
+    const tryLock = () => {
+      if (lockLandscape && screen.orientation && typeof screen.orientation.lock === "function") {
+        screen.orientation.lock("landscape").catch(() => {});
+      }
+    };
+
+    if (isFs) {
+      tryLock();
+      return;
+    }
+
+    try {
+      if (el.requestFullscreen) {
+        const p = el.requestFullscreen({ navigationUI: "hide" });
+        if (p && typeof p.then === "function") {
+          p.then(tryLock).catch(() => {
+            const p2 = el.requestFullscreen();
+            if (p2 && typeof p2.then === "function") p2.then(tryLock).catch(() => {});
+          });
+        }
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+        tryLock();
+      }
+    } catch (_) {}
+  }
+
+  async function toggleFullscreen() {
+    initAudio();
+    SFX.uiClick();
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    try {
+      if (isFs) {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else {
+        requestNativeFullscreen(isCoarseMobile());
+      }
+    } catch (_) {
+      showToast("Vollbild wird von diesem Browser gerade blockiert.");
+    }
+  }
+
+  function resetGame() {
+    if (isMobilePortrait()) {
+      pendingPlayAfterRotate = true;
+      applyViewportLayout();
+      return;
+    }
+    if (isIOSDevice && !isStandalonePWA && !isIOSFullscreenNow()) {
+      startIOSFullscreenGate("start");
+      return;
+    }
+
+    pendingPlayAfterRotate = false;
+    stopIOSFullscreenGate();
+    stopSpectating(true);
+    applyViewportLayout();
+    if (activeChallenge) activeChallenge.beatenThisRun = false;
+
+    runIsOnline = Boolean(navigator.onLine && sb && cloudConnected && !isDefaultName(saveData.playerName));
+    runStartedAtMs = Date.now();
+
+    gameState = STATE.PLAYING;
+    document.body.classList.add("is-playing");
+    setHidden(overlay, true);
+    setHidden(rewardModal, true);
+    setHidden(leaderboardModal, true);
+    setHidden(settingsModal, true);
+    setHidden(friendsModal, true);
+    setHidden(adminModal, true);
+
+    if (runIsOnline) {
+      startHostBroadcastChannel();
+      updateOnlinePresence(true);
+      startCloudRunSession();
+    } else {
+      currentRunSession = {
+        id: null,
+        startedAtMs: runStartedAtMs,
+        campaignActiveAtStart: false,
+        normalCoins: 0,
+        doubleCoins: 0
+      };
+    }
+
+    // Jeder Run beginnt frisch bei 0 m und 0,00 €
+    meters = 0;
+    securedCents = 0;
+    stageCents = 0;
+    coinStreak = 0;
+    obstaclesCleared = 0;
+    milestonesReached = 0;
+    nextMilestone = STAGE_STEP_METERS;
+    lastBiomeIndex = 0;
+    maxSpeedAnnounced = false;
+    hudPulse = 0;
+
+    updatePiggyHUD(0, false);
+
+    powerState.turboTimer = 0;
+    powerState.magnetTimer = 0;
+    powerState.bubbleTimer = 0;
+    powerState.hasShield = false;
+    powerState.graceTimer = 0;
+
+    speed = BASE_SPEED;
+    worldOffset = 0;
+    obstacles = [];
+    lastObstacleType = null;
+    coins = [];
+    powerups = [];
+    nextPowerupMeters = 320;
+    shockwaves = [];
+    particles = [];
+    floatingTexts = [];
+    spaceComets = [];
+    nextSpawnDist = 380;
+
+    player.y = groundY;
+    player.vy = 0;
+    player.grounded = true;
+    player.holdingJump = false;
+    player.airTime = 0;
+    player.scaleX = 1;
+    player.scaleY = 1;
+    initRibbon();
+    prepareRunRivals();
+    updateMusicVolume();
+  }
   }
 
   function startRotateCountdown(mode = "start") {
@@ -3384,23 +3668,40 @@
     });
   }
 
+  function returnToStartMenuFromGate() {
+    initAudio();
+    SFX.uiClick();
+    pendingPlayAfterRotate = false;
+    stopIOSFullscreenGate();
+    if (gameState === STATE.PLAYING) {
+      gameState = STATE.START;
+      document.body.classList.remove("is-playing");
+      updateOnlinePresence(false);
+      updatePiggyHUD(getActivePiggyCents(), false);
+      setHidden(startPanel, false);
+      setHidden(gameoverPanel, true);
+      setHidden(overlay, false);
+    }
+    applyViewportLayout();
+  }
+
   if (rotateBackBtn) {
     rotateBackBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      initAudio();
-      SFX.uiClick();
-      pendingPlayAfterRotate = false;
-      cancelRotateCountdown();
-      if (gameState === STATE.PLAYING) {
-        gameState = STATE.START;
-        document.body.classList.remove("is-playing");
-        updateOnlinePresence(false);
-        updatePiggyHUD(getActivePiggyCents(), false);
-        setHidden(startPanel, false);
-        setHidden(gameoverPanel, true);
-        setHidden(overlay, false);
-      }
-      applyViewportLayout();
+      returnToStartMenuFromGate();
+    });
+  }
+
+  if (iosFsBackBtn) {
+    iosFsBackBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      returnToStartMenuFromGate();
+    });
+  }
+
+  if (rotatePrompt) {
+    rotatePrompt.addEventListener("click", () => {
+      requestNativeFullscreen(true);
     });
   }
 
@@ -3473,10 +3774,20 @@
     stopSpectating(false);
   });
 
+  function canRequestFullscreenOnStart() {
+    const isCurrentlyOnline = Boolean(navigator.onLine && sb && cloudConnected);
+    if (!isCurrentlyOnline) return true;
+    if (!isDefaultName(saveData.playerName)) return true;
+    const typedStart = sanitizeName(startNameInput ? startNameInput.value : "");
+    const typedSettings = sanitizeName(playerNameInput ? playerNameInput.value : "");
+    return Boolean(typedStart || typedSettings);
+  }
+
   document.getElementById("start-btn").addEventListener("click", (e) => {
     e.stopPropagation();
     initAudio();
     SFX.uiClick();
+    if (canRequestFullscreenOnStart()) requestNativeFullscreen(isCoarseMobile());
     tryStartGame();
   });
 
@@ -3485,6 +3796,7 @@
     if (performance.now() < gameOverLockUntil) return;
     initAudio();
     SFX.uiClick();
+    if (canRequestFullscreenOnStart()) requestNativeFullscreen(isCoarseMobile());
     tryStartGame();
   });
 
@@ -3515,16 +3827,6 @@
       if (typed && typed !== saveData.playerName) savePlayerName(playerNameInput, false);
     });
   });
-
-  // Countdown direkt starten (optionaler Skip-Button)
-  if (countdownSkipBtn) {
-    countdownSkipBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      initAudio();
-      SFX.uiClick();
-      finishRotateCountdown();
-    });
-  }
 
   // Bestenlisten-Tabs (Allgemein / Aktion)
   if (lbTabGeneralBtn) {
@@ -3921,7 +4223,7 @@
   }
 
   function triggerJumpPress() {
-    if (isPortraitBlocked || countdownActive || anyModalOpen()) return;
+    if (isPortraitBlocked || waitingForIOSFullscreen || anyModalOpen()) return;
     initAudio();
     if (gameState !== STATE.PLAYING) return;
     player.jumpBufferTimer = 0.11;
@@ -3962,7 +4264,7 @@
 
     if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Enter") {
       e.preventDefault();
-      if (gameState !== STATE.PLAYING && !anyModalOpen() && !isPortraitBlocked && !countdownActive) {
+      if (gameState !== STATE.PLAYING && !anyModalOpen() && !isPortraitBlocked && !waitingForIOSFullscreen) {
         if (performance.now() >= gameOverLockUntil) {
           initAudio();
           tryStartGame();
@@ -3982,7 +4284,7 @@
   canvas.addEventListener("touchstart", (e) => {
     e.preventDefault();
     if (spectating.active) return;
-    if (gameState === STATE.PLAYING) requestNativeFullscreen();
+    if (gameState === STATE.PLAYING) requestNativeFullscreen(isCoarseMobile());
     triggerJumpPress();
   }, { passive: false });
 
@@ -4142,7 +4444,7 @@
   // 11. UPDATE-SCHLEIFE
   // ==========================================
   function update(dt) {
-    if (isPortraitBlocked || countdownActive || anyModalOpen()) return;
+    if (isPortraitBlocked || waitingForIOSFullscreen || anyModalOpen()) return;
 
     if (shakeTime > 0) shakeTime -= dt;
     if (hudPulse > 0) hudPulse = Math.max(0, hudPulse - dt * 2.2);
