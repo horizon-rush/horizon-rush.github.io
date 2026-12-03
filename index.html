@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self' https://zaemooqoutyugaamifoa.supabase.co wss://zaemooqoutyugaamifoa.supabase.co; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests;" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#080b14" />
+  <meta name="theme-color" content="#070d19" />
   <meta name="apple-mobile-web-app-title" content="HORIZON" />
   <link rel="manifest" href="manifest.json" />
-  <title>HORIZON</title>
+  <title>HORIZON – Hoch hinaus | LP SWIM</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <canvas id="game"></canvas>
+  <canvas id="game" aria-label="HORIZON Spielfeld"></canvas>
 
-  <div id="rotate-prompt" class="rotate-overlay hidden" role="dialog" aria-modal="true" aria-label="Querformat erforderlich">
+  <!-- Querformat-Hinweis für Mobilgeräte -->
+  <div id="rotate-prompt" class="rotate-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Querformat erforderlich">
     <div class="rotate-card">
       <div class="rotate-graphic" aria-hidden="true">
         <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -28,34 +31,43 @@
       <p>Drehe dein Handy zur Seite, um <strong>HORIZON</strong> in voller Pracht zu spielen.</p>
       <div class="rotate-tips">
         <span>💡 Dreht sich nichts? Deaktiviere kurz die <strong>Ausrichtungssperre</strong> in den Schnelleinstellungen.</span>
-        <span id="ios-pwa-tip" class="hidden">✨ Safari-Tipp: Im Querformat kurz nach oben wischen blendet die Leiste aus – über <strong>Teilen → Zum Home-Bildschirm</strong> startet HORIZON dauerhaft im Vollbild.</span>
+        <span id="ios-pwa-tip" class="is-hidden">✨ Safari-Tipp: Im Querformat kurz nach oben wischen blendet die Leiste aus – über <strong>Teilen → Zum Home-Bildschirm</strong> startet HORIZON dauerhaft im Vollbild.</span>
       </div>
       <button id="rotate-back-btn" type="button" class="btn btn-secondary rotate-back-btn">Zurück zum Menü</button>
     </div>
   </div>
 
-  <div id="safari-bar-hint" class="safari-bar-hint hidden">
+  <div id="safari-bar-hint" class="safari-bar-hint is-hidden">
     ⬆️ Kurz nach oben wischen, um die Safari-Leiste auszublenden
   </div>
 
-  <div id="social-popup" class="social-popup hidden" role="status" aria-live="polite">
+  <!-- Live-Benachrichtigungen & Zuschauermodus -->
+  <div id="social-popup" class="social-popup is-hidden" role="status" aria-live="polite">
     <span class="social-popup-dot"></span>
     <span id="social-popup-text" class="social-popup-text"></span>
     <div id="social-popup-actions" class="social-popup-actions"></div>
   </div>
 
-  <div id="spectate-bar" class="spectate-bar hidden">
+  <div id="spectate-bar" class="spectate-bar is-hidden">
     <span class="live-dot"></span>
     <span id="spectate-label">LIVE</span>
     <button id="exit-spectate-btn" type="button" class="spectate-exit-btn">Beenden</button>
   </div>
 
+  <!-- Obere Leiste: Sparschwein (€) & Schnellzugriff -->
   <div class="top-bar">
-    <div class="coin-pill" id="coin-pill" title="Gesammelte Münzen">
-      <span class="coin-dot"></span>
-      <span id="coin-count">0</span>
-    </div>
-    <button id="fullscreen-btn" class="icon-btn" aria-label="Vollbild" title="Vollbild umschalten">
+    <button id="piggy-pill" type="button" class="piggy-pill" aria-label="Sparschwein und LP-SWIM Belohnungen öffnen" title="Sparschwein &amp; LP-SWIM Rabatt">
+      <span class="piggy-icon" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"></path>
+          <path d="M2 9v1c0 1.1.9 2 2 2h1"></path>
+          <path d="M16 11h.01"></path>
+        </svg>
+      </span>
+      <span id="piggy-amount" class="piggy-value">0,00 €</span>
+    </button>
+
+    <button id="fullscreen-btn" type="button" class="icon-btn" aria-label="Vollbild" title="Vollbild umschalten">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="15 3 21 3 21 9"></polyline>
         <polyline points="9 21 3 21 3 15"></polyline>
@@ -63,7 +75,8 @@
         <line x1="3" y1="21" x2="10" y2="14"></line>
       </svg>
     </button>
-    <button id="open-leaderboard-top" class="icon-btn" aria-label="Bestenliste" title="Bestenliste">
+
+    <button id="open-leaderboard-top" type="button" class="icon-btn" aria-label="Bestenliste" title="Bestenliste">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
         <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
@@ -73,16 +86,18 @@
         <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
       </svg>
     </button>
-    <button id="open-friends-top" class="icon-btn has-badge-host" aria-label="Freunde & Kontakte" title="Freunde & Live-Ansicht">
+
+    <button id="open-friends-top" type="button" class="icon-btn has-badge-host" aria-label="Freunde &amp; Kontakte" title="Freunde &amp; Live-Ansicht">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
         <circle cx="9" cy="7" r="4"></circle>
         <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
         <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
       </svg>
-      <span id="friends-badge" class="icon-badge hidden">0</span>
+      <span id="friends-badge" class="icon-badge is-hidden">0</span>
     </button>
-    <button id="open-settings-top" class="icon-btn" aria-label="Einstellungen" title="Ton & Profil">
+
+    <button id="open-settings-top" type="button" class="icon-btn" aria-label="Einstellungen" title="Ton, Profil &amp; Regeln">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"></circle>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
@@ -90,11 +105,13 @@
     </button>
   </div>
 
+  <!-- Start- & Game-Over-Overlay -->
   <div id="overlay" class="overlay">
     <div class="panel panel-start" id="start-panel">
       <div class="panel-main">
-        <div class="eyebrow">VOM DORF BIS INS WELTALL</div>
+        <div class="eyebrow">LP SWIM · HOCH HINAUS</div>
         <h1 class="title">HORIZON</h1>
+        <p class="subtitle">1 Münze = 1 Cent · Alle 500 m sichern · Dein bester Lauf zählt</p>
 
         <div class="controls-pills">
           <span class="pill">Kurz tippen · flach</span>
@@ -102,20 +119,23 @@
           <span class="pill">Flug-Hindernisse · drunter durch</span>
         </div>
 
-        <div id="rank-pill" class="rank-pill hidden"></div>
-        <div id="challenge-banner" class="challenge-banner hidden"></div>
+        <div id="rank-pill" class="rank-pill is-hidden"></div>
+        <div id="campaign-banner" class="campaign-banner is-hidden"></div>
+        <div id="challenge-banner" class="challenge-banner is-hidden"></div>
       </div>
 
       <div class="panel-side">
         <div class="actions">
           <button id="start-btn" type="button" class="btn btn-primary">SPIELEN</button>
           <div class="btn-row">
-            <button id="open-shop-start" type="button" class="btn btn-secondary">Ausrüstung</button>
+            <button id="open-reward-start" type="button" class="btn btn-secondary">Sparschwein</button>
             <button id="open-lb-start" type="button" class="btn btn-secondary">Rangliste</button>
           </div>
-          <button id="open-set-start" type="button" class="btn btn-ghost">Ton &amp; Spielername</button>
+          <button id="open-set-start" type="button" class="btn btn-ghost">Ton, Profil &amp; Regeln</button>
         </div>
         <div class="credit-footer">
+          <a href="https://lp-swim.github.io/" target="_blank" rel="noopener noreferrer">LP SWIM</a>
+          <span aria-hidden="true">·</span>
           <a href="impressum.html">Impressum</a>
           <span aria-hidden="true">·</span>
           <a href="datenschutz.html">Datenschutz</a>
@@ -123,23 +143,21 @@
       </div>
     </div>
 
-    <div class="panel panel-gameover hidden" id="gameover-panel">
+    <div class="panel panel-gameover is-hidden" id="gameover-panel">
       <div class="panel-main">
-        <div class="eyebrow" id="go-badge">DORF &amp; BAUERNHOF</div>
+        <div class="eyebrow" id="go-badge">FREIBAD &amp; BECKENRAND</div>
         <h2 class="score-big" id="go-score">0 m</h2>
         <p class="score-sub" id="go-record-diff">Noch 0 m bis zum Rekord</p>
 
         <div class="journey-box">
           <div class="journey-labels">
-            <span>Dorf</span>
-            <span>Stadt</span>
+            <span>Freibad</span>
             <span>Küste</span>
+            <span>Hafen</span>
             <span>Berge</span>
-            <span>All</span>
+            <span>Horizont</span>
           </div>
-          <div class="journey-track">
-            <div class="journey-fill" id="journey-fill"></div>
-          </div>
+          <progress id="journey-progress" class="journey-progress" value="0" max="10000"></progress>
         </div>
       </div>
 
@@ -147,22 +165,22 @@
         <div class="stats-grid">
           <div class="stat-box">
             <span class="stat-label">GESAMMELT</span>
-            <span class="stat-value" id="stat-collected">0</span>
+            <span class="stat-value" id="stat-collected">0,00 €</span>
           </div>
           <div class="stat-box">
-            <span class="stat-label">ABGEZOGEN</span>
-            <span class="stat-value lost" id="stat-lost">0</span>
+            <span class="stat-label">VERFALLEN</span>
+            <span class="stat-value lost" id="stat-lost">0,00 €</span>
           </div>
           <div class="stat-box">
             <span class="stat-label">GESICHERT</span>
-            <span class="stat-value gold" id="stat-secured">+0</span>
+            <span class="stat-value secured" id="stat-secured">0,00 €</span>
           </div>
           <div class="stat-box">
-            <span class="stat-label">HIGHSCORE</span>
-            <span class="stat-value" id="stat-best">0 m</span>
+            <span class="stat-label">BEST-RUN</span>
+            <span class="stat-value gold" id="stat-best">0 m</span>
           </div>
           <div class="stat-box">
-            <span class="stat-label">ETAPPEN</span>
+            <span class="stat-label">500M-ETAPPEN</span>
             <span class="stat-value" id="stat-milestones">0</span>
           </div>
           <div class="stat-box">
@@ -175,41 +193,79 @@
           <button id="restart-btn" type="button" class="btn btn-primary">NOCHMAL SPIELEN</button>
           <div class="btn-row">
             <button id="share-challenge-btn" type="button" class="btn btn-accent">Herausfordern</button>
-            <button id="open-shop-go" type="button" class="btn btn-secondary">Ausrüstung</button>
+            <button id="open-reward-go" type="button" class="btn btn-secondary">Sparschwein</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="shop-modal" class="overlay modal-backdrop hidden">
-    <div class="panel modal-panel">
+  <!-- Modal: Sparschwein & LP-SWIM Rabatt -->
+  <div id="reward-modal" class="overlay modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="reward-modal-title">
+    <div class="panel modal-panel modal-narrow">
       <div class="modal-header">
         <div>
-          <h3>AUSRÜSTUNG</h3>
-          <p class="modal-sub">Schalte Figuren, Farben und Schweife mit deinen Münzen frei.</p>
+          <h3 id="reward-modal-title">SPARSCHWEIN &amp; LP SWIM</h3>
+          <p class="modal-sub">Jeder Lauf startet bei 0,00 €. Dein stärkstes gesichertes Einzelergebnis zählt – ungedeckelt.</p>
         </div>
-        <button id="close-shop" type="button" class="close-btn" aria-label="Schließen">✕</button>
-      </div>
-
-      <div class="shop-tabs">
-        <button type="button" class="tab-btn active" data-tab="characters">Figur</button>
-        <button type="button" class="tab-btn" data-tab="colors">Farbe</button>
-        <button type="button" class="tab-btn" data-tab="trails">Schweif</button>
+        <button id="close-reward" type="button" class="close-btn" aria-label="Schließen">✕</button>
       </div>
 
       <div class="modal-scroll">
-        <div class="grid" id="shop-grid"></div>
+        <div class="reward-hero">
+          <div>
+            <div class="reward-eyebrow">DEIN BEST-RUN SPARSCHWEIN</div>
+            <div class="reward-amount" id="reward-amount">0,00 €</div>
+            <div class="reward-meta" id="reward-meta">Dein bester Einzellauf: 0 m · Ungedeckelt</div>
+          </div>
+          <div class="reward-badge-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"></path>
+              <path d="M2 9v1c0 1.1.9 2 2 2h1"></path>
+              <path d="M16 11h.01"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div id="campaign-card" class="campaign-card is-hidden">
+          <div class="campaign-head">
+            <span class="campaign-title" id="campaign-title">LP-SWIM Aktions-Challenge</span>
+            <span class="campaign-pill" id="campaign-pill">10 % RABATT</span>
+          </div>
+          <p class="campaign-desc" id="campaign-desc"></p>
+          <progress id="campaign-progress" class="campaign-progress" value="0" max="10000"></progress>
+        </div>
+
+        <div id="voucher-box" class="voucher-box is-hidden">
+          <div class="voucher-label">DEIN VERIFIZIERTER LP-SWIM CODE</div>
+          <div class="voucher-code" id="voucher-code"></div>
+          <div class="voucher-note" id="voucher-note"></div>
+          <div class="actions">
+            <button id="copy-voucher-btn" type="button" class="btn btn-secondary btn-compact">Code kopieren</button>
+          </div>
+        </div>
+
+        <p class="reward-hint">
+          Sichere mindestens <strong>1,00 €</strong> in einem Lauf oder knacke das aktuelle Aktionsziel, um deinen persönlichen Einmal-Code serverseitig bestätigen zu lassen.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <div class="actions">
+          <button id="claim-voucher-btn" type="button" class="btn btn-lp">Gutscheincode anfordern</button>
+          <a id="lp-booking-link" class="btn btn-secondary" href="https://calendly.com/lp-swim" target="_blank" rel="noopener noreferrer">Termin bei LP SWIM buchen</a>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="leaderboard-modal" class="overlay modal-backdrop hidden">
+  <!-- Modal: Bestenliste (1 Eintrag pro Spieler) -->
+  <div id="leaderboard-modal" class="overlay modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="lb-modal-title">
     <div class="panel modal-panel">
       <div class="modal-header">
         <div>
-          <h3>BESTENLISTE</h3>
-          <p class="modal-sub">Alle Rivalen erscheinen als Markierung direkt auf der Straße.</p>
+          <h3 id="lb-modal-title">BESTENLISTE</h3>
+          <p class="modal-sub">Pro Spieler zählt immer der beste Einzellauf. Alle Rivalen stehen als Markierung auf der Strecke.</p>
         </div>
         <button id="close-leaderboard" type="button" class="close-btn" aria-label="Schließen">✕</button>
       </div>
@@ -220,7 +276,7 @@
 
       <div class="modal-footer">
         <div class="friend-add-row">
-          <input id="friend-code-input" type="text" placeholder="Freundes-Code (z. B. Max:1450)" autocomplete="off" spellcheck="false" />
+          <input id="friend-code-input" class="text-input" type="text" placeholder="Freundes-Code (z. B. Max:1500)" autocomplete="off" spellcheck="false" />
           <button id="add-friend-btn" type="button" class="btn btn-secondary btn-compact">Hinzufügen</button>
         </div>
         <button id="share-lb-btn" type="button" class="btn btn-accent">Freund per Link herausfordern</button>
@@ -228,12 +284,43 @@
     </div>
   </div>
 
-  <div id="settings-modal" class="overlay modal-backdrop hidden">
+  <!-- Modal: Freunde & Live-Zuschauen -->
+  <div id="friends-modal" class="overlay modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="friends-modal-title">
+    <div class="panel modal-panel">
+      <div class="modal-header">
+        <div>
+          <h3 id="friends-modal-title">FREUNDE &amp; LIVE</h3>
+          <p class="modal-sub" id="friends-status-sub">Füge Freunde per Username hinzu und schaue live zu.</p>
+        </div>
+        <button id="close-friends" type="button" class="close-btn" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="friend-add-row">
+        <input id="online-friend-input" class="text-input" type="text" maxlength="14" placeholder="Username eingeben (z. B. Kim)" autocomplete="off" spellcheck="false" />
+        <button id="send-friend-req-btn" type="button" class="btn btn-accent btn-compact">Anfrage senden</button>
+      </div>
+
+      <div class="modal-scroll">
+        <div id="friend-requests-section" class="friends-section is-hidden">
+          <div class="section-mini-title">OFFENE ANFRAGEN</div>
+          <div id="friend-requests-list" class="lb-list"></div>
+        </div>
+
+        <div class="friends-section">
+          <div class="section-mini-title">DEINE FREUNDE</div>
+          <div id="friends-list" class="lb-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Einstellungen & Regeln -->
+  <div id="settings-modal" class="overlay modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
     <div class="panel modal-panel modal-narrow">
       <div class="modal-header">
         <div>
-          <h3>EINSTELLUNGEN</h3>
-          <p class="modal-sub">Audio und Spielername für die Bestenliste.</p>
+          <h3 id="settings-modal-title">EINSTELLUNGEN &amp; REGELN</h3>
+          <p class="modal-sub">Audio und eindeutiger Spielername für die Bestenliste.</p>
         </div>
         <button id="close-settings" type="button" class="close-btn" aria-label="Schließen">✕</button>
       </div>
@@ -255,7 +342,7 @@
             <div class="volume-head">
               <div class="setting-info">
                 <div class="setting-title">Sound- &amp; Menü-Effekte</div>
-                <div class="setting-sub">Sprünge, Münzen, Klicks und Power-Ups</div>
+                <div class="setting-sub">Sprünge, Cent-Münzen, Klicks und Fähigkeiten</div>
               </div>
               <span id="sfx-vol-label" class="vol-badge">50%</span>
             </div>
@@ -265,34 +352,25 @@
           <div class="setting-row column">
             <label for="player-name-input" class="setting-title">Spielername (Username)</label>
             <div class="name-row">
-              <input id="player-name-input" type="text" maxlength="14" placeholder="z. B. Lukas" autocomplete="off" spellcheck="false" />
+              <input id="player-name-input" class="text-input" type="text" maxlength="14" placeholder="z. B. Lukas" autocomplete="off" spellcheck="false" />
               <button id="save-name-btn" type="button" class="btn btn-primary btn-save">Speichern</button>
-            </div>
-          </div>
-
-          <div class="setting-row column">
-            <div class="setting-title">Offline-Speicher &amp; Sicherungscode</div>
-            <div class="setting-sub">Dein Stand wird doppelt lokal gesichert. Für Gerätewechsel oder Cache-Löschung kannst du hier ein Backup kopieren oder laden.</div>
-            <div class="btn-row">
-              <button id="export-save-btn" type="button" class="btn btn-secondary btn-compact">Backup kopieren</button>
-              <button id="import-save-btn" type="button" class="btn btn-secondary btn-compact">Backup laden</button>
             </div>
           </div>
 
           <div class="setting-row column rules-box">
             <div class="setting-title">Regeln &amp; Steuerung</div>
             <ul class="rules-list">
-              <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Flug-Hindernisse (Vögel, Flugzeuge, Möwen, Meteoriten) = am Boden bleiben und einfach drunter durchlaufen.</li>
-              <li><strong>Etappen-Risiko (Münzen):</strong> Alle <strong>250 m</strong> wird eine Etappe abgeschlossen. Erst bei Abschluss werden deine gesammelten Münzen dauerhaft gutgeschrieben. Scheiterst du vorher, verlierst du alle ungesicherten Münzen der laufenden Etappe!</li>
-              <li><strong>Power-Ups:</strong> ⚡ Turbo-Auto / Raumgleiter (immun &amp; zerstört Hindernisse) · 🧲 Magnet (zieht Münzen an) · 🛡️ Schild (schützt vor 1 Treffer).</li>
-              <li><strong>Wettbewerb &amp; Freunde:</strong> Alle Rivalen und Freunde stehen als Markierung auf der Straße. Überholst du sie, gibt es Extra-Münzen. Teile deinen Link für direkte Duelle (+50 Bonus-Münzen).</li>
+              <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Flug-Hindernisse (Wasserbälle, Möwen, Drohnen, Kometen) = am Boden bleiben und drunter durchlaufen.</li>
+              <li><strong>500 m-Etappen &amp; Sparschwein:</strong> Jede gesammelte Münze entspricht <strong>1 Cent (0,01 €)</strong>. Erst beim Erreichen einer 500 m-Marke sind die Cents der laufenden Etappe gesichert. Jeder Lauf beginnt bei 0,00 € – dein stärkster Einzellauf überschreibt deinen bisherigen Bestwert (ungedeckelt).</li>
+              <li><strong>Die 4 Fähigkeiten:</strong> ⚡ Wellen-Gleiter / Raumgleiter (immun &amp; zerstört Hindernisse) · 🧲 Strömungs-Sog (zieht Cents an) · 🛟 Rettungsring (schützt vor 1 Treffer) · 🫧 <strong>2×-Blase</strong> (erscheint erst ab Maximalgeschwindigkeit bei 10.000 m und verdoppelt jede Münze auf 2 Cent).</li>
+              <li><strong>Rangliste &amp; Aktionen:</strong> Pro Spieler zählt immer genau ein Eintrag (der beste Lauf). In Aktionszeiträumen schaltest du über das Distanz-Ziel (z. B. 10.000 m) zusätzliche LP-SWIM Prozente frei.</li>
             </ul>
           </div>
         </div>
       </div>
 
       <div class="settings-footer">
-        <span>HORIZON</span>
+        <span>HORIZON × LP SWIM</span>
         <div class="footer-links">
           <a href="impressum.html">Impressum</a>
           <span aria-hidden="true">·</span>
@@ -302,38 +380,9 @@
     </div>
   </div>
 
-  <div id="friends-modal" class="overlay modal-backdrop hidden">
-    <div class="panel modal-panel">
-      <div class="modal-header">
-        <div>
-          <h3>FREUNDE &amp; LIVE</h3>
-          <p class="modal-sub" id="friends-status-sub">Füge Freunde per Username hinzu und schaue live zu.</p>
-        </div>
-        <button id="close-friends" type="button" class="close-btn" aria-label="Schließen">✕</button>
-      </div>
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
 
-      <div class="friend-add-row">
-        <input id="online-friend-input" type="text" maxlength="14" placeholder="Username eingeben (z. B. Kim)" autocomplete="off" spellcheck="false" />
-        <button id="send-friend-req-btn" type="button" class="btn btn-accent btn-compact">Anfrage senden</button>
-      </div>
-
-      <div class="modal-scroll">
-        <div id="friend-requests-section" class="friends-section hidden">
-          <div class="section-mini-title">OFFENE ANFRAGEN</div>
-          <div id="friend-requests-list" class="lb-list"></div>
-        </div>
-
-        <div class="friends-section">
-          <div class="section-mini-title">DEINE FREUNDE</div>
-          <div id="friends-list" class="lb-list"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="toast hidden"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>
