@@ -555,304 +555,6 @@
     } catch (_) {}
   });
 
-  function sanitizeName(raw) {
-    return String(raw || "")
-      .replace(/[^a-zA-Z0-9äöüÄÖÜß _-]/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 14);
-  }
-
-  function isDefaultName(name) {
-    const clean = sanitizeName(name);
-    return !clean || clean.toLowerCase() === "spieler";
-  }
-
-  function generateControlId() {
-    try {
-      if (window.crypto && crypto.getRandomValues) {
-        const arr = new Uint32Array(1);
-        crypto.getRandomValues(arr);
-        return String(1000 + (arr[0] % 9000));
-      }
-    } catch (_) {}
-    return String(Math.floor(1000 + Math.random() * 9000));
-  }
-
-  function sanitizeControlId(raw) {
-    const digits = String(raw || "").replace(/\D/g, "");
-    if (digits.length === 4) return digits;
-    return generateControlId();
-  }
-
-  function safeReadStorage(key) {
-    try {
-      return window.localStorage.getItem(key);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function safeWriteStorage(key, value) {
-    try {
-      window.localStorage.setItem(key, value);
-    } catch (_) {}
-  }
-
-  // Doppelte lokale Sicherung (localStorage + IndexedDB) für stabile Geräte-ID
-  const IDB_NAME = "horizon_lpswim_idb_v1";
-  const IDB_STORE = "saves";
-
-  function openSaveDB() {
-    return new Promise((resolve) => {
-      try {
-        if (!window.indexedDB) return resolve(null);
-        const req = window.indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => resolve(null);
-      } catch (_) {
-        resolve(null);
-      }
-    });
-  }
-
-  async function writeIDB(key, value) {
-    const db = await openSaveDB();
-    if (!db) return;
-    try {
-      const tx = db.transaction(IDB_STORE, "readwrite");
-      tx.objectStore(IDB_STORE).put(value, key);
-    } catch (_) {}
-  }
-
-  async function readIDB(key) {
-    const db = await openSaveDB();
-    if (!db) return null;
-    return new Promise((resolve) => {
-      try {
-        const tx = db.transaction(IDB_STORE, "readonly");
-        const req = tx.objectStore(IDB_STORE).get(key);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => resolve(null);
-      } catch (_) {
-        resolve(null);
-      }
-    });
-  }
-
-  if (navigator.storage && navigator.storage.persist) {
-    navigator.storage.persist().catch(() => {});
-  }
-
-  let toastTimer = null;
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    setHidden(toastEl, false);
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => setHidden(toastEl, true), 2800);
-  }
-
-  // ==========================================
-  // 2. PERSISTENTER SPEICHER (BEST-RUN & SAISON)
-  // ==========================================
-  const SAVE_KEY = "horizon_lpswim_save_v1";
-  const LEGACY_SAVE_KEY = "horizon_runner_save_v4";
-
-  function createPlayerId() {
-    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-    return "hz-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
-  }
-
-  let saveData = {
-    version: 2,
-    playerId: createPlayerId(),
-    playerName: "Spieler",
-    controlId: generateControlId(),
-    seasonId: 1,
-    bestMeters: 0,
-    bestCents: 0,
-    musicVolume: 50,
-    sfxVolume: 50,
-    rivals: []
-  };
-
-  let activeChallenge = null;
-
-  // Bestehenden Stand (oder Player-ID/Name aus Altversion) sauber übernehmen
-  try {
-    const raw = safeReadStorage(SAVE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      saveData = {
-        ...saveData,
-        ...parsed,
-        playerName: sanitizeName(parsed.playerName) || "Spieler",
-        controlId: sanitizeControlId(parsed.controlId),
-        seasonId: Math.max(1, Math.floor(Number(parsed.seasonId) || 1)),
-        bestMeters: Math.max(0, Math.floor(Number(parsed.bestMeters) || 0)),
-        bestCents: Math.max(0, Math.floor(Number(parsed.bestCents) || 0)),
-        rivals: Array.isArray(parsed.rivals) ? parsed.rivals : []
-      };
-      delete saveData.lastVoucher;
-      if (!saveData.playerId) saveData.playerId = createPlayerId();
-    } else {
-      const legacyRaw = safeReadStorage(LEGACY_SAVE_KEY);
-      if (legacyRaw) {
-        const leg = JSON.parse(legacyRaw);
-        if (leg.playerId) saveData.playerId = leg.playerId;
-        if (leg.playerName) saveData.playerName = sanitizeName(leg.playerName) || "Spieler";
-        if (typeof leg.musicVolume === "number") saveData.musicVolume = leg.musicVolume;
-        if (typeof leg.sfxVolume === "number") saveData.sfxVolume = leg.sfxVolume;
-        if (Array.isArray(leg.rivals)) saveData.rivals = leg.rivals;
-      }
-    }
-  } catch (_) {}
-
-  let piggyPopTimer = null;
-  function updatePiggyHUD(centsToDisplay, animate = false) {
-    piggyAmountEl.textContent = formatEuro(centsToDisplay);
-    if (animate) {
-      piggyPill.classList.add("pop");
-      clearTimeout(piggyPopTimer);
-      piggyPopTimer = setTimeout(() => piggyPill.classList.remove("pop"), 170);
-    }
-  }
-
-  function getPlayerRankInfo() {
-    const entries = getLeaderboardEntries();
-    const idx = entries.findIndex((e) => e.isMe);
-    return {
-      rank: idx >= 0 ? idx + 1 : 0,
-      total: entries.length
-    };
-  }
-
-  function updateNetworkStatusUI() {
-    const online = Boolean(navigator.onLine);
-    const connected = Boolean(online && sb && cloudConnected);
-
-    const pills = [
-      { pill: startNetPill, text: startNetText },
-      { pill: lbNetPill, text: lbNetText }
-    ];
-
-    pills.forEach(({ pill, text }) => {
-      if (!pill || !text) return;
-      pill.classList.remove("is-online", "is-offline");
-      if (!online) {
-        pill.classList.add("is-offline");
-        text.textContent = "Offline · Lokaler Modus";
-      } else if (connected) {
-        pill.classList.add("is-online");
-        text.textContent = `Online · Saison #${activeCampaign.seasonId}`;
-      } else {
-        text.textContent = "Verbinde...";
-      }
-    });
-  }
-
-  function updateMetaUI() {
-    const { rank, total } = getPlayerRankInfo();
-    if (saveData.bestMeters > 0 || saveData.bestCents > 0) {
-      const rankText = rank > 0 ? `🏆 Rang #${rank}/${total}  ·  ` : "";
-      rankPill.textContent = `${rankText}Best-Run: ${formatEuro(saveData.bestCents)}`;
-      setHidden(rankPill, false);
-    } else {
-      setHidden(rankPill, true);
-    }
-
-    if (isCampaignCurrentlyActive()) {
-      const unlocked = saveData.bestMeters >= activeCampaign.targetMeters;
-      const pctPart = activeCampaign.discountPercent > 0
-        ? `${activeCampaign.discountPercent} % Rabatt`
-        : "Aktions-Bonus";
-      campaignBanner.textContent = unlocked
-        ? `🎉 ${activeCampaign.title}: Ziel erreicht (${pctPart})! Öffne das Sparschwein für deine Calendly-ID.`
-        : `🏊 ${activeCampaign.title}: Erreiche ${formatMeters(activeCampaign.targetMeters)} m für ${pctPart} oder sammle echte Cents!`;
-      setHidden(campaignBanner, false);
-    } else {
-      setHidden(campaignBanner, true);
-    }
-
-    updateNetworkStatusUI();
-  }
-
-  function persistSave() {
-    const serialized = JSON.stringify(saveData);
-    safeWriteStorage(SAVE_KEY, serialized);
-    writeIDB(SAVE_KEY, serialized);
-    if (gameState !== STATE.PLAYING) {
-      updatePiggyHUD(saveData.bestCents, false);
-    }
-    updateMetaUI();
-  }
-
-  // Saison-Reset sauber anwenden (Name, Audio, Freunde & Kontroll-ID bleiben erhalten!)
-  function applySeasonResetIfNeeded(serverSeasonId, silent = false) {
-    const nextSeason = Math.max(1, Math.floor(Number(serverSeasonId) || 1));
-    if (nextSeason <= saveData.seasonId) return false;
-
-    saveData.seasonId = nextSeason;
-    saveData.bestMeters = 0;
-    saveData.bestCents = 0;
-    // Lokale Link-Rivalen aus alter Saison behalten ihre Namen, Meter werden nicht manipuliert,
-    // aber eigene Bestwerte starten sauber neu bei 0 m / 0,00 €
-    persistSave();
-
-    if (gameState !== STATE.PLAYING) {
-      updatePiggyHUD(0, false);
-    }
-    if (!isHidden(rewardModal)) renderRewardModal();
-    if (!isHidden(leaderboardModal)) renderLeaderboard();
-
-    if (!silent) {
-      showToast(`Neue Saison #${nextSeason} gestartet – Best-Run auf 0 m / 0,00 € zurückgesetzt.`);
-    }
-    return true;
-  }
-
-  // Beim Start IndexedDB abgleichen (behält stabile playerId, controlId & Bestwerte gleicher Saison)
-  readIDB(SAVE_KEY).then((rawIdb) => {
-    if (!rawIdb) return;
-    try {
-      const parsed = JSON.parse(rawIdb);
-      let changed = false;
-      const idbSeason = Math.max(1, Math.floor(Number(parsed.seasonId) || 1));
-
-      if (parsed.playerId && saveData.bestMeters === 0 && saveData.bestCents === 0 && isDefaultName(saveData.playerName)) {
-        saveData.playerId = parsed.playerId;
-        if (parsed.playerName) saveData.playerName = sanitizeName(parsed.playerName) || saveData.playerName;
-        if (parsed.controlId) saveData.controlId = sanitizeControlId(parsed.controlId);
-        changed = true;
-      }
-
-      if (idbSeason > saveData.seasonId) {
-        saveData.seasonId = idbSeason;
-        saveData.bestMeters = Math.max(0, Math.floor(Number(parsed.bestMeters) || 0));
-        saveData.bestCents = Math.max(0, Math.floor(Number(parsed.bestCents) || 0));
-        changed = true;
-      } else if (idbSeason === saveData.seasonId) {
-        if ((parsed.bestMeters || 0) > saveData.bestMeters) {
-          saveData.bestMeters = Math.floor(parsed.bestMeters);
-          changed = true;
-        }
-        if ((parsed.bestCents || 0) > saveData.bestCents) {
-          saveData.bestCents = Math.floor(parsed.bestCents);
-          changed = true;
-        }
-      }
-
-      if (changed) {
-        persistSave();
-        syncSettingsUI();
-      }
-    } catch (_) {}
-  });
-
   // Herausforderungs-Link (?rival=Name:Meter) & Admin-Parameter (?admin=1) prüfen
   let isAdminUrlEnabled = false;
   function parseUrlParams() {
@@ -3633,11 +3335,12 @@
       initAudio();
       SFX.uiClick();
       pendingPlayAfterRotate = false;
+      cancelRotateCountdown();
       if (gameState === STATE.PLAYING) {
         gameState = STATE.START;
         document.body.classList.remove("is-playing");
         updateOnlinePresence(false);
-        updatePiggyHUD(saveData.bestCents, false);
+        updatePiggyHUD(getActivePiggyCents(), false);
         setHidden(startPanel, false);
         setHidden(gameoverPanel, true);
         setHidden(overlay, false);
@@ -5292,31 +4995,15 @@
   function drawRivalMarkers() {
     if (gameState !== STATE.PLAYING) return;
 
-    if (saveData.bestMeters > 20) {
-      const bestX = player.x + (saveData.bestMeters - meters) * 28;
+    const targetBestMeters = runIsOnline
+      ? (isCampaignCurrentlyActive() ? saveData.eventBestMeters : saveData.bestMeters)
+      : saveData.stats.longestMeters;
+
+    if (targetBestMeters > 20) {
+      const bestX = player.x + (targetBestMeters - meters) * 28;
       if (bestX > -60 && bestX < width + 60) {
-        ctx.save();
-        ctx.strokeStyle = "rgba(255, 209, 102, 0.82)";
-        ctx.setLineDash([6, 5]);
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(bestX, groundY - 142);
-        ctx.lineTo(bestX, groundY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = "rgba(12, 22, 42, 0.86)";
-        ctx.beginPath();
-        ctx.roundRect(bestX - 58, groundY - 164, 116, 22, 6);
-        ctx.fill();
-        ctx.strokeStyle = "#ffd166";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        ctx.fillStyle = "#ffd166";
-        ctx.font = "800 10.5px -apple-system, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`★ REKORD ${formatMeters(saveData.bestMeters)}m`, bestX, groundY - 149);
+        ...
+        ctx.fillText(`★ REKORD ${formatMeters(targetBestMeters)}m`, bestX, groundY - 149);
         ctx.restore();
       }
     }
