@@ -2950,8 +2950,8 @@
     }
     if (lbModalSubEl) {
       lbModalSubEl.textContent = activeLeaderboardTab === "event"
-        ? `Aktions-Bestenliste (${activeCampaign.title}) – nur Online-Läufe während dieser Aktion.`
-        : "Allgemeine Bestenliste aller echten Spieler – immer mit dem besten Online-Einzellauf.";
+        ? `Online-Aktionsliste (${activeCampaign.title}) – bester Lauf im Aktionszeitraum.`
+        : "Online-Bestenliste – es zählt dein bester Lauf.";
     }
 
     if (!navigator.onLine || !cloudConnected) {
