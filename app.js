@@ -49,6 +49,7 @@
   // ==========================================
   // 1. UI-ELEMENTE & HILFSFUNKTIONEN
   // ==========================================
+  const appSplash = document.getElementById("app-splash");
   const rotatePrompt = document.getElementById("rotate-prompt");
   const rotateBackBtn = document.getElementById("rotate-back-btn");
   const iosPwaTip = document.getElementById("ios-pwa-tip");
@@ -1402,7 +1403,43 @@
     spectatorCount = 0;
   }
 
-  function handleOfflineEvent() {
+  let onlineInitSeq = 0;
+  let connectionProbeInFlight = false;
+
+  function withTimeout(promise, ms) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("timeout")), ms);
+      promise.then(
+        (val) => { clearTimeout(timer); resolve(val); },
+        (err) => { clearTimeout(timer); reject(err); }
+      );
+    });
+  }
+
+  async function probeInternetConnection(timeoutMs = 2200) {
+    if (!navigator.onLine) return false;
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/campaigns?select=id&limit=1`, {
+        method: "GET",
+        cache: "no-store",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        signal: controller ? controller.signal : undefined
+      });
+      return Boolean(res && res.ok);
+    } catch (_) {
+      return false;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function handleOfflineEvent(showNotification = true) {
+    const wasOnline = cloudConnected;
     cloudConnected = false;
     cloudFailed = true;
     teardownRealtimeChannels();
@@ -1410,7 +1447,29 @@
     updateMetaUI();
     if (!isHidden(friendsModal)) renderFriendsModal();
     if (!isHidden(leaderboardModal)) renderLeaderboard();
-    showToast("Offline – Läufe zählen nur für deine lokalen Statistiken.");
+    if (showNotification && wasOnline) {
+      showToast("Offline – Läufe zählen nur für deine lokalen Statistiken.");
+    }
+  }
+
+  async function checkRealConnection() {
+    if (document.hidden || connectionProbeInFlight) return;
+    connectionProbeInFlight = true;
+    try {
+      const reachable = await probeInternetConnection(2200);
+      if (!reachable) {
+        if (cloudConnected || !cloudFailed) {
+          handleOfflineEvent(cloudConnected);
+        }
+      } else if (!cloudConnected) {
+        const res = await initOnline();
+        if (res && res.ok) {
+          showToast("Wieder online – Ranglisten synchronisiert.");
+        }
+      }
+    } finally {
+      connectionProbeInFlight = false;
+    }
   }
 
   function startPersonalRealtimeChannels() {
@@ -1475,9 +1534,24 @@
   }
 
   async function initOnline(suppressConflictToast = false) {
-    cloudFailed = false;
-    updateNetworkStatusUI();
+    const seq = ++onlineInitSeq;
+
     if (!isCloudReady()) {
+      cloudConnected = false;
+      cloudFailed = true;
+      updateMetaUI();
+      return { ok: false, nameReassignedFrom: null };
+    }
+
+    if (!cloudConnected) {
+      cloudFailed = false;
+      updateNetworkStatusUI();
+    }
+
+    const reachable = await probeInternetConnection(2200);
+    if (seq !== onlineInitSeq) return { ok: false, nameReassignedFrom: null };
+
+    if (!reachable) {
       cloudConnected = false;
       cloudFailed = true;
       updateMetaUI();
@@ -1489,25 +1563,38 @@
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
 
-    await loadActiveCampaignFromCloud();
-
     let nameReassignedFrom = null;
-    if (!isDefaultName(saveData.playerName)) {
-      await ensureCloudControlId();
-      const nameSyncRes = await syncProfileToCloud();
-      if (nameSyncRes && nameSyncRes.taken) {
-        nameReassignedFrom = saveData.playerName;
-        saveData.playerName = "Spieler";
-        syncNameInputs("Spieler");
-        persistSave();
+    try {
+      await withTimeout(loadActiveCampaignFromCloud(), 4500);
+      if (seq !== onlineInitSeq) return { ok: false, nameReassignedFrom: null };
+
+      if (!isDefaultName(saveData.playerName)) {
+        await withTimeout(ensureCloudControlId(), 4000).catch(() => {});
+        const nameSyncRes = await withTimeout(syncProfileToCloud(), 4500).catch(() => null);
+        if (nameSyncRes && nameSyncRes.taken) {
+          nameReassignedFrom = saveData.playerName;
+          saveData.playerName = "Spieler";
+          syncNameInputs("Spieler");
+          persistSave();
+        }
       }
+
+      await withTimeout(
+        Promise.all([
+          !isDefaultName(saveData.playerName) ? loadCloudSocial() : Promise.resolve(),
+          loadCloudLeaderboard()
+        ]),
+        5000
+      );
+    } catch (_) {
+      if (seq !== onlineInitSeq) return { ok: false, nameReassignedFrom: null };
+      cloudConnected = false;
+      cloudFailed = true;
+      updateMetaUI();
+      return { ok: false, nameReassignedFrom: null };
     }
 
-    await Promise.all([
-      !isDefaultName(saveData.playerName) ? loadCloudSocial() : Promise.resolve(),
-      loadCloudLeaderboard()
-    ]);
-
+    if (seq !== onlineInitSeq) return { ok: false, nameReassignedFrom: null };
     if (!cloudConnected) {
       cloudFailed = true;
       updateMetaUI();
@@ -1926,16 +2013,34 @@
     } catch (_) {}
   }
 
+  function isMusicAllowedNow() {
+    return Boolean(
+      audioCtx &&
+      audioCtx.state === "running" &&
+      gameState === STATE.PLAYING &&
+      getMusicVol() > 0 &&
+      !isPortraitBlocked &&
+      !waitingForReadyStart &&
+      !anyModalOpen() &&
+      !document.hidden &&
+      !isAppInBackground
+    );
+  }
+
   function updateMusicVolume() {
     try {
-      if (!audioCtx || !musicGain || !musicFilter || isAppInBackground || document.hidden) return;
+      if (!audioCtx || !musicGain || !musicFilter) return;
       const now = audioCtx.currentTime;
+      if (!isMusicAllowedNow()) {
+        musicGain.gain.cancelScheduledValues(now);
+        musicGain.gain.setTargetAtTime(0, now, 0.03);
+        return;
+      }
       const ratio = Math.max(0, Math.min(1, getMusicVol() / 100));
-      const maxGain = gameState === STATE.PLAYING ? 3.2 : 2.6;
-      const targetVol = ratio > 0 ? ratio * maxGain : 0.0;
-      const targetFreq = gameState === STATE.PLAYING ? 3000 : 1900;
+      const targetVol = ratio * 3.2;
+      musicGain.gain.cancelScheduledValues(now);
       musicGain.gain.setTargetAtTime(targetVol, now, 0.08);
-      musicFilter.frequency.setTargetAtTime(targetFreq, now, 0.18);
+      musicFilter.frequency.setTargetAtTime(3000, now, 0.18);
     } catch (_) {}
   }
 
@@ -1986,7 +2091,7 @@
   }
 
   function playMusicNote(freq, type, duration, vol, delay = 0) {
-    if (!audioCtx || getMusicVol() <= 0 || isPortraitBlocked || document.hidden || isAppInBackground) return;
+    if (!isMusicAllowedNow()) return;
     try {
       const now = audioCtx.currentTime + delay;
       const osc = audioCtx.createOscillator();
@@ -2006,7 +2111,7 @@
   }
 
   function playSoftKick() {
-    if (!audioCtx || getMusicVol() <= 0 || isPortraitBlocked || document.hidden || isAppInBackground) return;
+    if (!isMusicAllowedNow()) return;
     try {
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -2026,7 +2131,7 @@
   function startMusicLoop() {
     if (musicInterval) return;
     musicInterval = setInterval(() => {
-      if (!audioCtx || audioCtx.state !== "running" || getMusicVol() <= 0 || isPortraitBlocked || document.hidden || isAppInBackground) return;
+      if (!isMusicAllowedNow()) return;
 
       const chordIdx = Math.floor(musicStep / 8) % 4;
       const stepInChord = musicStep % 8;
@@ -2738,6 +2843,8 @@
     player.scaleY = 1;
     initRibbon();
     prepareRunRivals();
+    musicStep = 0;
+    initAudio();
     updateMusicVolume();
   }
 
@@ -3487,6 +3594,7 @@
       SFX.uiClick();
       if (renderFn) renderFn();
       setHidden(modal, false);
+      updateMusicVolume();
     };
   }
 
@@ -3494,6 +3602,7 @@
     if (onBeforeClose) onBeforeClose();
     SFX.uiClick();
     setHidden(modal, true);
+    updateMusicVolume();
   }
 
   [rewardModal, leaderboardModal, settingsModal, friendsModal, adminModal].forEach((modal) => {
@@ -6626,19 +6735,31 @@
   }
 
   window.addEventListener("online", () => {
-    updateNetworkStatusUI();
-    showToast("Wieder online – synchronisiere Daten...");
-    initOnline();
+    checkRealConnection();
   });
 
   window.addEventListener("offline", () => {
-    handleOfflineEvent();
+    handleOfflineEvent(true);
   });
+
+  if (navigator.connection && typeof navigator.connection.addEventListener === "function") {
+    navigator.connection.addEventListener("change", () => {
+      checkRealConnection();
+    });
+  }
+
+  setInterval(checkRealConnection, 5000);
 
   window.addEventListener("pagehide", pauseAudioForBackground);
   window.addEventListener("blur", pauseAudioForBackground);
-  window.addEventListener("focus", resumeAudioFromBackground);
-  window.addEventListener("pageshow", resumeAudioFromBackground);
+  window.addEventListener("focus", () => {
+    resumeAudioFromBackground();
+    checkRealConnection();
+  });
+  window.addEventListener("pageshow", () => {
+    resumeAudioFromBackground();
+    checkRealConnection();
+  });
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
@@ -6646,11 +6767,8 @@
       return;
     }
     resumeAudioFromBackground();
-    updateNetworkStatusUI();
-    if (!navigator.onLine) return;
-    if (!cloudConnected) {
-      initOnline();
-    } else if (sb) {
+    checkRealConnection();
+    if (navigator.onLine && cloudConnected && sb) {
       loadActiveCampaignFromCloud();
       loadCloudLeaderboard();
     }
@@ -6722,5 +6840,13 @@
   }
 
   initOnline();
-  requestAnimationFrame(loop);
+  requestAnimationFrame((now) => {
+    loop(now);
+    if (appSplash) {
+      setTimeout(() => {
+        appSplash.classList.add("is-leaving");
+        setTimeout(() => setHidden(appSplash, true), 380);
+      }, 260);
+    }
+  });
 })();
