@@ -6069,19 +6069,19 @@
             ctx.lineTo(obs.x + 20.5, obs.y - 27.5);
             ctx.stroke();
 
-            // Schild: LP-SWIM oder LP-GAMES
+            // Schild: LP-SWIM oder LP-GAMES (etwas größer & bei Tempo klar lesbar)
             ctx.fillStyle = "#ffffff";
             ctx.strokeStyle = "#0284c7";
-            ctx.lineWidth = 1.4;
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
-            ctx.roundRect(obs.x + 4, obs.y - 38, 38, 11, 3);
+            ctx.roundRect(obs.x, obs.y - 41, 46, 14, 3.5);
             ctx.fill(); ctx.stroke();
 
             ctx.fillStyle = "#0f172a";
-            ctx.font = "900 6.8px -apple-system, sans-serif";
+            ctx.font = "900 8.2px -apple-system, sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(signLabel, obs.x + 23, obs.y - 32.2);
+            ctx.fillText(signLabel, obs.x + 23, obs.y - 33.8);
           } else {
             // Schwimmleinen-Aufrollwagen mit Wellenbrecher-Scheiben, Kurbel & Rollen
             // Kurzes herabhängendes Leinen-Ende links
@@ -6364,104 +6364,236 @@
           }
         } else if (b === "harbor") {
           if (obs.variant === 0) {
-            ctx.fillStyle = "#475569";
-            ctx.fillRect(obs.x + 5, obs.y - 23, 4, 23);
-            ctx.fillRect(obs.x + 37, obs.y - 23, 4, 23);
-            ctx.fillStyle = "#f8fafc";
+            // Baustellen-Absperrschranke (Standfüße, schräge Warnstreifen & Blinkleuchte)
+            ctx.fillStyle = "#1e293b";
             ctx.beginPath();
-            ctx.roundRect(obs.x, obs.y - 24, 46, 12, 3);
+            ctx.roundRect(obs.x + 3, obs.y - 4.5, 11, 4.5, 1.5);
+            ctx.roundRect(obs.x + 32, obs.y - 4.5, 11, 4.5, 1.5);
             ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#ef4444";
-            ctx.fillRect(obs.x + 6, obs.y - 24, 9, 12);
-            ctx.fillRect(obs.x + 28, obs.y - 24, 9, 12);
 
+            ctx.fillStyle = "#64748b";
+            ctx.fillRect(obs.x + 6.5, obs.y - 24, 4, 20);
+            ctx.fillRect(obs.x + 35.5, obs.y - 24, 4, 20);
+            ctx.strokeRect(obs.x + 6.5, obs.y - 24, 4, 20);
+            ctx.strokeRect(obs.x + 35.5, obs.y - 24, 4, 20);
+
+            // Schranken-Planke mit schrägen rot-weißen Warnstreifen
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 1, obs.y - 25, 44, 13, 3);
+            ctx.fillStyle = "#f8fafc";
+            ctx.fill();
+            ctx.clip();
+
+            ctx.fillStyle = "#ef4444";
+            for (let sx = -4; sx < 48; sx += 14) {
+              ctx.beginPath();
+              ctx.moveTo(obs.x + sx, obs.y - 12);
+              ctx.lineTo(obs.x + sx + 6, obs.y - 25);
+              ctx.lineTo(obs.x + sx + 13, obs.y - 25);
+              ctx.lineTo(obs.x + sx + 7, obs.y - 12);
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 1, obs.y - 25, 44, 13, 3);
+            ctx.stroke();
+
+            // Warnleuchte oben mittig mit weichem Schein
             const lx = obs.x + 23;
-            const ly = obs.y - 28;
+            const ly = obs.y - 30.5;
+            ctx.fillStyle = "#334155";
+            ctx.fillRect(lx - 4, obs.y - 27.5, 8, 3);
+            if (blinkOn) {
+              ctx.fillStyle = "rgba(250, 204, 21, 0.34)";
+              ctx.beginPath();
+              ctx.arc(lx, ly, 8.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
             ctx.fillStyle = blinkOn ? "#fef08a" : "#b45309";
             ctx.beginPath();
-            ctx.arc(lx, ly, 3.8, 0, Math.PI * 2);
+            ctx.arc(lx, ly, 4, 0, Math.PI * 2);
             ctx.fill(); ctx.stroke();
           } else if (obs.variant === 1) {
+            // Doppel-Pylonen (schwerer Gummisockel, klare Reflexbänder & Lichtkante)
             [obs.x + 12, obs.x + 34].forEach((cx) => {
               ctx.fillStyle = "#1e293b";
               ctx.beginPath();
-              ctx.roundRect(cx - 9, obs.y - 4, 18, 4, 1.5);
-              ctx.fill();
+              ctx.roundRect(cx - 10, obs.y - 4.8, 20, 4.8, 1.5);
+              ctx.fill(); ctx.stroke();
+
               ctx.fillStyle = "#f97316";
               ctx.beginPath();
-              ctx.moveTo(cx - 7, obs.y - 3);
-              ctx.lineTo(cx - 2, obs.y - 29);
-              ctx.lineTo(cx + 2, obs.y - 29);
-              ctx.lineTo(cx + 7, obs.y - 3);
+              ctx.moveTo(cx - 7.8, obs.y - 4);
+              ctx.lineTo(cx - 2.3, obs.y - 31);
+              ctx.lineTo(cx + 2.3, obs.y - 31);
+              ctx.lineTo(cx + 7.8, obs.y - 4);
               ctx.closePath();
               ctx.fill(); ctx.stroke();
-              ctx.fillStyle = "#ffffff";
-              ctx.fillRect(cx - 4.8, obs.y - 13, 9.6, 4);
-              ctx.fillRect(cx - 3.4, obs.y - 22, 6.8, 3.5);
+
+              // Zwei weiße Reflex-Streifen
+              ctx.fillStyle = "#f8fafc";
+              ctx.beginPath();
+              ctx.moveTo(cx - 5.9, obs.y - 10.5);
+              ctx.lineTo(cx - 4.9, obs.y - 15.5);
+              ctx.lineTo(cx + 4.9, obs.y - 15.5);
+              ctx.lineTo(cx + 5.9, obs.y - 10.5);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.beginPath();
+              ctx.moveTo(cx - 4.2, obs.y - 20);
+              ctx.lineTo(cx - 3.2, obs.y - 24.5);
+              ctx.lineTo(cx + 3.2, obs.y - 24.5);
+              ctx.lineTo(cx + 4.2, obs.y - 20);
+              ctx.closePath();
+              ctx.fill();
             });
           } else if (obs.variant === 2) {
+            // Stadthydrant (Flansch-Sockel, seitliche Anschlüsse, Kuppeldeckel & Reflexband)
             const cx = obs.x + 23;
+
+            // Flansch-Sockel
+            ctx.fillStyle = "#991b1b";
+            ctx.beginPath();
+            ctx.roundRect(cx - 12, obs.y - 5, 24, 5, [2.5, 2.5, 1, 1]);
+            ctx.fill(); ctx.stroke();
+
+            // Seitliche Schlauchanschlüsse mit Metallkappen
+            ctx.fillStyle = "#cbd5e1";
+            ctx.beginPath();
+            ctx.roundRect(cx - 14.5, obs.y - 22.5, 29, 7, 2.5);
+            ctx.fill(); ctx.stroke();
+
+            // Hauptkörper
             ctx.fillStyle = "#dc2626";
             ctx.beginPath();
-            ctx.roundRect(cx - 8, obs.y - 26, 16, 26, [7, 7, 1, 1]);
+            ctx.roundRect(cx - 9, obs.y - 28, 18, 24, [7, 7, 1, 1]);
             ctx.fill(); ctx.stroke();
+
+            // Weißes Reflexband & mittlerer Anschluss-Deckel
             ctx.fillStyle = "#f8fafc";
-            ctx.fillRect(cx - 11, obs.y - 18, 22, 4.5);
-            ctx.strokeRect(cx - 11, obs.y - 18, 22, 4.5);
-          } else if (obs.variant === 3) {
-            const cx = obs.x + 23;
-            ctx.fillStyle = "#334155";
+            ctx.fillRect(cx - 8.5, obs.y - 14.5, 17, 4.2);
+
+            ctx.fillStyle = "#e2e8f0";
             ctx.beginPath();
-            ctx.roundRect(cx - 11, obs.y - 24, 22, 24, [5, 5, 1, 1]);
+            ctx.arc(cx, obs.y - 19, 3.4, 0, Math.PI * 2);
             ctx.fill(); ctx.stroke();
+
+            // Kuppel-Kragen & Ober-Mutter
+            ctx.fillStyle = "#b91c1c";
+            ctx.beginPath();
+            ctx.roundRect(cx - 10.5, obs.y - 28, 21, 3.6, 1.8);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#e2e8f0";
+            ctx.beginPath();
+            ctx.roundRect(cx - 3.5, obs.y - 32.5, 7, 4.5, [2, 2, 0, 0]);
+            ctx.fill(); ctx.stroke();
+          } else if (obs.variant === 3) {
+            // Gusseisen-Hafenpoller mit dickem gewickeltem Schiffstau
+            const cx = obs.x + 23;
+
+            // Schwerer Sockel mit Nieten
             ctx.fillStyle = "#1e293b";
             ctx.beginPath();
-            ctx.roundRect(cx - 14, obs.y - 28, 28, 6, 3);
+            ctx.roundRect(cx - 16, obs.y - 5, 32, 5, [2.5, 2.5, 1, 1]);
             ctx.fill(); ctx.stroke();
-            ctx.strokeStyle = "#d97706";
-            ctx.lineWidth = 3.2;
+
+            // Poller-Schaft
+            ctx.fillStyle = "#334155";
             ctx.beginPath();
-            ctx.moveTo(cx - 12, obs.y - 14);
-            ctx.lineTo(cx + 12, obs.y - 11);
-            ctx.moveTo(cx - 12, obs.y - 9);
-            ctx.lineTo(cx + 12, obs.y - 6);
+            ctx.roundRect(cx - 10.5, obs.y - 26, 21, 22, [4, 4, 1, 1]);
+            ctx.fill(); ctx.stroke();
+
+            // Breiter Poller-Kopf mit Metall-Glanzkante
+            ctx.fillStyle = "#475569";
+            ctx.beginPath();
+            ctx.roundRect(cx - 14.5, obs.y - 31.5, 29, 7.5, 3.5);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "rgba(226, 232, 240, 0.35)";
+            ctx.fillRect(cx - 12, obs.y - 30.2, 24, 2);
+
+            // Gewickeltes Hanftau + kurzes Ende am Boden
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 5.4;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(cx - 11.5, obs.y - 19.5);
+            ctx.lineTo(cx + 11.5, obs.y - 16.5);
+            ctx.moveTo(cx - 11.5, obs.y - 14);
+            ctx.lineTo(cx + 11.5, obs.y - 11);
+            ctx.moveTo(cx - 11.5, obs.y - 8.5);
+            ctx.lineTo(cx - 18.5, obs.y - 2.5);
+            ctx.stroke();
+
+            ctx.strokeStyle = "#d97706";
+            ctx.lineWidth = 3.4;
+            ctx.beginPath();
+            ctx.moveTo(cx - 11.5, obs.y - 19.5);
+            ctx.lineTo(cx + 11.5, obs.y - 16.5);
+            ctx.moveTo(cx - 11.5, obs.y - 14);
+            ctx.lineTo(cx + 11.5, obs.y - 11);
+            ctx.moveTo(cx - 11.5, obs.y - 8.5);
+            ctx.lineTo(cx - 18.5, obs.y - 2.5);
             ctx.stroke();
           } else {
-            // Baustellen-Steinhaufen mit Warndreieck
-            ctx.fillStyle = "#64748b";
+            // Baustellen-Steinhaufen mit Facetten & Stativ-Warndreieck
+            ctx.fillStyle = "#475569";
             ctx.beginPath();
-            ctx.moveTo(obs.x + 3, obs.y);
-            ctx.lineTo(obs.x + 9, obs.y - 16);
-            ctx.lineTo(obs.x + 21, obs.y - 21);
-            ctx.lineTo(obs.x + 34, obs.y - 15);
-            ctx.lineTo(obs.x + 43, obs.y);
+            ctx.moveTo(obs.x + 2, obs.y);
+            ctx.lineTo(obs.x + 8, obs.y - 16);
+            ctx.lineTo(obs.x + 19, obs.y - 23);
+            ctx.lineTo(obs.x + 31, obs.y - 15);
+            ctx.lineTo(obs.x + 39, obs.y);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
+
+            // Helle Licht-Facette & vorderer Steinblock
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 8, obs.y - 16);
+            ctx.lineTo(obs.x + 19, obs.y - 23);
+            ctx.lineTo(obs.x + 21, obs.y - 8);
+            ctx.lineTo(obs.x + 11, obs.y);
+            ctx.closePath();
+            ctx.fill();
 
             ctx.fillStyle = "#94a3b8";
             ctx.beginPath();
             ctx.moveTo(obs.x + 12, obs.y);
-            ctx.lineTo(obs.x + 18, obs.y - 12);
-            ctx.lineTo(obs.x + 28, obs.y - 10);
-            ctx.lineTo(obs.x + 33, obs.y);
+            ctx.lineTo(obs.x + 17, obs.y - 11);
+            ctx.lineTo(obs.x + 27, obs.y - 9);
+            ctx.lineTo(obs.x + 31, obs.y);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
 
-            // Gelb-rotes Baustellen-Warndreieck
-            const sx = obs.x + 31;
+            // Dreibein-Stativ & großes Baustellen-Warndreieck rechts
+            const sx = obs.x + 32;
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(sx, obs.y - 16);
+            ctx.lineTo(sx - 5, obs.y);
+            ctx.moveTo(sx, obs.y - 16);
+            ctx.lineTo(sx + 5, obs.y);
+            ctx.stroke();
+
             ctx.fillStyle = "#f8fafc";
             ctx.strokeStyle = "#dc2626";
-            ctx.lineWidth = 2.4;
+            ctx.lineWidth = 2.6;
             ctx.beginPath();
-            ctx.moveTo(sx, obs.y - 31);
-            ctx.lineTo(sx - 9, obs.y - 16);
-            ctx.lineTo(sx + 9, obs.y - 16);
+            ctx.moveTo(sx, obs.y - 33);
+            ctx.lineTo(sx - 10.5, obs.y - 15);
+            ctx.lineTo(sx + 10.5, obs.y - 15);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
 
             ctx.fillStyle = "#0f172a";
-            ctx.fillRect(sx - 1.2, obs.y - 26, 2.4, 5.5);
-            ctx.fillRect(sx - 1.2, obs.y - 19.2, 2.4, 2);
+            ctx.fillRect(sx - 1.3, obs.y - 27, 2.6, 6.2);
+            ctx.fillRect(sx - 1.3, obs.y - 19.2, 2.6, 2.3);
           }
         } else if (b === "mountains") {
           if (obs.variant === 0) {
@@ -6706,14 +6838,77 @@
           ctx.beginPath();
           ctx.arc(cx - 8.5, cy - 1.4, 1.3, 0, Math.PI * 2);
           ctx.fill();
-        } else if (b === "harbor" || b === "stratosphere") {
+        } else if (b === "harbor") {
+          // Hafen-Kamera-Drohne (Landekufen, Rotor-Scheiben, Kamera-Linse & Nav-LEDs)
+          const rotorW = 7.5 + Math.abs(Math.sin(now * 0.045 + seed)) * 3.5;
+
+          // Landekufen
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(cx - 8, cy + 4);
+          ctx.lineTo(cx - 11, cy + 10);
+          ctx.lineTo(cx - 3, cy + 10);
+          ctx.moveTo(cx + 8, cy + 4);
+          ctx.lineTo(cx + 11, cy + 10);
+          ctx.lineTo(cx + 3, cy + 10);
+          ctx.stroke();
+
+          // Rotor-Ausleger & Motoren
+          ctx.strokeStyle = "#475569";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(cx - 19, cy - 3);
+          ctx.lineTo(cx + 19, cy - 3);
+          ctx.stroke();
+
+          [-19, 19].forEach((rx) => {
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(cx + rx - 2, cy - 7, 4, 5);
+            ctx.fillStyle = "rgba(224, 242, 254, 0.72)";
+            ctx.beginPath();
+            ctx.ellipse(cx + rx, cy - 8, rotorW, 1.8, 0, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Drohnen-Körper
+          ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+          ctx.lineWidth = 1.3;
+          ctx.fillStyle = "#f1f5f9";
+          ctx.beginPath();
+          ctx.roundRect(cx - 12, cy - 6.5, 24, 9.5, 4);
+          ctx.fill(); ctx.stroke();
+
+          // Blauer Akzentstreifen & Kamera-Gimbal unten
+          ctx.fillStyle = "#0284c7";
+          ctx.fillRect(cx - 9, cy - 4.5, 18, 2.5);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.arc(cx - 3, cy + 4.5, 4.2, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(cx - 4.2, cy + 3.8, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Blinkende Navigations-LEDs
+          ctx.fillStyle = blinkOn ? "#ef4444" : "#7f1d1d";
+          ctx.beginPath();
+          ctx.arc(cx - 16, cy - 1, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = blinkOn ? "#4ade80" : "#14532d";
+          ctx.beginPath();
+          ctx.arc(cx + 16, cy - 1, 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (b === "stratosphere") {
           ctx.strokeStyle = "#334155";
           ctx.lineWidth = 2.4;
           ctx.beginPath();
           ctx.moveTo(cx - 17, cy - 3);
           ctx.lineTo(cx + 17, cy - 3);
           ctx.stroke();
-          ctx.fillStyle = b === "stratosphere" ? "#38bdf8" : "#e2e8f0";
+          ctx.fillStyle = "#38bdf8";
           ctx.beginPath();
           ctx.roundRect(cx - 10, cy - 6, 20, 9, 3);
           ctx.fill(); ctx.stroke();
@@ -7308,61 +7503,139 @@
           }
         } else if (b === "harbor") {
           if (obs.variant === 0 || obs.variant === 1) {
-            ctx.fillStyle = obs.variant === 0 ? "#0f766e" : "#1d4ed8";
-            ctx.beginPath();
-            ctx.roundRect(obs.x + 3, obs.y - h + 6, w - 6, h - 6, [3, 3, 1, 1]);
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = blinkOn ? "#fde047" : "#f59e0b";
-            ctx.fillRect(obs.x + 6, obs.y - 14, w - 12, 5);
-            ctx.fillRect(obs.x + 6, obs.y - h + 14, w - 12, 4);
-          } else if (obs.variant === 2) {
-            // Stadt-Ampel mit Lichtwechsel
-            ctx.fillStyle = "#64748b";
-            ctx.fillRect(cx - 3, obs.y - 30, 6, 30);
-            ctx.strokeRect(cx - 3, obs.y - 30, 6, 30);
+            // Gestapelte Übersee-Container (Wellblech-Rippen, Eckbeschläge & Logo-Streifen)
+            const topCol = obs.variant === 0 ? "#0f766e" : "#1d4ed8";
+            const botCol = obs.variant === 0 ? "#b91c1c" : "#0e7490";
+            const drawBox = (by, bh, col) => {
+              ctx.fillStyle = col;
+              ctx.beginPath();
+              ctx.roundRect(obs.x + 2, by, w - 4, bh, 2);
+              ctx.fill(); ctx.stroke();
 
+              // Vertikale Wellblech-Rippen
+              ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
+              for (let rx = obs.x + 7; rx <= obs.x + w - 9; rx += 5.5) {
+                ctx.fillRect(rx, by + 3.5, 2.2, bh - 7);
+              }
+              // Helle Oberkante
+              ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+              ctx.fillRect(obs.x + 4, by + 1.5, w - 8, 2);
+
+              // 4 Stahl-Eckbeschläge
+              ctx.fillStyle = "#1e293b";
+              ctx.fillRect(obs.x + 2, by, 4, 4);
+              ctx.fillRect(obs.x + w - 6, by, 4, 4);
+              ctx.fillRect(obs.x + 2, by + bh - 4, 4, 4);
+              ctx.fillRect(obs.x + w - 6, by + bh - 4, 4, 4);
+
+              // Weißer Reederei-Streifen
+              ctx.fillStyle = "rgba(248, 250, 252, 0.82)";
+              ctx.fillRect(obs.x + 7, by + bh * 0.44, 16, 3.2);
+            };
+
+            drawBox(obs.y - 30, 30, botCol);
+            drawBox(obs.y - 60, 30, topCol);
+          } else if (obs.variant === 2) {
+            // Stadt-Ampel (Mast mit rot-weißer Banderole, Lichtblenden & weichem Leuchtschein)
+            ctx.fillStyle = "#64748b";
+            ctx.fillRect(cx - 3.2, obs.y - 26, 6.4, 26);
+            ctx.strokeRect(cx - 3.2, obs.y - 26, 6.4, 26);
+            ctx.fillStyle = "#ef4444";
+            ctx.fillRect(cx - 3.2, obs.y - 16, 6.4, 4.5);
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillRect(cx - 3.2, obs.y - 11.5, 6.4, 4.5);
+
+            // Dunkles Ampel-Gehäuse mit hellem Rand
             ctx.fillStyle = "#1e293b";
             ctx.beginPath();
-            ctx.roundRect(cx - 10, obs.y - 63, 20, 38, 4);
+            ctx.roundRect(cx - 11, obs.y - 63, 22, 39, 4.5);
             ctx.fill(); ctx.stroke();
+
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(cx - 9.2, obs.y - 61.2, 18.4, 35.4, 3);
+            ctx.stroke();
 
             const phase = Math.floor((now / 850 + seed)) % 3;
             const lights = [
-              { y: obs.y - 55, on: "#ef4444", off: "#450a0a", active: phase === 0 },
-              { y: obs.y - 44, on: "#facc15", off: "#422006", active: phase === 1 },
-              { y: obs.y - 33, on: "#22c55e", off: "#052e16", active: phase === 2 }
+              { y: obs.y - 54.5, on: "#ef4444", halo: "rgba(239, 68, 68, 0.36)", off: "#450a0a", active: phase === 0 },
+              { y: obs.y - 43.5, on: "#facc15", halo: "rgba(250, 204, 21, 0.36)", off: "#422006", active: phase === 1 },
+              { y: obs.y - 32.5, on: "#22c55e", halo: "rgba(34, 197, 94, 0.36)", off: "#052e16", active: phase === 2 }
             ];
             lights.forEach((l) => {
+              if (l.active) {
+                ctx.fillStyle = l.halo;
+                ctx.beginPath();
+                ctx.arc(cx, l.y, 7.8, 0, Math.PI * 2);
+                ctx.fill();
+              }
               ctx.fillStyle = l.active ? l.on : l.off;
               ctx.beginPath();
-              ctx.arc(cx, l.y, 4.2, 0, Math.PI * 2);
+              ctx.arc(cx, l.y, 4.3, 0, Math.PI * 2);
               ctx.fill();
+
+              // Kleine Sonnenblende über jeder Linse
+              ctx.strokeStyle = "#0f172a";
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.arc(cx, l.y, 4.8, Math.PI * 1.1, Math.PI * 1.9);
+              ctx.stroke();
             });
           } else {
-            // Blitzer-Säule
-            ctx.fillStyle = "#94a3b8";
+            // Blitzer-Säule (Metall-Zylinder mit Schattierung, 3 dunklen Glasringen & rotem Blitz-Halo)
+            ctx.fillStyle = "#475569";
             ctx.beginPath();
-            ctx.roundRect(cx - 10, obs.y - 62, 20, 62, [9, 9, 2, 2]);
+            ctx.roundRect(cx - 12, obs.y - 5, 24, 5, [2, 2, 0, 0]);
             ctx.fill(); ctx.stroke();
 
-            // Schwarze Blitzer-Ringe
-            ctx.fillStyle = "#0f172a";
-            ctx.fillRect(cx - 10, obs.y - 52, 20, 10);
-            ctx.fillRect(cx - 10, obs.y - 36, 20, 10);
-            ctx.fillRect(cx - 10, obs.y - 20, 20, 8);
-
-            // Rotes Blitz-Auge
-            const flash = Math.floor(now / 650 + seed) % 3 === 0;
-            ctx.fillStyle = flash ? "#fb7185" : "#7f1d1d";
+            ctx.fillStyle = "#cbd5e1";
             ctx.beginPath();
-            ctx.arc(cx - 3, obs.y - 47, 3.6, 0, Math.PI * 2);
+            ctx.roundRect(cx - 10, obs.y - 62, 20, 58, [9, 9, 1, 1]);
+            ctx.fill(); ctx.stroke();
+
+            // Zylindrische Schattierung rechts & Glanzstreifen links
+            ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+            ctx.fillRect(cx + 3, obs.y - 58, 6.5, 53);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+            ctx.fillRect(cx - 7.2, obs.y - 57, 2.6, 51);
+
+            // 3 tiefschwarze Blitzer-Glasringe mit Glasreflex
+            [52, 36, 21].forEach((ry, idx) => {
+              const rh = idx === 2 ? 8 : 10;
+              ctx.fillStyle = "#0f172a";
+              ctx.fillRect(cx - 10, obs.y - ry, 20, rh);
+              ctx.strokeRect(cx - 10, obs.y - ry, 20, rh);
+              ctx.fillStyle = "rgba(148, 163, 184, 0.28)";
+              ctx.fillRect(cx - 8, obs.y - ry + 1.5, 3, rh - 3);
+            });
+
+            // Kamera-Linse im mittleren Ring
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath();
+            ctx.arc(cx - 2.5, obs.y - 31, 3.2, 0, Math.PI * 2);
             ctx.fill();
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(cx - 3.4, obs.y - 31.8, 1.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Rotes Blitz-Auge im oberen Ring
+            const flash = Math.floor(now / 650 + seed) % 3 === 0;
             if (flash) {
-              ctx.fillStyle = "rgba(251, 113, 133, 0.4)";
+              ctx.fillStyle = "rgba(251, 113, 133, 0.36)";
               ctx.beginPath();
-              ctx.arc(cx - 3, obs.y - 47, 8, 0, Math.PI * 2);
+              ctx.arc(cx - 2.5, obs.y - 47, 10.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = "#fda4af";
+              ctx.beginPath();
+              ctx.arc(cx - 2.5, obs.y - 47, 5, 0, Math.PI * 2);
               ctx.fill();
             }
+            ctx.fillStyle = flash ? "#fff1f2" : "#7f1d1d";
+            ctx.beginPath();
+            ctx.arc(cx - 2.5, obs.y - 47, 3, 0, Math.PI * 2);
+            ctx.fill();
           }
         } else if (b === "mountains") {
           if (obs.variant === 0) {
