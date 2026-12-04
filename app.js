@@ -2658,12 +2658,19 @@
     }
 
     if (stars.length === 0) {
-      for (let i = 0; i < 105; i++) {
+      const palette = ["#ffffff", "#ffffff", "#e0f2fe", "#bae6fd", "#fef3c7"];
+      for (let i = 0; i < 165; i++) {
+        const tier = i < 95 ? 0 : i < 145 ? 1 : 2;
         stars.push({
           x: Math.random(),
-          y: Math.random() * 0.72,
-          r: Math.random() * 1.6 + 0.4,
-          twinkle: Math.random() * Math.PI * 2
+          y: Math.random() * (tier === 0 ? 0.84 : 0.72),
+          r: tier === 0 ? 0.45 + Math.random() * 0.7 : tier === 1 ? 1.0 + Math.random() * 0.85 : 1.7 + Math.random() * 0.9,
+          tier,
+          parallax: tier === 0 ? 0.008 : tier === 1 ? 0.018 : 0.032,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          twinkle: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.0018 + Math.random() * 0.0028,
+          sparkle: tier === 2 && Math.random() < 0.65
         });
       }
     }
@@ -5102,7 +5109,7 @@
   // ==========================================
   // 12. HINTERGRUND-WELTEN (FREIBAD BIS KOSMOS)
   // ==========================================
-  function drawBiomeLayer(biomeId, alpha) {
+  function drawBiomeLayer(biomeId, alpha, env) {
     if (alpha <= 0.01) return;
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -5207,25 +5214,49 @@
         const lx = x - shift + 110;
 
         if (idx % 2 === 0) {
-          ctx.fillStyle = "rgba(248, 250, 252, 0.55)";
+          ctx.fillStyle = "rgba(226, 232, 240, 0.52)";
           ctx.beginPath();
           ctx.moveTo(lx - 7, groundY - 14);
-          ctx.lineTo(lx - 4, groundY - 76);
-          ctx.lineTo(lx + 4, groundY - 76);
+          ctx.lineTo(lx - 4, groundY - 74);
+          ctx.lineTo(lx + 4, groundY - 74);
           ctx.lineTo(lx + 7, groundY - 14);
           ctx.closePath();
           ctx.fill();
 
-          const beamGrad = ctx.createLinearGradient(lx, groundY - 74, lx + 150, groundY - 105);
-          beamGrad.addColorStop(0, "rgba(255, 243, 176, 0.38)");
-          beamGrad.addColorStop(1, "rgba(255, 243, 176, 0)");
-          ctx.fillStyle = beamGrad;
+          ctx.fillStyle = "rgba(220, 38, 38, 0.52)";
+          ctx.fillRect(lx - 5.5, groundY - 46, 11, 10);
+          ctx.fillRect(lx - 4.6, groundY - 64, 9.2, 8);
+          ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
+          ctx.fillRect(lx - 5.5, groundY - 76, 11, 2.5);
           ctx.beginPath();
-          ctx.moveTo(lx, groundY - 74);
-          ctx.lineTo(lx + 155, groundY - 116);
-          ctx.lineTo(lx + 155, groundY - 58);
+          ctx.moveTo(lx - 4.5, groundY - 82);
+          ctx.lineTo(lx, groundY - 88);
+          ctx.lineTo(lx + 4.5, groundY - 82);
           ctx.closePath();
           ctx.fill();
+
+          const beam = env ? env.lighthouseBeam : 0;
+          if (beam > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = alpha * beam;
+            ctx.fillStyle = "rgba(254, 240, 138, 0.92)";
+            ctx.beginPath();
+            ctx.arc(lx, groundY - 79, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            const sweep = Math.sin(now * 0.0014 + idx * 1.7) * 16;
+            const beamGrad = ctx.createLinearGradient(lx, groundY - 79, lx + 175, groundY - 98 + sweep);
+            beamGrad.addColorStop(0, "rgba(255, 243, 176, 0.44)");
+            beamGrad.addColorStop(1, "rgba(255, 243, 176, 0)");
+            ctx.fillStyle = beamGrad;
+            ctx.beginPath();
+            ctx.moveTo(lx, groundY - 79);
+            ctx.lineTo(lx + 180, groundY - 122 + sweep);
+            ctx.lineTo(lx + 180, groundY - 60 + sweep);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
         } else {
           ctx.fillStyle = "rgba(30, 41, 59, 0.55)";
           ctx.beginPath();
@@ -5338,7 +5369,7 @@
       ctx.moveTo(0, groundY);
       const step = 95;
       const shift = (worldOffset * 0.06) % step;
-      const jagged = env.biomeId === "mountains" ? 1.5 : env.biomeId === "harbor" ? 0.45 : 0.75;
+      const jagged = env.mtnJagged;
 
       for (let x = -step; x <= width + step * 2; x += step) {
         const idx = Math.floor((worldOffset * 0.06 + x) / step);
@@ -5349,8 +5380,9 @@
       ctx.closePath();
       ctx.fill();
 
-      if (env.biomeId === "mountains") {
-        ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
+      if (env.snowCapAlpha > 0.01) {
+        ctx.globalAlpha = (1 - env.spaceFactor) * env.snowCapAlpha;
+        ctx.fillStyle = "rgba(241, 245, 249, 0.58)";
         for (let x = -step; x <= width + step * 2; x += step) {
           const idx = Math.floor((worldOffset * 0.06 + x) / step);
           const h1 = (Math.sin(idx * 1.7) * 40 + Math.cos(idx * 0.65) * 20) * jagged;
@@ -5388,8 +5420,8 @@
       ctx.restore();
     }
 
-    drawBiomeLayer(env.b1Id, 1 - env.blend);
-    if (env.blend > 0.01) drawBiomeLayer(env.b2Id, env.blend);
+    drawBiomeLayer(env.b1Id, 1 - env.blend, env);
+    if (env.blend > 0.01) drawBiomeLayer(env.b2Id, env.blend, env);
 
     const [r, g, b] = env.skyBotRGB;
     const hazeGrad = ctx.createLinearGradient(0, groundY - 75, 0, groundY);
@@ -7063,9 +7095,10 @@
       ctx.restore();
     }
 
-    if (env.biomeId === "stratosphere") {
+    if (env.auroraAlpha > 0.01) {
       ctx.save();
-      ctx.globalAlpha = 0.28;
+      ctx.globalAlpha = 0.30 * env.auroraAlpha;
+      const wave = Math.sin(performance.now() * 0.0008) * 16;
       const auroraGrad = ctx.createLinearGradient(0, groundY * 0.1, width, groundY * 0.45);
       auroraGrad.addColorStop(0, "rgba(45, 212, 191, 0)");
       auroraGrad.addColorStop(0.5, "rgba(45, 212, 191, 0.85)");
@@ -7073,26 +7106,69 @@
       ctx.fillStyle = auroraGrad;
       ctx.beginPath();
       ctx.moveTo(0, groundY * 0.25);
-      ctx.quadraticCurveTo(width * 0.5, groundY * 0.08, width, groundY * 0.3);
+      ctx.quadraticCurveTo(width * 0.5, groundY * 0.08 + wave, width, groundY * 0.3);
       ctx.lineTo(width, groundY * 0.45);
-      ctx.quadraticCurveTo(width * 0.5, groundY * 0.24, 0, groundY * 0.4);
+      ctx.quadraticCurveTo(width * 0.5, groundY * 0.24 + wave, 0, groundY * 0.4);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
     }
 
     if (env.stars > 0.02) {
-      for (const s of stars) {
-        const alpha = env.stars * (0.45 + 0.55 * Math.sin(performance.now() * 0.003 + s.twinkle));
-        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+      const nowStar = performance.now();
+      ctx.save();
+
+      if (env.spaceFactor > 0.15) {
+        ctx.globalAlpha = env.spaceFactor * 0.22;
+        const mwGrad = ctx.createLinearGradient(width * 0.12, 0, width * 0.88, groundY * 0.82);
+        mwGrad.addColorStop(0, "rgba(99, 102, 241, 0)");
+        mwGrad.addColorStop(0.38, "rgba(125, 211, 252, 0.55)");
+        mwGrad.addColorStop(0.62, "rgba(192, 132, 252, 0.42)");
+        mwGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+        ctx.fillStyle = mwGrad;
         ctx.beginPath();
-        ctx.arc(s.x * width, s.y * groundY, s.r, 0, Math.PI * 2);
+        ctx.moveTo(width * 0.06, groundY * 0.58);
+        ctx.quadraticCurveTo(width * 0.5, groundY * 0.24, width * 0.94, 0);
+        ctx.lineTo(width, groundY * 0.18);
+        ctx.quadraticCurveTo(width * 0.55, groundY * 0.46, width * 0.18, groundY * 0.82);
+        ctx.closePath();
         ctx.fill();
       }
 
-      if (env.stars > 0.55 && env.spaceFactor < 0.65) {
-        const moonAlpha = (env.stars - 0.55) * 2.0 * (1 - env.spaceFactor);
-        ctx.save();
+      for (const s of stars) {
+        if (s.tier === 0 && env.spaceFactor < 0.08 && env.stars < 0.55) continue;
+        const layerVis = s.tier === 0 ? Math.max(env.spaceFactor, env.stars * 0.45) : env.stars;
+        const twinkle = 0.42 + 0.58 * Math.sin(nowStar * s.twinkleSpeed + s.twinkle);
+        const alpha = layerVis * twinkle;
+        if (alpha <= 0.03) continue;
+
+        const drift = env.spaceFactor > 0.05 ? ((worldOffset * s.parallax * env.spaceFactor) / width) % 1 : 0;
+        let sx = (s.x - drift) * width;
+        if (sx < 0) sx += width;
+        const sy = s.y * groundY;
+
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (s.sparkle && env.spaceFactor > 0.25 && twinkle > 0.72) {
+          const arm = s.r * (2.2 + env.spaceFactor * 1.4);
+          ctx.globalAlpha = alpha * 0.58;
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(sx - arm, sy);
+          ctx.lineTo(sx + arm, sy);
+          ctx.moveTo(sx, sy - arm);
+          ctx.lineTo(sx, sy + arm);
+          ctx.stroke();
+        }
+      }
+
+      if (env.stars > 0.40 && env.spaceFactor < 0.65) {
+        const moonAlpha = Math.min(1, (env.stars - 0.40) * 2.2) * (1 - env.spaceFactor);
         ctx.globalAlpha = Math.max(0, Math.min(0.9, moonAlpha));
         ctx.fillStyle = "#f8fafc";
         ctx.beginPath();
@@ -7102,8 +7178,9 @@
         ctx.beginPath();
         ctx.arc(width * 0.22 + 7, groundY * 0.22 - 4, 16, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
       }
+
+      ctx.restore();
     }
 
     if (shootingStar) {
@@ -7176,23 +7253,47 @@
     ctx.globalAlpha = 1;
 
     if (weatherParticles.length > 0) {
-      const particleAlpha = env.weather === "snow" ? 0.68 : 0.42;
-      if (env.weather === "rain") {
-        ctx.strokeStyle = `rgba(200, 225, 255, ${particleAlpha})`;
-        ctx.lineWidth = 1.4;
+      let hasRain = false;
+      let hasSnow = false;
+      for (const wp of weatherParticles) {
+        if (wp.kind === "rain") hasRain = true;
+        else if (wp.kind === "snow") hasSnow = true;
+      }
+
+      if (hasRain) {
+        ctx.strokeStyle = "rgba(196, 224, 255, 0.42)";
+        ctx.lineWidth = 1.35;
         ctx.beginPath();
         for (const wp of weatherParticles) {
+          if (wp.kind !== "rain") continue;
           ctx.moveTo(wp.x, wp.y);
           ctx.lineTo(wp.x - 4.5, wp.y + wp.len);
         }
         ctx.stroke();
-      } else if (env.weather === "snow") {
-        ctx.fillStyle = `rgba(255, 255, 255, ${particleAlpha})`;
+      }
+
+      if (hasSnow) {
+        // Hintere Ebene: feine, weiche Flocken
+        ctx.fillStyle = "rgba(226, 240, 255, 0.46)";
+        ctx.beginPath();
         for (const wp of weatherParticles) {
-          ctx.beginPath();
-          ctx.arc(wp.x, wp.y, wp.len * 0.55, 0, Math.PI * 2);
-          ctx.fill();
+          if (wp.kind !== "snow" || wp.depth > 0.55) continue;
+          const r = wp.len * 0.52;
+          ctx.moveTo(wp.x + r, wp.y);
+          ctx.arc(wp.x, wp.y, r, 0, Math.PI * 2);
         }
+        ctx.fill();
+
+        // Vordere Ebene: dezent größere, klar erkennbare Flocken
+        ctx.fillStyle = "rgba(255, 255, 255, 0.84)";
+        ctx.beginPath();
+        for (const wp of weatherParticles) {
+          if (wp.kind !== "snow" || wp.depth <= 0.55) continue;
+          const r = wp.len * 0.52;
+          ctx.moveTo(wp.x + r, wp.y);
+          ctx.arc(wp.x, wp.y, r, 0, Math.PI * 2);
+        }
+        ctx.fill();
       }
     }
 
