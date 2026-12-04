@@ -38,29 +38,27 @@
     </div>
   </div>
 
-  <!-- Vollbild-Hinweis ausschließlich für iOS / Apple Safari (Spiel startet automatisch im Vollbild) -->
-  <div id="ios-fullscreen-prompt" class="ios-fs-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Vollbild für iOS erforderlich">
-    <div class="ios-fs-card">
-      <div class="rotate-badge">VOLLBILD ERFORDERLICH · iOS</div>
-      <h2>Spiel startet automatisch im Vollbild</h2>
-      <p class="ios-fs-sub">Blende kurz die Safari-Leiste aus – sobald du im Vollbild bist, geht es sofort los:</p>
+  <!-- Startbereit-Karte im Querformat (ruhiger Vollbild-Start für Android & iOS Safari) -->
+  <div id="ready-prompt" class="ready-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Bereit zum Start">
+    <div class="ready-card">
+      <div id="ready-badge" class="rotate-badge">QUERFORMAT BEREIT</div>
+      <h2 id="ready-title">Alles bereit!</h2>
+      <p id="ready-sub" class="ready-sub">Starte entspannt im Vollbild – kurz tippen für flache Sprünge, halten für hohe.</p>
 
-      <div class="ios-fs-options">
-        <div class="ios-fs-option">
-          <span class="ios-fs-step">1</span>
-          <div>
-            <div class="ios-fs-opt-title">Sofort in Safari</div>
-            <p>Wische hier kurz <strong>nach oben</strong> oder tippe links in der Adressleiste auf das Symbol → <strong>Symbolleiste ausblenden</strong>.</p>
-          </div>
-        </div>
-        <div class="ios-fs-option">
-          <span class="ios-fs-step">2</span>
-          <div>
-            <div class="ios-fs-opt-title">Dauerhaftes Vollbild</div>
-            <p>Tippe auf <strong>Teilen → Zum Home-Bildschirm</strong> – dort startet HORIZON immer direkt ohne Leiste.</p>
-          </div>
+      <div id="ready-ios-guide" class="ready-ios-box is-hidden">
+        <div id="ready-ios-status" class="ready-ios-status">Safari-Suchleiste ausblenden (echtes Vollbild)</div>
+        <div class="ready-ios-steps">
+          <span><strong>In Safari:</strong> Links in der Adressleiste auf das Seiten-Symbol tippen → <strong>Symbolleiste ausblenden</strong>.</span>
+          <span><strong>Dauerhaft als App:</strong> Über <strong>Teilen → Zum Home-Bildschirm</strong> startet HORIZON immer ohne Leiste.</span>
         </div>
       </div>
+
+      <div class="ready-actions">
+        <button id="ready-start-btn" type="button" class="btn btn-primary">IM VOLLBILD STARTEN</button>
+        <button id="ready-back-btn" type="button" class="btn btn-secondary btn-compact">Zurück zum Menü</button>
+      </div>
+    </div>
+  </div>
 
       <button id="ios-fs-back-btn" type="button" class="btn btn-secondary btn-compact ios-fs-back-btn">Zurück zum Menü</button>
     </div>
@@ -380,13 +378,13 @@
     </div>
   </div>
 
-  <!-- Modal: Einstellungen & Regeln -->
+  <!-- Modal: Einstellungen, Statistik & Regeln (App-Tabs) -->
   <div id="settings-modal" class="overlay modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
     <div class="panel modal-panel modal-narrow">
       <div class="modal-header">
         <div>
-          <h3 id="settings-modal-title">EINSTELLUNGEN &amp; REGELN</h3>
-          <p class="modal-sub">Audio und eindeutiger Spielername für die Bestenliste.</p>
+          <h3 id="settings-modal-title">EINSTELLUNGEN</h3>
+          <p class="modal-sub">Profil, Audio, persönliche Statistik &amp; Spielregeln.</p>
         </div>
         <button id="close-settings" type="button" class="close-btn" aria-label="Schließen">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -396,8 +394,15 @@
         </button>
       </div>
 
-      <div class="modal-scroll">
-        <div class="settings-list">
+      <div class="segmented-tabs segmented-tabs-3" role="tablist" aria-label="Einstellungs-Bereiche">
+        <button id="settings-tab-profile" type="button" class="seg-tab is-active" role="tab" aria-selected="true">Profil</button>
+        <button id="settings-tab-stats" type="button" class="seg-tab" role="tab" aria-selected="false">Statistik</button>
+        <button id="settings-tab-rules" type="button" class="seg-tab" role="tab" aria-selected="false">Regeln</button>
+      </div>
+
+      <div id="settings-modal-scroll" class="modal-scroll">
+        <!-- Tab 1: Profil & Audio -->
+        <div id="settings-pane-profile" class="settings-list">
           <div class="setting-row volume-row">
             <div class="volume-head">
               <div class="setting-info">
@@ -431,7 +436,7 @@
           <div class="setting-row column">
             <div>
               <div class="setting-title">Gerätewechsel &amp; Backup-Code</div>
-              <div class="setting-sub">Übertrage dein Profil, deine 8 persönlichen Statistiken und deine Freunde auf ein neues Gerät.</div>
+              <div class="setting-sub">Übertrage dein Profil, deine Statistiken und deine Freunde auf ein neues Gerät.</div>
             </div>
             <button id="create-backup-btn" type="button" class="btn btn-secondary btn-compact">Backup-Code erstellen &amp; kopieren</button>
             <div id="backup-code-box" class="backup-code-box is-hidden">
@@ -443,15 +448,11 @@
               <button id="restore-backup-btn" type="button" class="btn btn-accent btn-save">Laden</button>
             </div>
           </div>
+        </div>
 
+        <!-- Tab 2: Persönliche Statistik -->
+        <div id="settings-pane-stats" class="settings-list is-hidden">
           <div class="setting-row column">
-            <div class="btn-row">
-              <button id="toggle-stats-btn" type="button" class="btn btn-secondary btn-compact">Statistik</button>
-              <button id="toggle-rules-btn" type="button" class="btn btn-secondary btn-compact">Regeln</button>
-            </div>
-          </div>
-
-          <div id="player-stats-box" class="setting-row column is-hidden">
             <div>
               <div class="setting-title">Deine persönliche Statistik</div>
               <div class="setting-sub">Lokal gespeichert (Online &amp; Offline) – bleibt von Bestenlisten-Resets unberührt.</div>
@@ -491,6 +492,9 @@
               </div>
             </div>
             <div class="setting-sub" id="my-stat-stage">Noch kein abgeschlossener Lauf gespeichert.</div>
+          </div>
+
+          <div class="setting-row column">
             <label for="personal-goal-input" class="setting-title">Eigenes Ziel (Meter, nur für dich)</label>
             <div class="name-row">
               <input id="personal-goal-input" class="text-input" type="number" min="100" max="500000" step="100" placeholder="z. B. 3500" />
@@ -498,15 +502,25 @@
             </div>
             <div class="setting-sub" id="personal-goal-status">Kein eigenes Ziel gesetzt.</div>
           </div>
+        </div>
 
-          <div id="rules-box" class="setting-row column rules-box is-hidden">
-            <div class="setting-title">Regeln &amp; Steuerung</div>
-            <ul class="rules-list">
-              <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Flug-Hindernisse (Wasserbälle, Möwen, Drohnen, Kometen) = am Boden bleiben und drunter durchlaufen.</li>
-              <li><strong>500 m-Etappen</strong> Jede gesammelte Münze entspricht <strong>1 Cent (0,01 €)</strong>. Erst beim Erreichen einer 500 m-Marke sind die Cents der laufenden Etappe gesichert. Jeder Lauf beginnt bei 0,00 € – dein stärkster Online-Einzellauf überschreibt deinen bisherigen Bestwert.</li>
-              <li><strong>Die 4 Fähigkeiten:</strong> ⚡ Wellen-Gleiter / Raumgleiter (immun &amp; zerstört Hindernisse) · 🧲 Strömungs-Sog (zieht Cents an) · 🛟 Rettungsring (schützt vor 1 Treffer) · 🫧 <strong>2×-Blase</strong> (erscheint ab 7.000 m und verdoppelt jede Münze auf 2 Cent).</li>
-              <li><strong>Bestenlisten &amp; Offline-Modus:</strong> Die allgemeine Bestenliste läuft dauerhaft; während einer Aktion erscheint zusätzlich die separate Aktions-Bestenliste. Jeder Spieler steht pro Liste nur einmal (bei Namensänderung wird der Name direkt überschrieben). Offline-Läufe zählen ausschließlich für deine eigene Statistik und werden nicht berücksichtigt.</li>
-            </ul>
+        <!-- Tab 3: Regeln & Steuerung -->
+        <div id="settings-pane-rules" class="settings-list is-hidden">
+          <div class="setting-row column rules-box">
+            <div class="setting-title">Steuerung</div>
+            <p class="rule-text">Kurz tippen / Leertaste = <strong>flacher Sprung</strong> · Gedrückt halten = <strong>hoher Sprung</strong> · Flug-Hindernisse (Wasserbälle, Möwen, Drohnen, Kometen) = am Boden bleiben und drunter durchlaufen.</p>
+          </div>
+          <div class="setting-row column rules-box">
+            <div class="setting-title">500 m-Etappen &amp; Sparschwein</div>
+            <p class="rule-text">Jede gesammelte Münze entspricht <strong>1 Cent (0,01 €)</strong>. Erst beim Erreichen einer 500 m-Marke sind die Cents der laufenden Etappe gesichert. Jeder Lauf beginnt bei 0,00 € – dein stärkster Online-Einzellauf zählt.</p>
+          </div>
+          <div class="setting-row column rules-box">
+            <div class="setting-title">Die 4 Fähigkeiten</div>
+            <p class="rule-text">⚡ <strong>Wellen- / Raumgleiter</strong> (immun &amp; zerstört Hindernisse) · 🧲 <strong>Strömungs-Sog</strong> (zieht Cents an) · 🛟 <strong>Rettungsring</strong> (schützt vor 1 Treffer) · 🫧 <strong>2×-Blase</strong> (ab 7.000 m, verdoppelt jede Münze auf 2 Cent).</p>
+          </div>
+          <div class="setting-row column rules-box">
+            <div class="setting-title">Bestenlisten &amp; Offline-Modus</div>
+            <p class="rule-text">Die allgemeine Bestenliste läuft dauerhaft; während einer Aktion erscheint zusätzlich die separate Aktions-Bestenliste. Offline-Läufe zählen ausschließlich für deine persönliche Statistik.</p>
           </div>
         </div>
       </div>
@@ -528,7 +542,7 @@
       <div class="modal-header">
         <div>
           <h3 id="admin-modal-title">ADMIN-STEUERPULT</h3>
-          <p class="modal-sub">Aktionen steuern, Bestenlisten getrennt verwalten &amp; Calendly-Kontroll-IDs prüfen.</p>
+          <p class="modal-sub">Aktionen steuern, Bestenlisten verwalten &amp; Kontroll-IDs prüfen.</p>
         </div>
         <button id="close-admin" type="button" class="close-btn" aria-label="Schließen">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -538,80 +552,97 @@
         </button>
       </div>
 
-      <div class="modal-scroll">
-        <!-- Passwort-Login (serverseitig geprüft) -->
-        <div id="admin-auth-view" class="admin-section">
+      <!-- Passwort-Login (serverseitig geprüft) -->
+      <div id="admin-auth-view" class="admin-section">
+        <div class="admin-card">
           <div class="admin-field">
             <label for="admin-password-input" class="admin-label">ADMIN-PASSWORT</label>
             <input id="admin-password-input" class="text-input" type="password" placeholder="Passwort eingeben" autocomplete="current-password" />
           </div>
           <button id="admin-login-btn" type="button" class="btn btn-lp">Steuerpult entsperren</button>
         </div>
+      </div>
 
-        <!-- Entsperrtes Dashboard -->
-        <div id="admin-dashboard-view" class="admin-section is-hidden">
-          <label class="toggle-row" for="admin-campaign-enabled">
-            <div>
-              <div class="setting-title">Aktionszeitraum aktiv</div>
-              <div class="setting-sub">Zeigt Aktions-Banner, Calendly-Hinweis &amp; Kontroll-ID</div>
+      <!-- Entsperrtes Dashboard mit 2 festen App-Tabs -->
+      <div id="admin-dashboard-view" class="admin-dashboard-shell is-hidden">
+        <div class="segmented-tabs" role="tablist" aria-label="Admin-Bereiche">
+          <button id="admin-main-tab-campaign" type="button" class="seg-tab is-active" role="tab">Aktion</button>
+          <button id="admin-main-tab-lists" type="button" class="seg-tab" role="tab">Listen &amp; IDs</button>
+        </div>
+
+        <div id="admin-modal-scroll" class="modal-scroll">
+          <!-- Admin-Tab 1: Aktions-Einstellungen -->
+          <div id="admin-pane-campaign" class="admin-section">
+            <div class="admin-card">
+              <label class="toggle-row" for="admin-campaign-enabled">
+                <div>
+                  <div class="setting-title">Aktionszeitraum aktiv</div>
+                  <div class="setting-sub">Zeigt Banner, Aktions-Liste &amp; Kontroll-ID</div>
+                </div>
+                <input id="admin-campaign-enabled" type="checkbox" class="toggle-check" />
+              </label>
+
+              <div class="admin-field">
+                <label for="admin-campaign-title" class="admin-label">AKTIONSTITEL</label>
+                <input id="admin-campaign-title" class="text-input" type="text" maxlength="60" placeholder="LP-SWIM-Challenge" />
+              </div>
+
+              <div class="admin-grid-2">
+                <div class="admin-field">
+                  <label for="admin-target-meters" class="admin-label">ZIEL (METER)</label>
+                  <input id="admin-target-meters" class="text-input" type="number" min="500" max="500000" step="500" value="10000" />
+                </div>
+                <div class="admin-field">
+                  <label for="admin-discount-percent" class="admin-label">RABATT (%)</label>
+                  <input id="admin-discount-percent" class="text-input" type="number" min="0" max="100" step="1" value="10" />
+                </div>
+              </div>
+
+              <div class="admin-field">
+                <label for="admin-action-text" class="admin-label">AKTIONSTEXT &amp; CALENDLY-HINWEIS</label>
+                <textarea id="admin-action-text" class="text-area" maxlength="400" placeholder="Frei wählbarer Text für das Sparschwein-Modal..."></textarea>
+              </div>
+
+              <div class="admin-field">
+                <label for="admin-booking-url" class="admin-label">CALENDLY-LINK</label>
+                <input id="admin-booking-url" class="text-input" type="url" placeholder="https://calendly.com/lp-swim" />
+              </div>
+
+              <button id="admin-save-campaign-btn" type="button" class="btn btn-lp">Aktionseinstellungen speichern</button>
             </div>
-            <input id="admin-campaign-enabled" type="checkbox" class="toggle-check" />
-          </label>
-
-          <div class="admin-field">
-            <label for="admin-campaign-title" class="admin-label">RABATTAKTION</label>
-            <input id="admin-campaign-title" class="text-input" type="text" maxlength="60" placeholder="LP-SWIM-Challenge" />
           </div>
 
-          <div class="admin-grid-2">
-            <div class="admin-field">
-              <label for="admin-target-meters" class="admin-label">ZIEL (METER)</label>
-              <input id="admin-target-meters" class="text-input" type="number" min="500" max="500000" step="500" value="10000" />
+          <!-- Admin-Tab 2: Listen, Prüfliste & Resets -->
+          <div id="admin-pane-lists" class="admin-section is-hidden">
+            <div class="admin-card">
+              <div class="section-mini-title">CALENDLY-PRÜFLISTE &amp; EINZEL-LÖSCHUNG</div>
+              <div class="segmented-tabs" role="tablist" aria-label="Admin Bestenliste wählen">
+                <button id="admin-list-tab-general" type="button" class="seg-tab is-active" role="tab">Allgemein (0)</button>
+                <button id="admin-list-tab-event" type="button" class="seg-tab" role="tab">Aktion (0)</button>
+              </div>
+              <div class="friend-add-row">
+                <input id="admin-verify-search" class="text-input" type="text" placeholder="Name oder #XXXX suchen..." autocomplete="off" spellcheck="false" />
+                <button id="admin-refresh-list-btn" type="button" class="btn btn-secondary btn-compact">Neu laden</button>
+              </div>
+              <div class="admin-select-bar">
+                <button id="admin-select-all-btn" type="button" class="btn btn-secondary btn-compact">Alle auswählen</button>
+                <button id="admin-delete-selected-btn" type="button" class="btn btn-danger btn-compact" disabled>Ausgewählte löschen</button>
+              </div>
+              <div id="admin-verify-list" class="admin-verify-list"></div>
             </div>
-            <div class="admin-field">
-              <label for="admin-discount-percent" class="admin-label">RABATT (%)</label>
-              <input id="admin-discount-percent" class="text-input" type="number" min="0" max="100" step="1" value="10" />
-            </div>
-          </div>
 
-          <div class="admin-field">
-            <label for="admin-action-text" class="admin-label">AKTIONSTEXT &amp; CALENDLY-HINWEIS</label>
-            <textarea id="admin-action-text" class="text-area" maxlength="400" placeholder="Frei wählbarer Text für das Sparschwein-Modal..."></textarea>
-          </div>
-
-          <div class="admin-field">
-            <label for="admin-booking-url" class="admin-label">CALENDLY-LINK</label>
-            <input id="admin-booking-url" class="text-input" type="url" placeholder="https://calendly.com/lp-swim" />
-          </div>
-
-          <button id="admin-save-campaign-btn" type="button" class="btn btn-lp">Aktionseinstellungen speichern</button>
-
-          <div class="admin-danger-box">
-            <div class="setting-title">Bestenlisten getrennt komplett leeren</div>
-            <div class="setting-sub">Entfernt alle Einträge vollständig aus der jeweiligen Liste (keine 0-Meter-Reste). Namen, Freunde, Kontroll-IDs und lokale Statistiken bleiben unberührt.</div>
-            <div class="btn-row">
-              <button id="admin-reset-event-btn" type="button" class="btn btn-danger btn-compact">Aktions-Liste leeren</button>
-              <button id="admin-reset-general-btn" type="button" class="btn btn-danger btn-compact">Allgemeine Liste leeren</button>
+            <div class="admin-danger-box">
+              <div class="setting-title">Bestenlisten komplett leeren</div>
+              <div class="setting-sub">Entfernt alle Einträge vollständig (keine 0-Meter-Reste). Namen, Freunde, Kontroll-IDs &amp; lokale Statistiken bleiben erhalten.</div>
+              <div class="admin-reset-stack">
+                <button id="admin-reset-event-btn" type="button" class="btn btn-danger btn-compact">Aktions-Liste komplett leeren</button>
+                <button id="admin-reset-general-btn" type="button" class="btn btn-danger btn-compact">Allgemeine Liste komplett leeren</button>
+              </div>
             </div>
           </div>
+        </div>
 
-          <div class="admin-field">
-            <div class="section-mini-title">BESTENLISTEN VERWALTEN &amp; CALENDLY-PRÜFLISTE</div>
-            <div class="segmented-tabs" role="tablist" aria-label="Admin Bestenliste wählen">
-              <button id="admin-list-tab-general" type="button" class="seg-tab is-active" role="tab">Allgemein (0)</button>
-              <button id="admin-list-tab-event" type="button" class="seg-tab" role="tab">Aktion (0)</button>
-            </div>
-            <div class="friend-add-row">
-              <input id="admin-verify-search" class="text-input" type="text" placeholder="Nach Name oder #XXXX suchen..." autocomplete="off" spellcheck="false" />
-              <button id="admin-refresh-list-btn" type="button" class="btn btn-secondary btn-compact">Neu laden</button>
-            </div>
-            <div class="admin-select-bar">
-              <button id="admin-select-all-btn" type="button" class="btn btn-secondary btn-compact">Alle auswählen</button>
-              <button id="admin-delete-selected-btn" type="button" class="btn btn-danger btn-compact" disabled>Ausgewählte aus Liste löschen</button>
-            </div>
-            <div id="admin-verify-list" class="admin-verify-list"></div>
-          </div>
-
+        <div class="modal-footer admin-footer">
           <button id="admin-logout-btn" type="button" class="btn btn-ghost">Admin-Sitzung sperren</button>
         </div>
       </div>
