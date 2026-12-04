@@ -5175,77 +5175,433 @@
     const now = performance.now();
 
     if (biomeId === "pool") {
-      ctx.fillStyle = "rgba(14, 165, 233, 0.34)";
-      ctx.fillRect(0, groundY - 30, width, 20);
-
-      const buoyStep = 54;
-      const buoyShift = (worldOffset * 0.22) % buoyStep;
-      for (let x = -buoyStep; x <= width + buoyStep; x += buoyStep) {
-        const bx = x - buoyShift;
-        ctx.fillStyle = (Math.floor((worldOffset * 0.22 + x) / buoyStep) % 2 === 0)
-          ? "rgba(255, 255, 255, 0.72)"
-          : "rgba(56, 189, 248, 0.82)";
-        ctx.fillRect(bx, groundY - 22, 12, 3);
+      // 1. Vögel weit oben am Sommerhimmel (sanfte Parallaxe, nie mit Hindernissen verwechselbar)
+      const birdSlotW = 320;
+      const birdScroll = worldOffset * 0.09 + now * 0.012;
+      const birdBase = Math.floor(birdScroll / birdSlotW);
+      const birdShift = birdScroll - birdBase * birdSlotW;
+      ctx.strokeStyle = "rgba(241, 245, 249, 0.65)";
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = "round";
+      for (let s = -1; s <= Math.ceil(width / birdSlotW) + 1; s++) {
+        const bIdx = birdBase + s;
+        const bx = s * birdSlotW - birdShift;
+        const baseY = groundY - 128 - hash(bIdx + 17) * 52;
+        const flockCount = hash(bIdx + 5) > 0.45 ? 3 : 2;
+        for (let k = 0; k < flockCount; k++) {
+          const fx = bx + 60 + k * 24 + (k % 2) * 6;
+          const fy = baseY + k * 9 + Math.sin(now * 0.003 + bIdx + k) * 3;
+          const flap = Math.sin(now * 0.009 + bIdx * 1.7 + k * 1.1) * 3.2;
+          ctx.beginPath();
+          ctx.moveTo(fx - 7, fy - 1 + flap);
+          ctx.quadraticCurveTo(fx - 3, fy - 4.5 + flap * 0.4, fx, fy);
+          ctx.quadraticCurveTo(fx + 3, fy - 4.5 + flap * 0.4, fx + 7, fy - 1 + flap);
+          ctx.stroke();
+        }
       }
 
-      ctx.fillStyle = "rgba(224, 242, 254, 0.26)";
-      ctx.fillRect(0, groundY - 10, width, 10);
+      // 2. Grüne Liegewiese & weiche Bäume/Hecken im Hintergrund
+      ctx.fillStyle = "rgba(34, 139, 84, 0.34)";
+      ctx.fillRect(0, groundY - 46, width, 15);
+      ctx.fillStyle = "rgba(22, 101, 52, 0.24)";
+      ctx.fillRect(0, groundY - 46, width, 3);
 
-      const slotW = 360;
-      const shift = (worldOffset * 0.2) % slotW;
-      for (let x = -slotW; x <= width + slotW; x += slotW) {
-        const idx = Math.floor((worldOffset * 0.2 + x) / slotW);
-        const bx = x - shift;
-        const r = hash(idx + 41);
+      // 3. Durchgehendes Schwimmbecken (Wasser, Wellen-Glanz, Schwimmleinen & Schwimmer)
+      ctx.fillStyle = "rgba(14, 165, 233, 0.42)";
+      ctx.fillRect(0, groundY - 31, width, 22);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.24)";
+      ctx.fillRect(0, groundY - 31, width, 5);
 
-        if (r < 0.34) {
-          ctx.fillStyle = "rgba(241, 245, 249, 0.52)";
-          ctx.fillRect(bx + 42, groundY - 82, 8, 72);
-          ctx.fillRect(bx + 26, groundY - 82, 30, 5);
-          ctx.fillRect(bx + 30, groundY - 56, 24, 4);
-          ctx.fillRect(bx + 34, groundY - 34, 20, 4);
-        } else if (r < 0.68) {
-          const ux = bx + 84;
-          ctx.strokeStyle = "rgba(226, 232, 240, 0.55)";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(ux, groundY - 10);
-          ctx.lineTo(ux, groundY - 46);
-          ctx.stroke();
+      // Feiner Wasser-Schimmer
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.34)";
+      ctx.lineWidth = 1.2;
+      const shimStep = 76;
+      const shimShift = (worldOffset * 0.22 + now * 0.015) % shimStep;
+      ctx.beginPath();
+      for (let sx = -shimStep; sx <= width + shimStep; sx += shimStep) {
+        const x0 = sx - shimShift;
+        ctx.moveTo(x0, groundY - 26);
+        ctx.lineTo(x0 + 22, groundY - 26);
+        ctx.moveTo(x0 + 34, groundY - 15);
+        ctx.lineTo(x0 + 54, groundY - 15);
+      }
+      ctx.stroke();
 
-          ctx.fillStyle = idx % 2 === 0 ? "rgba(2, 132, 199, 0.56)" : "rgba(45, 212, 191, 0.56)";
-          ctx.beginPath();
-          ctx.arc(ux, groundY - 42, 22, Math.PI, 0);
-          ctx.closePath();
-          ctx.fill();
+      // Schwimmleine quer durchs Becken
+      const buoyStep = 46;
+      const buoyScroll = worldOffset * 0.22;
+      const buoyBase = Math.floor(buoyScroll / buoyStep);
+      const buoyShift = buoyScroll - buoyBase * buoyStep;
+      for (let s = -1; s <= Math.ceil(width / buoyStep) + 1; s++) {
+        const idxB = buoyBase + s;
+        const bx = s * buoyStep - buoyShift;
+        const mod = ((idxB % 3) + 3) % 3;
+        ctx.fillStyle = mod === 0
+          ? "rgba(255, 255, 255, 0.72)"
+          : mod === 1
+            ? "rgba(56, 189, 248, 0.82)"
+            : "rgba(248, 113, 113, 0.68)";
+        ctx.fillRect(bx, groundY - 21.5, 11, 2.8);
+      }
 
-          ctx.fillStyle = "rgba(22, 101, 52, 0.38)";
-          ctx.beginPath();
-          ctx.arc(bx + 150, groundY - 22, 16, 0, Math.PI * 2);
-          ctx.arc(bx + 168, groundY - 18, 12, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.fillStyle = "rgba(30, 58, 138, 0.44)";
-          ctx.beginPath();
-          ctx.roundRect(bx + 24, groundY - 44, 78, 34, [12, 12, 0, 0]);
-          ctx.fill();
-          ctx.fillStyle = "rgba(186, 230, 253, 0.42)";
-          ctx.fillRect(bx + 34, groundY - 34, 18, 14);
-          ctx.fillRect(bx + 58, groundY - 34, 18, 14);
+      // Kleine Schwimmer im Becken (ziehen ruhig ihre Bahnen)
+      const swimSlot = 260;
+      const swimScroll = worldOffset * 0.22 - now * 0.014;
+      const swimBase = Math.floor(swimScroll / swimSlot);
+      const swimShift = swimScroll - swimBase * swimSlot;
+      for (let s = -1; s <= Math.ceil(width / swimSlot) + 1; s++) {
+        const swIdx = swimBase + s;
+        const sx = s * swimSlot - swimShift + 70;
+        const sy = ((swIdx % 2) + 2) % 2 === 0 ? groundY - 14.5 : groundY - 25.5;
+        const stroke = Math.sin(now * 0.008 + swIdx * 2.1);
 
-          const wave = Math.sin(now * 0.008 + idx) * 3;
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.52)";
+        // Kleine weiße Kielwelle hinter dem Schwimmer
+        ctx.strokeStyle = "rgba(224, 242, 254, 0.55)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(sx - 18, sy + 1);
+        ctx.lineTo(sx - 4, sy + 0.5);
+        ctx.stroke();
+
+        // Kopf mit bunter Badekappe & Kraul-Arm
+        ctx.fillStyle = ((swIdx % 2) + 2) % 2 === 0 ? "rgba(250, 204, 21, 0.78)" : "rgba(248, 113, 113, 0.78)";
+        ctx.beginPath();
+        ctx.arc(sx, sy - 1.5, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (stroke > 0) {
+          ctx.strokeStyle = "rgba(241, 245, 249, 0.72)";
           ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.moveTo(bx + 126, groundY - 10);
-          ctx.lineTo(bx + 126, groundY - 58);
+          ctx.moveTo(sx - 3, sy);
+          ctx.quadraticCurveTo(sx + 1, sy - 5.5 * stroke, sx + 5.5, sy - 1);
           ctx.stroke();
-          ctx.fillStyle = "rgba(56, 189, 248, 0.72)";
+        }
+      }
+
+      // Heller Beckenrand direkt hinter der Laufbahn
+      ctx.fillStyle = "rgba(224, 242, 254, 0.34)";
+      ctx.fillRect(0, groundY - 9, width, 9);
+
+      // 4. Vier lebendige Freibad-Szenen (Sprungturm+Springer, Beachvolleyball, Kiosk, Umkleide+Rutsche)
+      const slotW = 340;
+      const scroll = worldOffset * 0.2;
+      const baseSlot = Math.floor(scroll / slotW);
+      const shift = scroll - baseSlot * slotW;
+
+      for (let s = -1; s <= Math.ceil(width / slotW) + 1; s++) {
+        const idx = baseSlot + s;
+        const bx = s * slotW - shift;
+        const scene = ((idx % 4) + 4) % 4;
+
+        // Dezente Bäume/Hecken im Hintergrund pro Abschnitt
+        ctx.fillStyle = "rgba(22, 101, 52, 0.36)";
+        ctx.beginPath();
+        ctx.arc(bx + 290, groundY - 50, 16, 0, Math.PI * 2);
+        ctx.arc(bx + 308, groundY - 46, 13, 0, Math.PI * 2);
+        ctx.arc(bx + 276, groundY - 45, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (scene === 0) {
+          // SZENE 0: Sprungturm (1m / 3m / 5m) + animierte Leute, die ins Becken springen!
+          const tx = bx + 62;
+          ctx.fillStyle = "rgba(241, 245, 249, 0.62)";
+          ctx.fillRect(tx, groundY - 94, 9, 63);
+          ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
+          ctx.fillRect(tx + 6, groundY - 94, 3, 63);
+
+          // 3 Sprungplattformen (1m, 3m, 5m) nach rechts übers Wasser
+          ctx.fillStyle = "rgba(2, 132, 199, 0.66)";
+          ctx.fillRect(tx - 2, groundY - 52, 24, 3.5);
+          ctx.fillRect(tx - 2, groundY - 72, 28, 3.8);
+          ctx.fillRect(tx - 2, groundY - 94, 32, 4.2);
+
+          // Feine Leiter links am Turm
+          ctx.strokeStyle = "rgba(226, 232, 240, 0.55)";
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.moveTo(bx + 126, groundY - 58);
-          ctx.lineTo(bx + 144, groundY - 53 + wave);
-          ctx.lineTo(bx + 126, groundY - 48);
+          ctx.moveTo(tx - 3, groundY - 31);
+          ctx.lineTo(tx - 3, groundY - 94);
+          ctx.stroke();
+
+          // Animierter Springer vom 3m-Brett ins Schwimmbecken
+          const p = ((now * 0.00042 + Math.abs(idx) * 0.31) % 1);
+          const boardX = tx + 24;
+          const boardY = groundY - 73;
+          const entryX = boardX + 42;
+          const waterY = groundY - 19;
+
+          if (p < 0.24) {
+            // Steht & wippt kurz vorne auf dem 3m-Brett
+            const bounce = Math.sin((p / 0.24) * Math.PI * 2) * 1.6;
+            ctx.fillStyle = "rgba(30, 41, 59, 0.66)";
+            ctx.beginPath();
+            ctx.arc(boardX, boardY - 11 + bounce, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(30, 41, 59, 0.66)";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(boardX, boardY - 8.5 + bounce);
+            ctx.lineTo(boardX, boardY - 1 + bounce);
+            ctx.stroke();
+          } else if (p < 0.64) {
+            // Sprungbogen ins Wasser (Parabel)
+            const u = (p - 0.24) / 0.40;
+            const dx = boardX + u * (entryX - boardX);
+            const dy = boardY - 56 * u + 110 * u * u;
+            const angle = -0.7 + u * 2.5;
+            ctx.save();
+            ctx.translate(dx, dy);
+            ctx.rotate(angle);
+            ctx.fillStyle = "rgba(30, 41, 59, 0.68)";
+            ctx.beginPath();
+            ctx.arc(0, -5, 2.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(30, 41, 59, 0.68)";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(0, -2.5);
+            ctx.lineTo(0, 5.5);
+            ctx.stroke();
+            ctx.restore();
+          } else if (p < 0.90) {
+            // Weißer Wasserspritzer & sich ausbreitender Ring im Becken
+            const sp = (p - 0.64) / 0.26;
+            const spAlpha = (1 - sp) * 0.85;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${spAlpha.toFixed(2)})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(entryX, waterY + 1, 4 + sp * 16, 1.5 + sp * 3.5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = `rgba(224, 242, 254, ${spAlpha.toFixed(2)})`;
+            const dropH = Math.sin(sp * Math.PI) * 14;
+            ctx.beginPath();
+            ctx.arc(entryX - 5 - sp * 5, waterY - dropH * 0.8, 2.2 * (1 - sp * 0.5), 0, Math.PI * 2);
+            ctx.arc(entryX, waterY - dropH, 2.6 * (1 - sp * 0.4), 0, Math.PI * 2);
+            ctx.arc(entryX + 5 + sp * 5, waterY - dropH * 0.75, 2.2 * (1 - sp * 0.5), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Zwei Sonnenschirme rechts daneben auf der Wiese
+          [bx + 185, bx + 236].forEach((ux, ui) => {
+            ctx.strokeStyle = "rgba(226, 232, 240, 0.55)";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(ux, groundY - 34);
+            ctx.lineTo(ux, groundY - 62);
+            ctx.stroke();
+            ctx.fillStyle = ui === 0 ? "rgba(2, 132, 199, 0.56)" : "rgba(45, 212, 191, 0.56)";
+            ctx.beginPath();
+            ctx.arc(ux, groundY - 58, 17, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill();
+          });
+        } else if (scene === 1) {
+          // SZENE 1: Beachvolleyball-Feld mit Netz, 2 Spielern & fliegendem Ball!
+          const fx = bx + 34;
+          const fw = 176;
+
+          // Warmes Sandfeld auf der Liegewiese + dezente Außenlinie
+          ctx.fillStyle = "rgba(253, 224, 130, 0.54)";
+          ctx.beginPath();
+          ctx.roundRect(fx, groundY - 45, fw, 13, 3);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.48)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(fx + 5, groundY - 43, fw - 10, 9);
+
+          // Schräges Volleyball-Netz in der Feldmitte (sofort erkennbar)
+          const nx1 = fx + fw * 0.5 - 6;
+          const ny1 = groundY - 44;
+          const nx2 = fx + fw * 0.5 + 8;
+          const ny2 = groundY - 34;
+
+          ctx.strokeStyle = "rgba(226, 232, 240, 0.75)";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(nx1, ny1);
+          ctx.lineTo(nx1, ny1 - 24);
+          ctx.moveTo(nx2, ny2);
+          ctx.lineTo(nx2, ny2 - 24);
+          ctx.stroke();
+
+          // Netz-Fläche + weiße Oberkante & Gitter-Linien
+          ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
+          ctx.beginPath();
+          ctx.moveTo(nx1, ny1 - 24);
+          ctx.lineTo(nx2, ny2 - 24);
+          ctx.lineTo(nx2, ny2 - 11);
+          ctx.lineTo(nx1, ny1 - 11);
           ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(nx1, ny1 - 24);
+          ctx.lineTo(nx2, ny2 - 24);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(nx1, ny1 - 17.5);
+          ctx.lineTo(nx2, ny2 - 17.5);
+          ctx.moveTo((nx1 + nx2) * 0.5, (ny1 + ny2) * 0.5 - 24);
+          ctx.lineTo((nx1 + nx2) * 0.5, (ny1 + ny2) * 0.5 - 11);
+          ctx.stroke();
+
+          // Animierter Volleyball-Ballwechsel (Parabel übers Netz)
+          const vPhase = ((now * 0.0012 + Math.abs(idx) * 0.43) % 2);
+          const dir = vPhase < 1 ? vPhase : 2 - vPhase;
+          const leftPX = fx + 40;
+          const rightPX = fx + fw - 40;
+          const ballX = leftPX + dir * (rightPX - leftPX);
+          const ballY = groundY - 52 - Math.sin(dir * Math.PI) * 32;
+
+          // Zwei kleine Spieler links & rechts (hüpfen leicht, wenn der Ball auf ihrer Seite ist)
+          const leftHop = dir < 0.16 ? Math.sin((1 - dir / 0.16) * Math.PI) * 5 : 0;
+          const rightHop = dir > 0.84 ? Math.sin(((dir - 0.84) / 0.16) * Math.PI) * 5 : 0;
+          [
+            { px: leftPX, hop: leftHop, col: "rgba(239, 68, 68, 0.72)" },
+            { px: rightPX, hop: rightHop, col: "rgba(2, 132, 199, 0.72)" }
+          ].forEach((pl) => {
+            const py = groundY - 37 - pl.hop;
+            ctx.fillStyle = "rgba(30, 41, 59, 0.65)";
+            ctx.beginPath();
+            ctx.arc(pl.px, py - 12, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = pl.col;
+            ctx.fillRect(pl.px - 2.3, py - 9, 4.6, 5.5);
+            ctx.strokeStyle = "rgba(30, 41, 59, 0.6)";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(pl.px - 1, py - 3.5);
+            ctx.lineTo(pl.px - 2, py + 1);
+            ctx.moveTo(pl.px + 1, py - 3.5);
+            ctx.lineTo(pl.px + 2, py + 1);
+            ctx.stroke();
+          });
+
+          // Volleyball
+          ctx.fillStyle = "rgba(254, 240, 138, 0.92)";
+          ctx.strokeStyle = "rgba(30, 41, 59, 0.45)";
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.arc(ballX, ballY, 3.2, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        } else if (scene === 2) {
+          // SZENE 2: Freibad-Kiosk mit Streifen-Markise, Tresen & Liegewiese
+          const kx = bx + 42;
+          const ky = groundY - 34;
+
+          // Kiosk-Häuschen
+          ctx.fillStyle = "rgba(248, 250, 252, 0.68)";
+          ctx.beginPath();
+          ctx.roundRect(kx, ky - 44, 92, 44, [4, 4, 0, 0]);
+          ctx.fill();
+
+          // Dunkles Verkaufsfenster & Holz-Tresen
+          ctx.fillStyle = "rgba(15, 23, 42, 0.56)";
+          ctx.fillRect(kx + 12, ky - 30, 68, 17);
+          ctx.fillStyle = "rgba(217, 119, 6, 0.72)";
+          ctx.fillRect(kx + 9, ky - 14, 74, 4);
+
+          // Rot-weiß gestreifte Kiosk-Markise
+          for (let m = 0; m < 8; m++) {
+            ctx.fillStyle = m % 2 === 0 ? "rgba(239, 68, 68, 0.72)" : "rgba(255, 255, 255, 0.8)";
+            ctx.fillRect(kx - 3 + m * 12.25, ky - 40, 12.25, 10);
+          }
+
+          // Kleines Dach-Schild "KIOSK"
+          ctx.fillStyle = "rgba(2, 132, 199, 0.78)";
+          ctx.beginPath();
+          ctx.roundRect(kx + 22, ky - 56, 48, 13, 3);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+          ctx.font = "800 8px -apple-system, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("KIOSK", kx + 46, ky - 49.2);
+
+          // Sonnenschirm + bunte Badetücher auf der Liegewiese rechts vom Kiosk
+          ctx.fillStyle = "rgba(244, 114, 182, 0.55)";
+          ctx.fillRect(kx + 114, groundY - 39, 26, 5);
+          ctx.fillStyle = "rgba(250, 204, 21, 0.55)";
+          ctx.fillRect(kx + 150, groundY - 41, 24, 5);
+
+          const ux = kx + 142;
+          ctx.strokeStyle = "rgba(226, 232, 240, 0.58)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(ux, groundY - 35);
+          ctx.lineTo(ux, groundY - 64);
+          ctx.stroke();
+          ctx.fillStyle = "rgba(250, 204, 21, 0.62)";
+          ctx.beginPath();
+          ctx.arc(ux, groundY - 60, 18, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // SZENE 3: Freibad-Umkleide mit Fahne & geschwungene Wasserrutsche ins Becken
+          const hx = bx + 34;
+          ctx.fillStyle = "rgba(30, 58, 138, 0.46)";
+          ctx.beginPath();
+          ctx.roundRect(hx, groundY - 68, 78, 34, [10, 10, 0, 0]);
+          ctx.fill();
+          ctx.fillStyle = "rgba(186, 230, 253, 0.48)";
+          ctx.fillRect(hx + 10, groundY - 58, 18, 13);
+          ctx.fillRect(hx + 34, groundY - 58, 18, 13);
+          ctx.fillRect(hx + 57, groundY - 58, 12, 24);
+
+          // Flatternde LP-SWIM-Fahne neben dem Gebäude
+          const wave = Math.sin(now * 0.008 + idx) * 2.8;
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.58)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(hx + 94, groundY - 34);
+          ctx.lineTo(hx + 94, groundY - 82);
+          ctx.stroke();
+          ctx.fillStyle = "rgba(56, 189, 248, 0.78)";
+          ctx.beginPath();
+          ctx.moveTo(hx + 94, groundY - 82);
+          ctx.lineTo(hx + 114, groundY - 77 + wave);
+          ctx.lineTo(hx + 94, groundY - 72);
+          ctx.closePath();
+          ctx.fill();
+
+          // Klassische Freibad-Wasserrutsche, die ins Becken mündet
+          const rx = bx + 168;
+          ctx.strokeStyle = "rgba(203, 213, 225, 0.62)";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(rx + 6, groundY - 34);
+          ctx.lineTo(rx + 6, groundY - 82);
+          ctx.moveTo(rx + 28, groundY - 34);
+          ctx.lineTo(rx + 28, groundY - 58);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(250, 204, 21, 0.76)";
+          ctx.lineWidth = 6.5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(rx + 4, groundY - 80);
+          ctx.bezierCurveTo(rx + 24, groundY - 78, rx + 24, groundY - 48, rx + 58, groundY - 26);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.72)";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(rx + 4, groundY - 80);
+          ctx.bezierCurveTo(rx + 24, groundY - 78, rx + 24, groundY - 48, rx + 58, groundY - 26);
+          ctx.stroke();
+
+          // Kleines Wasser-Plätschern am Rutschen-Auslauf im Becken
+          const slSplash = 0.5 + 0.5 * Math.sin(now * 0.012 + idx);
+          ctx.fillStyle = `rgba(224, 242, 254, ${(0.35 + slSplash * 0.4).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.ellipse(rx + 62, groundY - 24, 6 + slSplash * 4, 2.2, 0, 0, Math.PI * 2);
           ctx.fill();
         }
       }
