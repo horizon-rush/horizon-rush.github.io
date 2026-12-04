@@ -683,24 +683,6 @@
     setHidden(friendsBadgeEl, count === 0);
   }
 
-  const isIPhone = /iPhone|iPod/i.test(navigator.userAgent);
-  const isIOSDevice = isIPhone || /iPad/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const canUseFullscreenAPI = Boolean(
-    document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen
-  );
-
-  let pendingPlayAfterRotate = false;
-  let waitingForReadyStart = false;
-  let readyMode = "start";
-  let iosToolbarHintSeen = false;
-
-  if (fullscreenBtn && (!canUseFullscreenAPI || isIOSDevice)) {
-    setHidden(fullscreenBtn, true);
-  }
-  if (iosPwaTip && isIOSDevice) {
-    setHidden(iosPwaTip, false);
-  }
-
   // Zwei strikt getrennte Bestenlisten ("general" dauerhaft, "event" nur bei aktiver Aktion)
   function getLeaderboardEntries(board = activeLeaderboardTab) {
     const targetBoard = board === "event" && isCampaignCurrentlyActive() ? "event" : "general";
@@ -2512,10 +2494,6 @@
 
   const isIPhone = /iPhone|iPod/i.test(navigator.userAgent);
   const isIOSDevice = isIPhone || /iPad/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const isStandalonePWA = Boolean(
-    window.navigator.standalone ||
-    (window.matchMedia && window.matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches)
-  );
   const canUseFullscreenAPI = Boolean(
     document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen
   );
@@ -2528,7 +2506,7 @@
   if (fullscreenBtn && (!canUseFullscreenAPI || isIOSDevice)) {
     setHidden(fullscreenBtn, true);
   }
-  if (iosPwaTip && isIOSDevice && !isStandalonePWA) {
+  if (iosPwaTip && isIOSDevice) {
     setHidden(iosPwaTip, false);
   }
 
