@@ -4447,7 +4447,7 @@
     }
 
     if (type === "small") {
-      const SMALL_COUNTS = { pool: 5, coast: 5, harbor: 5, mountains: 4, stratosphere: 2, space: 3 };
+      const SMALL_COUNTS = { pool: 4, coast: 5, harbor: 5, mountains: 4, stratosphere: 2, space: 3 };
       const smallCount = SMALL_COUNTS[env.biomeId] || 2;
       let styleIdx = Math.floor(Math.random() * smallCount);
       if (styleIdx === lastSmallStyle) styleIdx = (styleIdx + 1) % smallCount;
@@ -4483,7 +4483,7 @@
     return isMaxSpeed ? 115 : 75;
   }
 
-  function spawnPowerup(x) {
+  function spawnPowerup(x, flying = false) {
     const isBubbleUnlocked = meters >= BUBBLE_UNLOCK_METERS;
     const pool = ["turbo", "magnet"];
     if (!powerState.hasShield) pool.push("shield");
@@ -4494,7 +4494,14 @@
     }
 
     const kind = pool[Math.floor(Math.random() * pool.length)];
-    powerups.push({ kind, x, y: groundY - 46, bob: Math.random() * Math.PI * 2 });
+    powerups.push({
+      kind,
+      x,
+      y: flying ? groundY - 76 : groundY - 44,
+      flying,
+      extraSpeed: flying ? 36 : 0,
+      bob: Math.random() * Math.PI * 2
+    });
   }
 
   // ==========================================
@@ -4705,18 +4712,27 @@
 
     updateRibbon(dt, speed);
 
-    // Hindernisse & Power-Ups spawnen
+    // Hindernisse & Power-Ups spawnen (inkl. fliegende Fähigkeiten statt Vogel + ~1 Sprung weniger/Etappe)
     nextSpawnDist -= stepPx;
     if (nextSpawnDist <= 0) {
-      const extraRecovery = spawnObstacle(env);
-      const minGap = speed * 0.72 + extraRecovery;
-      const maxGap = speed * 1.08 + extraRecovery;
-      const gap = minGap + Math.random() * (maxGap - minGap);
-      nextSpawnDist = gap;
+      if (meters >= nextPowerupMeters && meters > 180 && lastObstacleType !== "bird" && Math.random() < 0.55) {
+        spawnPowerup(width + 80, true);
+        lastObstacleType = "bird";
+        nextPowerupMeters = meters + 390 + Math.random() * 140;
+        const minGap = speed * 0.76 + 30;
+        const maxGap = speed * 1.13 + 30;
+        nextSpawnDist = minGap + Math.random() * (maxGap - minGap);
+      } else {
+        const extraRecovery = spawnObstacle(env);
+        const minGap = speed * 0.76 + extraRecovery;
+        const maxGap = speed * 1.13 + extraRecovery;
+        const gap = minGap + Math.random() * (maxGap - minGap);
+        nextSpawnDist = gap;
 
-      if (meters >= nextPowerupMeters) {
-        spawnPowerup(width + 80 + gap * 0.5);
-        nextPowerupMeters = meters + 380 + Math.random() * 140;
+        if (meters >= nextPowerupMeters) {
+          spawnPowerup(width + 80 + gap * 0.5, false);
+          nextPowerupMeters = meters + 390 + Math.random() * 140;
+        }
       }
     }
 
@@ -4724,11 +4740,12 @@
 
     for (let i = powerups.length - 1; i >= 0; i--) {
       const pu = powerups[i];
-      pu.x -= stepPx;
-      pu.bob += dt * 5;
+      pu.x -= (speed + (pu.extraSpeed || 0)) * dt;
+      pu.bob += dt * (pu.flying ? 6.5 : 5);
 
+      const pickupR = pu.flying ? 42 : 36;
       const dist = Math.hypot(player.x - pu.x, playerCenterY - pu.y);
-      if (dist < 36) {
+      if (dist < pickupR) {
         if (pu.kind === "turbo") {
           SFX.powerup();
           powerState.turboTimer = powerState.turboMax;
@@ -5540,9 +5557,33 @@
 
   function drawPowerups() {
     for (const pu of powerups) {
-      const yOff = Math.sin(pu.bob) * 4;
+      const yOff = Math.sin(pu.bob) * (pu.flying ? 5 : 4);
       ctx.save();
       ctx.translate(pu.x, pu.y + yOff);
+
+      if (pu.flying) {
+        const flap = Math.sin(pu.bob * 2.2) * 5;
+        ctx.strokeStyle = "rgba(224, 242, 254, 0.45)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(18, -3);
+        ctx.lineTo(32, -3);
+        ctx.moveTo(16, 4);
+        ctx.lineTo(27, 4);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(248, 250, 252, 0.88)";
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.45)";
+        ctx.lineWidth = 1;
+        [-1, 1].forEach((dir) => {
+          ctx.beginPath();
+          ctx.moveTo(dir * 13, 0);
+          ctx.quadraticCurveTo(dir * 21, -10 + flap, dir * 26, -3 + flap * 0.7);
+          ctx.quadraticCurveTo(dir * 20, 4 + flap * 0.3, dir * 13, 3);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        });
+      }
 
       if (pu.kind === "bubble2x") {
         const bubbleGrad = ctx.createRadialGradient(-4, -4, 2, 0, 0, 19);
@@ -6007,52 +6048,6 @@
               ctx.fill();
             });
           } else if (obs.variant === 2) {
-            // Geschwungene Schaumstoff-Poolnudeln mit sichtbarem Hohlkern-Loch
-            const drawNoodleArc = (x1, y1, cx1, cy1, x2, y2, mainCol, hiCol, capCol) => {
-              ctx.lineCap = "round";
-              ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
-              ctx.lineWidth = 10.6;
-              ctx.beginPath();
-              ctx.moveTo(x1, y1);
-              ctx.quadraticCurveTo(cx1, cy1, x2, y2);
-              ctx.stroke();
-
-              ctx.strokeStyle = mainCol;
-              ctx.lineWidth = 8.2;
-              ctx.beginPath();
-              ctx.moveTo(x1, y1);
-              ctx.quadraticCurveTo(cx1, cy1, x2, y2);
-              ctx.stroke();
-
-              ctx.strokeStyle = hiCol;
-              ctx.lineWidth = 2.1;
-              ctx.beginPath();
-              ctx.moveTo(x1, y1 - 1.5);
-              ctx.quadraticCurveTo(cx1, cy1 - 2.2, x2, y2 - 1.5);
-              ctx.stroke();
-
-              // Schnittenden mit rundem Querschnitt & Hohlkern-Loch
-              [[x1, y1], [x2, y2]].forEach(([ex, ey]) => {
-                ctx.fillStyle = capCol;
-                ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
-                ctx.lineWidth = 1.1;
-                ctx.beginPath();
-                ctx.arc(ex, ey, 4.3, 0, Math.PI * 2);
-                ctx.fill(); ctx.stroke();
-                ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
-                ctx.beginPath();
-                ctx.arc(ex, ey, 1.7, 0, Math.PI * 2);
-                ctx.fill();
-              });
-            };
-
-            // Hintere Bogen-Nudel (Gelb)
-            drawNoodleArc(obs.x + 8, obs.y - 5, obs.x + 23, obs.y - 36, obs.x + 39, obs.y - 6, "#facc15", "#fef08a", "#fde047");
-            // Mittlere geschwungene Nudel (Koralle/Pink)
-            drawNoodleArc(obs.x + 5, obs.y - 11, obs.x + 22, obs.y - 24, obs.x + 41, obs.y - 12, "#f43f5e", "#fda4af", "#fb7185");
-            // Vordere liegende Nudel (Türkis)
-            drawNoodleArc(obs.x + 6, obs.y - 5, obs.x + 23, obs.y - 9, obs.x + 40, obs.y - 5, "#14b8a6", "#5eead4", "#2dd4bf");
-          } else if (obs.variant === 3) {
             // Geräte-Gitterkorb mit Schwimmflügel, Schwimmbrille & Brett-Ecke
             // Herausschauende Utensilien (hinter dem Korb-Rand)
             // Schwimmbrett-Ecke (Türkis)
@@ -6246,123 +6241,91 @@
             ctx.ellipse(cx, obs.y - 10, 12.5, 7.5, 0, 0, Math.PI * 2);
             ctx.fill(); ctx.stroke();
           } else if (obs.variant === 3) {
-            ctx.fillStyle = "#78350f";
+            // 1m- & 3m-Sprungturm (kompakter Betonpfeiler, Leiter, zwei Plattformen + Geländer)
+            ctx.fillStyle = "#e2e8f0";
             ctx.beginPath();
-            ctx.roundRect(obs.x + 17, obs.y - 30, 12, 30, [4, 4, 1, 1]);
+            ctx.moveTo(obs.x + 22, obs.y);
+            ctx.lineTo(obs.x + 25, obs.y - 52);
+            ctx.lineTo(obs.x + 36, obs.y - 52);
+            ctx.lineTo(obs.x + 39, obs.y);
+            ctx.closePath();
             ctx.fill(); ctx.stroke();
 
-            const rx = obs.x + 23;
-            const ry = obs.y - 13;
-            ctx.fillStyle = "#f8fafc";
+            ctx.fillStyle = "#94a3b8";
             ctx.beginPath();
-            ctx.arc(rx, ry, 11.5, 0, Math.PI * 2);
-            ctx.fill(); ctx.stroke();
-
-            ctx.strokeStyle = "#ef4444";
-            ctx.lineWidth = 4.2;
-            [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5].forEach((a) => {
-              ctx.beginPath();
-              ctx.arc(rx, ry, 8.6, a - 0.28, a + 0.28);
-              ctx.stroke();
-            });
-            ctx.fillStyle = "#78350f";
-            ctx.beginPath();
-            ctx.arc(rx, ry, 5.2, 0, Math.PI * 2);
+            ctx.moveTo(obs.x + 32, obs.y - 52);
+            ctx.lineTo(obs.x + 36, obs.y - 52);
+            ctx.lineTo(obs.x + 39, obs.y);
+            ctx.lineTo(obs.x + 34, obs.y);
+            ctx.closePath();
             ctx.fill();
-          } else {
-            // Treibholz mit Seestern
-            ctx.fillStyle = "#92400e";
-            ctx.beginPath();
-            ctx.roundRect(obs.x + 3, obs.y - 16, 40, 15, 7);
-            ctx.fill(); ctx.stroke();
 
-            ctx.fillStyle = "#b45309";
+            // Leiter rechts + oberer Einstiegsbügel
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
-            ctx.moveTo(obs.x + 12, obs.y - 15);
-            ctx.lineTo(obs.x + 18, obs.y - 26);
-            ctx.lineTo(obs.x + 24, obs.y - 15);
-            ctx.closePath();
-            ctx.fill(); ctx.stroke();
-
-            const sx = obs.x + 31;
-            const sy = obs.y - 19;
-            ctx.fillStyle = "#fb7185";
-            ctx.beginPath();
-            for (let p = 0; p < 10; p++) {
-              const r = p % 2 === 0 ? 8.5 : 3.6;
-              const a = (p * Math.PI) / 5 - Math.PI / 2;
-              const px = sx + Math.cos(a) * r;
-              const py = sy + Math.sin(a) * r;
-              if (p === 0) ctx.moveTo(px, py);
-              else ctx.lineTo(px, py);
-            }
-            ctx.closePath();
-            ctx.fill(); ctx.stroke();
-          }
-        } else if (b === "harbor") {
-          if (obs.variant === 0) {
-            ctx.fillStyle = "#475569";
-            ctx.fillRect(obs.x + 5, obs.y - 23, 4, 23);
-            ctx.fillRect(obs.x + 37, obs.y - 23, 4, 23);
-            ctx.fillStyle = "#f8fafc";
-            ctx.beginPath();
-            ctx.roundRect(obs.x, obs.y - 24, 46, 12, 3);
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#ef4444";
-            ctx.fillRect(obs.x + 6, obs.y - 24, 9, 12);
-            ctx.fillRect(obs.x + 28, obs.y - 24, 9, 12);
-
-            const lx = obs.x + 23;
-            const ly = obs.y - 28;
-            ctx.fillStyle = blinkOn ? "#fef08a" : "#b45309";
-            ctx.beginPath();
-            ctx.arc(lx, ly, 3.8, 0, Math.PI * 2);
-            ctx.fill(); ctx.stroke();
-          } else if (obs.variant === 1) {
-            [obs.x + 12, obs.x + 34].forEach((cx) => {
-              ctx.fillStyle = "#1e293b";
-              ctx.beginPath();
-              ctx.roundRect(cx - 9, obs.y - 4, 18, 4, 1.5);
-              ctx.fill();
-              ctx.fillStyle = "#f97316";
-              ctx.beginPath();
-              ctx.moveTo(cx - 7, obs.y - 3);
-              ctx.lineTo(cx - 2, obs.y - 29);
-              ctx.lineTo(cx + 2, obs.y - 29);
-              ctx.lineTo(cx + 7, obs.y - 3);
-              ctx.closePath();
-              ctx.fill(); ctx.stroke();
-              ctx.fillStyle = "#ffffff";
-              ctx.fillRect(cx - 4.8, obs.y - 13, 9.6, 4);
-              ctx.fillRect(cx - 3.4, obs.y - 22, 6.8, 3.5);
-            });
-          } else if (obs.variant === 2) {
-            const cx = obs.x + 23;
-            ctx.fillStyle = "#dc2626";
-            ctx.beginPath();
-            ctx.roundRect(cx - 8, obs.y - 26, 16, 26, [7, 7, 1, 1]);
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#f8fafc";
-            ctx.fillRect(cx - 11, obs.y - 18, 22, 4.5);
-            ctx.strokeRect(cx - 11, obs.y - 18, 22, 4.5);
-          } else if (obs.variant === 3) {
-            const cx = obs.x + 23;
-            ctx.fillStyle = "#334155";
-            ctx.beginPath();
-            ctx.roundRect(cx - 11, obs.y - 24, 22, 24, [5, 5, 1, 1]);
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#1e293b";
-            ctx.beginPath();
-            ctx.roundRect(cx - 14, obs.y - 28, 28, 6, 3);
-            ctx.fill(); ctx.stroke();
-            ctx.strokeStyle = "#d97706";
-            ctx.lineWidth = 3.2;
-            ctx.beginPath();
-            ctx.moveTo(cx - 12, obs.y - 14);
-            ctx.lineTo(cx + 12, obs.y - 11);
-            ctx.moveTo(cx - 12, obs.y - 9);
-            ctx.lineTo(cx + 12, obs.y - 6);
+            ctx.moveTo(obs.x + 38.5, obs.y - 2);
+            ctx.lineTo(obs.x + 38.5, obs.y - 59);
+            ctx.quadraticCurveTo(obs.x + 38.5, obs.y - 63, obs.x + 34, obs.y - 63);
             ctx.stroke();
+
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = 1.5;
+            for (let ry = 9; ry <= 45; ry += 9) {
+              ctx.beginPath();
+              ctx.moveTo(obs.x + 28, obs.y - ry);
+              ctx.lineTo(obs.x + 38, obs.y - ry);
+              ctx.stroke();
+            }
+
+            // 1-Meter-Plattform (unten): Geländer, kleine Auflage & Sprungbrett
+            ctx.strokeStyle = "#f8fafc";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 17, obs.y - 25);
+            ctx.lineTo(obs.x + 17, obs.y - 33);
+            ctx.lineTo(obs.x + 27, obs.y - 33);
+            ctx.stroke();
+
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.7)";
+            ctx.lineWidth = 1.1;
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.arc(obs.x + 19, obs.y - 21.5, 2.6, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 6, obs.y - 26.5, 24, 4.4, 1.6);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#e0f2fe";
+            ctx.fillRect(obs.x + 7, obs.y - 26, 22, 1.4);
+
+            // 3-Meter-Plattform (oben): Geländer, Verstell-Walze & Sprungbrett
+            ctx.strokeStyle = "#f8fafc";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 19, obs.y - 53);
+            ctx.lineTo(obs.x + 19, obs.y - 62);
+            ctx.lineTo(obs.x + 36, obs.y - 62);
+            ctx.lineTo(obs.x + 36, obs.y - 53);
+            ctx.moveTo(obs.x + 19, obs.y - 57.5);
+            ctx.lineTo(obs.x + 36, obs.y - 57.5);
+            ctx.stroke();
+
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.7)";
+            ctx.lineWidth = 1.1;
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.arc(obs.x + 21, obs.y - 48.5, 3, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#0284c7";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 2, obs.y - 54.5, 35, 5, 1.8);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#e0f2fe";
+            ctx.fillRect(obs.x + 3, obs.y - 54, 33, 1.6);
           } else {
             // Baustellen-Steinhaufen mit Warndreieck
             ctx.fillStyle = "#64748b";
