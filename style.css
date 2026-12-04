@@ -664,6 +664,12 @@ body.is-playing .piggy-pill {
   color: var(--gold);
 }
 
+.rank-pill.is-event {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #bae6fd;
+}
+
 .campaign-banner {
   margin-top: 12px;
   padding: 10px 14px;
@@ -716,6 +722,25 @@ body.is-playing .piggy-pill {
   letter-spacing: 0.8px;
   color: var(--text-muted);
   margin-bottom: 7px;
+}
+
+.quick-backup-link {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  color: var(--brand-aqua);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.quick-backup-link:hover {
+  color: #bae6fd;
+  text-decoration: underline;
 }
 
 .score-big {
