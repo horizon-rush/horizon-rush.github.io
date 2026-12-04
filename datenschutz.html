@@ -5,16 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0ea5e9" />
   <meta name="robots" content="noindex, follow" />
-  <title>Datenschutzerklärung – HORIZON</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Datenschutzerklärung – HORIZON | LP SWIM</title>
   <style>
     :root {
       --ink: #0f172a;
       --ink-soft: #1e293b;
       --ink-muted: #475569;
-      --glass: rgba(255, 255, 255, 0.68);
-      --glass-soft: rgba(255, 255, 255, 0.44);
-      --glass-strong: rgba(255, 255, 255, 0.78);
-      --border-glass: rgba(255, 255, 255, 0.78);
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-soft: rgba(255, 255, 255, 0.48);
+      --glass-strong: rgba(255, 255, 255, 0.82);
+      --border-glass: rgba(255, 255, 255, 0.8);
       --divider: rgba(15, 23, 42, 0.1);
       --accent: #0369a1;
       --accent-soft: rgba(2, 132, 199, 0.13);
@@ -40,7 +41,7 @@
       overflow-x: hidden;
     }
 
-    /* Vollständig fixierter Hintergrund (Desktop, iOS & Android) */
+    /* Fixierter Hintergrund */
     .biome-backdrop {
       position: fixed;
       inset: 0;
@@ -151,7 +152,7 @@
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
     }
 
-    /* Luftige, transparente Haupt-Glasscheibe */
+    /* Haupt-Glasscheibe */
     .legal-sheet {
       background: var(--glass);
       backdrop-filter: blur(14px) saturate(135%);
@@ -162,7 +163,7 @@
       box-shadow: var(--shadow);
     }
 
-    /* Zentrierter Hero-Kopf */
+    /* Hero-Kopf */
     .hero-head {
       text-align: center;
       max-width: 660px;
@@ -186,18 +187,6 @@
       letter-spacing: 1.4px;
       color: var(--teal);
       background: var(--teal-soft);
-      padding: 5px 13px;
-      border-radius: 999px;
-    }
-
-    .biome-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
       padding: 5px 13px;
       border-radius: 999px;
     }
@@ -228,13 +217,13 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--teal);
-      background: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.68);
       border: 1px solid rgba(13, 148, 136, 0.22);
       padding: 5px 12px;
       border-radius: 999px;
     }
 
-    /* Zentrierte Schnellnavigation im 4x3-Raster */
+    /* Schnellnavigation im 4x3-Raster */
     .toc-box {
       padding: 18px 0 24px;
       margin-bottom: 8px;
@@ -277,7 +266,7 @@
     }
 
     .toc-link:hover {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       border-color: var(--accent);
       color: var(--accent);
       transform: translateY(-1px);
@@ -291,7 +280,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Luftige Abschnitte ohne einzelne Kästen */
+    /* Abschnitte */
     .legal-sec {
       padding: 26px 0;
       border-bottom: 1px solid var(--divider);
@@ -367,7 +356,7 @@
 
     a:hover { text-decoration: underline; }
 
-    /* Offene Key-Value-Zeilen mit feinen Trennlinien */
+    /* Key-Value-Listen */
     .meta-list {
       margin-top: 12px;
       border-top: 1px solid var(--divider);
@@ -375,7 +364,7 @@
 
     .meta-item {
       display: grid;
-      grid-template-columns: 175px minmax(0, 1fr);
+      grid-template-columns: 180px minmax(0, 1fr);
       gap: 12px;
       padding: 11px 4px;
       border-bottom: 1px solid var(--divider);
@@ -391,7 +380,7 @@
       color: var(--ink-soft);
     }
 
-    /* Luftiges 2-Spalten-Raster ohne schwere Kasten-Optik */
+    /* 2-Spalten-Punkte */
     .grid-points {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -418,7 +407,7 @@
       line-height: 1.55;
     }
 
-    /* Dezente Hinweisboxen (nur dort wo rechtlich sinnvoll) */
+    /* Hinweisboxen */
     .callout-gold {
       padding: 15px 18px;
       border-radius: 14px;
@@ -437,14 +426,14 @@
       margin-top: 8px;
     }
 
-    /* Transparente Tabellen */
+    /* Tabellen */
     .data-table-wrap {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       margin: 12px 0 14px;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.72);
-      background: rgba(255, 255, 255, 0.46);
+      background: rgba(255, 255, 255, 0.48);
     }
 
     table {
@@ -455,7 +444,7 @@
     }
 
     th {
-      background: rgba(255, 255, 255, 0.52);
+      background: rgba(255, 255, 255, 0.56);
       color: var(--ink);
       font-weight: 800;
       padding: 11px 13px;
@@ -471,7 +460,7 @@
 
     tr:last-child td { border-bottom: none; }
 
-    /* Aktualität-Zeile & Footer */
+    /* Aktualität & Footer */
     .update-note {
       margin-top: 18px;
       padding: 15px 18px;
@@ -525,19 +514,13 @@
         width: 100%;
         justify-content: center;
       }
-      .nav-tab {
-        flex: 1;
-      }
+      .nav-tab { flex: 1; }
       .legal-sheet {
         border-radius: 22px;
         padding: 24px 18px;
       }
-      .legal-sec {
-        padding: 22px 0;
-      }
-      .callout-accent {
-        padding: 16px;
-      }
+      .legal-sec { padding: 22px 0; }
+      .callout-accent { padding: 16px; }
     }
   </style>
 </head>
@@ -592,12 +575,12 @@
           <span class="eyebrow">DSGVO &amp; TDDDG · ART. 13 INFORMATION</span>
         </div>
         <h1>Datenschutzerklärung</h1>
-        <p class="subtitle">Umfassende, transparente Informationen über Art, Umfang, Zwecke, Rechtsgrundlagen und Speicherdauer der Datenverarbeitung in HORIZON.</p>
+        <p class="subtitle">Transparente Informationen über Art, Umfang, Zwecke, Rechtsgrundlagen und Speicherdauer der Datenverarbeitung im Browser-Spiel <strong>HORIZON × LP SWIM</strong>.</p>
         <div class="trust-pills">
           <span class="trust-pill">✓ Keine Werbung</span>
           <span class="trust-pill">✓ Kein Tracking</span>
           <span class="trust-pill">✓ Keine Marketing-Cookies</span>
-          <span class="trust-pill">✓ TLS/HTTPS-verschlüsselt</span>
+          <span class="trust-pill">✓ TLS/HTTPS &amp; strenge CSP</span>
         </div>
       </header>
 
@@ -608,10 +591,10 @@
           <a href="#grundsaetze" class="toc-link"><span class="toc-num">02</span> Grundsätze</a>
           <a href="#hosting" class="toc-link"><span class="toc-num">03</span> GitHub Pages</a>
           <a href="#cdn" class="toc-link"><span class="toc-num">04</span> jsDelivr CDN</a>
-          <a href="#lokal" class="toc-link"><span class="toc-num">05</span> Lokaler Speicher</a>
+          <a href="#lokal" class="toc-link"><span class="toc-num">05</span> Speicher &amp; Offline</a>
           <a href="#supabase" class="toc-link"><span class="toc-num">06</span> Online &amp; Supabase</a>
-          <a href="#teilen" class="toc-link"><span class="toc-num">07</span> Teilen &amp; Backup</a>
-          <a href="#geraet" class="toc-link"><span class="toc-num">08</span> Geräte-APIs</a>
+          <a href="#aktionen" class="toc-link"><span class="toc-num">07</span> Aktionen &amp; Calendly</a>
+          <a href="#teilen" class="toc-link"><span class="toc-num">08</span> Teilen, Backup &amp; APIs</a>
           <a href="#kontakt" class="toc-link"><span class="toc-num">09</span> E-Mail-Kontakt</a>
           <a href="#minderjaehrige" class="toc-link"><span class="toc-num">10</span> Jugendschutz</a>
           <a href="#rechte" class="toc-link"><span class="toc-num">11</span> Deine Rechte</a>
@@ -625,11 +608,11 @@
           <span class="sec-num">01</span>
           <h2>Verantwortlicher</h2>
         </div>
-        <p>Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO), des BDSG und des TDDDG ist:</p>
+        <p>Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO), des Bundesdatenschutzgesetzes (BDSG) und des Telekommunikation-Digitale-Dienste-Datenschutz-Gesetzes (TDDDG) für das Browser-Spiel HORIZON (<code>horizon-rush.github.io</code>) ist:</p>
         <div class="meta-list">
           <div class="meta-item">
             <div class="meta-key">Name &amp; Anschrift</div>
-            <div class="meta-val"><strong>Lukas Prehn</strong> · c/o IP-Management #6336, Ludwig-Erhard-Straße 18, 20459 Hamburg, Deutschland</div>
+            <div class="meta-val"><strong>Lukas Prehn (LP SWIM)</strong> · c/o IP-Management #6336, Ludwig-Erhard-Straße 18, 20459 Hamburg, Deutschland</div>
           </div>
           <div class="meta-item">
             <div class="meta-key">E-Mail</div>
@@ -637,7 +620,7 @@
           </div>
           <div class="meta-item">
             <div class="meta-key">Datenschutzbeauftragter</div>
-            <div class="meta-val">Mangels gesetzlicher Verpflichtung (Art. 37 DSGVO i. V. m. § 38 BDSG) nicht benannt. Alle Anfragen können direkt an die oben genannte E-Mail-Adresse gerichtet werden.</div>
+            <div class="meta-val">Mangels gesetzlicher Verpflichtung (Art. 37 DSGVO i. V. m. § 38 BDSG) nicht benannt. Datenschutz- und Löschanfragen können jederzeit direkt an die oben genannte E-Mail-Adresse gerichtet werden.</div>
           </div>
         </div>
       </section>
@@ -648,23 +631,23 @@
           <span class="sec-num">02</span>
           <h2>Grundsätze, Datensicherheit &amp; Verzicht auf Tracking</h2>
         </div>
-        <p>HORIZON folgt konsequent dem Grundsatz der Datenminimierung (Art. 5 Abs. 1 lit. c DSGVO):</p>
+        <p>HORIZON folgt konsequent dem Grundsatz der Datenminimierung (Art. 5 Abs. 1 lit. c DSGVO) sowie Datenschutz durch Technikgestaltung (Art. 25 DSGVO):</p>
         <div class="grid-points">
           <div class="point-item">
             <div class="point-title">Kein Tracking &amp; keine Werbung</div>
-            <p>Wir nutzen keine Werbenetzwerke, keine Analyse-Tools (wie Google Analytics), keine Social-Media-Tracker und keine Marketing-Cookies.</p>
+            <p>Wir setzen weder Werbenetzwerke noch Analyse-Tools (wie Google Analytics), Social-Media-Tracker oder Marketing-Cookies ein.</p>
           </div>
           <div class="point-item">
             <div class="point-title">Kein Profiling (Art. 22 DSGVO)</div>
-            <p>Es findet keine automatisierte Entscheidungsfindung einschließlich Profiling statt.</p>
+            <p>Es findet keine automatisierte Entscheidungsfindung mit rechtlicher Wirkung und kein nutzerbezogenes Profiling statt.</p>
           </div>
           <div class="point-item">
-            <div class="point-title">Spielen ohne Konto</div>
-            <p>Für das Spielen ist keine Registrierung mit Klarnamen, E-Mail-Adresse oder Passwort erforderlich.</p>
+            <div class="point-title">Spielen ohne Benutzerkonto</div>
+            <p>Es ist keine Registrierung mit Klarnamen, E-Mail-Adresse oder Passwort erforderlich. Im Offline-Modus ist HORIZON sogar vollständig ohne Spielernamen spielbar.</p>
           </div>
           <div class="point-item">
-            <div class="point-title">TLS/HTTPS-Verschlüsselung</div>
-            <p>Die gesamte Datenübertragung zwischen Browser, Webhoster und Online-Backend erfolgt verschlüsselt (Art. 32 DSGVO).</p>
+            <div class="point-title">TLS/HTTPS &amp; strenge CSP</div>
+            <p>Alle Verbindungen sind TLS/HTTPS-verschlüsselt. Eine strikte Content Security Policy (CSP) und <code>Row Level Security</code> in der Datenbank schützen Daten vor unbefugtem Zugriff (Art. 32 DSGVO).</p>
           </div>
         </div>
       </section>
@@ -685,7 +668,7 @@
           </div>
           <div class="meta-item">
             <div class="meta-key">Verarbeitete Daten</div>
-            <div class="meta-val">IP-Adresse, Datum/Uhrzeit, abgerufene Datei, HTTP-Statuscode, übertragene Datenmenge, Browsertyp/-version, Betriebssystem, ggf. Referrer-URL</div>
+            <div class="meta-val">IP-Adresse, Datum und Uhrzeit des Zugriffs, abgerufene Datei, HTTP-Statuscode, übertragene Datenmenge, Browsertyp/-version, Betriebssystem, ggf. Referrer-URL</div>
           </div>
           <div class="meta-item">
             <div class="meta-key">Zweck &amp; Rechtsgrundlage</div>
@@ -706,7 +689,7 @@
       <section id="cdn" class="legal-sec">
         <div class="sec-head">
           <span class="sec-num">04</span>
-          <h2>Programmbibliotheken über jsDelivr CDN</h2>
+          <h2>Programmbibliothek über jsDelivr CDN</h2>
         </div>
         <p>
           Zur technischen Bereitstellung der Online-Funktionen lädt unsere <code>index.html</code> die JavaScript-Bibliothek <code>@supabase/supabase-js</code> über das Content Delivery Network <strong>jsDelivr</strong> (<code>cdn.jsdelivr.net</code>). Nach Angaben des Anbieters werden dabei keine Cookies gesetzt und keine Nutzerprofile erstellt.
@@ -739,40 +722,45 @@
       <section id="lokal" class="legal-sec">
         <div class="sec-head">
           <span class="sec-num">05</span>
-          <h2>Lokale Speicherung im Browser (LocalStorage &amp; IndexedDB)</h2>
+          <h2>Lokale Speicherung &amp; Offline-Betrieb (LocalStorage, IndexedDB &amp; Service Worker)</h2>
         </div>
         <p>
-          Damit dein Spielstand auch offline erhalten bleibt, speichert HORIZON deine Fortschritte lokal in <code>localStorage</code> (<code>horizon_runner_save_v4</code>) und spiegelnd in <code>IndexedDB</code> (<code>horizon_runner_idb_v1</code>). Optional fragt der Browser über <code>navigator.storage.persist()</code> eine dauerhafte lokale Speicherung an.
+          Damit deine Einstellungen, Statistiken und dein Profil dauerhaft erhalten bleiben und HORIZON auch ohne Internetverbindung spielbar ist, nutzt dein Browser <code>localStorage</code> (Schlüssel <code>horizon_lpswim_save_v1</code>; ggf. einmalige Übernahme älterer Daten aus <code>horizon_runner_save_v4</code>), spiegelnd <code>IndexedDB</code> (<code>horizon_lpswim_idb_v1</code>) sowie einen <strong>Service Worker</strong> (<code>sw.js</code>) mit lokaler <code>Cache API</code>. Optional fragt der Browser über <code>navigator.storage.persist()</code> nach dauerhafter lokaler Speicherung.
         </p>
         <div class="data-table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Datenkategorie</th>
-                <th>Gespeicherter Inhalt</th>
+                <th>Speicherort / Kategorie</th>
+                <th>Lokal gespeicherte Inhalte</th>
                 <th>Zweck</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Pseudonyme Kennung</strong></td>
-                <td>Zufällige <code>playerId</code> (UUID)</td>
-                <td>Zuordnung von lokalem Stand &amp; freiwilligen Online-Funktionen</td>
+                <td><strong>Pseudonyme Kennungen</strong><br /><code>LocalStorage</code> &amp; <code>IndexedDB</code></td>
+                <td>Zufällige <code>playerId</code> (UUID) sowie geheime 4-stellige <code>controlId</code></td>
+                <td>Zuordnung von Profil, Online-Bestwerten, Freunden &amp; optionaler Aktions-Verifizierung</td>
               </tr>
               <tr>
-                <td><strong>Spielfortschritt</strong></td>
-                <td>Highscore (<code>bestMeters</code>), Münzen, Missionen, Tages-Serie (<code>dailyStreak</code>, <code>lastPlayDate</code>)</td>
-                <td>Dauerhafter Erhalt des Fortschritts (auch offline)</td>
+                <td><strong>Persönliche Statistiken</strong><br /><code>LocalStorage</code> &amp; <code>IndexedDB</code></td>
+                <td>Rundenanzahl, längste Strecke, Gesamtstrecke, Spielzeit, Münzen, Hindernisse, 500 m-Etappen, letzte Etappe &amp; optionales eigenes Meter-Ziel</td>
+                <td>Rein lokale Langzeit-Statistik (Online &amp; Offline), unberührt von Bestenlisten-Resets</td>
               </tr>
               <tr>
-                <td><strong>Ausrüstung &amp; Rivalen</strong></td>
-                <td>Freigeschaltete/ausgerüstete Figuren, Farben, Schweife, lokale Rivalen</td>
-                <td>Personalisierung der Spielfigur &amp; Bestenliste</td>
+                <td><strong>Bestwerte &amp; Rivalen</strong><br /><code>LocalStorage</code> &amp; <code>IndexedDB</code></td>
+                <td>Zwischengespeicherte Online-Bestwerte (allgemein &amp; Aktion in Metern/Cent) sowie per Link/Code hinzugefügte lokale Rivalen</td>
+                <td>Anzeige im Sparschwein, Startmenü und als Streckenmarkierung</td>
               </tr>
               <tr>
-                <td><strong>Einstellungen</strong></td>
-                <td>Gewählter Spielername, Lautstärke für Musik &amp; Effekte</td>
-                <td>Speicherung individueller Audio- und Komforteinstellungen</td>
+                <td><strong>Einstellungen</strong><br /><code>LocalStorage</code> &amp; <code>IndexedDB</code></td>
+                <td>Gewählter Spielername (Pseudonym), Lautstärke für Spielmusik &amp; Soundeffekte</td>
+                <td>Dauerhafte Speicherung deiner Komfort- und Audioeinstellungen</td>
+              </tr>
+              <tr>
+                <td><strong>Offline-App-Cache</strong><br /><code>Service Worker (sw.js)</code></td>
+                <td>Ausschließlich statische Spiel-Dateien (<code>index.html</code>, <code>style.css</code>, <code>app.js</code>, <code>manifest.json</code>, Rechtstexte, Supabase-SDK) – <em>keine</em> persönlichen Supabase-Daten</td>
+                <td>Schnelle Ladezeiten, automatische Updates &amp; vollständige Offline-Spielbarkeit</td>
               </tr>
             </tbody>
           </table>
@@ -780,15 +768,15 @@
         <div class="meta-list">
           <div class="meta-item">
             <div class="meta-key">Endgerätezugriff (TDDDG)</div>
-            <div class="meta-val">Unbedingt erforderlich für das ausdrücklich gewünschte Spiel mit Speicher- und Einstellungsfunktion gemäß <strong>§ 25 Abs. 2 Nr. 2 TDDDG</strong> (kein Cookie-Banner erforderlich).</div>
+            <div class="meta-val">Unbedingt erforderlich für die Bereitstellung des ausdrücklich gewünschten Spiels inkl. Offline-Fähigkeit und Speicherfunktion gemäß <strong>§ 25 Abs. 2 Nr. 2 TDDDG</strong> (kein Cookie-Banner erforderlich).</div>
           </div>
           <div class="meta-item">
             <div class="meta-key">Rechtsgrundlage DSGVO</div>
-            <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Bereitstellung des Spiels) sowie <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (offlinefähiger Betrieb).</div>
+            <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Bereitstellung des Spiels) sowie <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (stabiler, offlinefähiger Betrieb).</div>
           </div>
           <div class="meta-item">
-            <div class="meta-key">Speicherdauer</div>
-            <div class="meta-val">Ausschließlich lokal auf deinem Gerät bis zur Löschung der Website-Daten/des Caches in deinen Browser-Einstellungen.</div>
+            <div class="meta-key">Speicherdauer &amp; Löschung</div>
+            <div class="meta-val">Ausschließlich lokal auf deinem Gerät bis zur manuellen Löschung der Website-Daten/des Browser-Caches in deinen Geräteeinstellungen. <strong>Offline-Läufe</strong> werden ausschließlich in deiner lokalen Statistik gespeichert und niemals an Online-Bestenlisten übertragen.</div>
           </div>
         </div>
       </section>
@@ -797,10 +785,10 @@
       <section id="supabase" class="legal-sec">
         <div class="sec-head">
           <span class="sec-num">06</span>
-          <h2>Online-Funktionen, Freunde &amp; Live-Zuschauermodus (Supabase)</h2>
+          <h2>Online-Funktionen, Bestenlisten, Anti-Cheat, Freunde &amp; Live-Ansicht (Supabase)</h2>
         </div>
         <p>
-          Bei bestehender Internetverbindung nutzt HORIZON die Backend- und Echtzeit-Plattform <strong>Supabase</strong> für eindeutige Spielernamen, Freundschaftsanfragen, Bestenlisten-Abgleiche, Online-Status und den Live-Zuschauermodus.
+          Bei bestehender Internetverbindung nutzt HORIZON die Backend- und Echtzeit-Plattform <strong>Supabase</strong> für eindeutige Spielernamen, zwei getrennte Bestenlisten (allgemeine Bestenliste sowie separate Aktions-Bestenliste während laufender Aktionen), serverseitige Anti-Cheat-Prüfungen, geheime Kontroll-IDs, Freundschaften, Online-Status und den Live-Zuschauermodus.
         </p>
 
         <h3>Welche Daten werden in Supabase verarbeitet?</h3>
@@ -810,108 +798,145 @@
               <tr>
                 <th>Funktion / Tabelle</th>
                 <th>Verarbeitete Daten</th>
-                <th>Speicherdauer</th>
+                <th>Sichtbarkeit &amp; Speicherdauer</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Verbindung</strong></td>
-                <td>IP-Adresse, HTTP-/WebSocket-Verbindungsmetadaten</td>
-                <td>Flüchtig / gemäß System-Log-Richtlinie</td>
-              </tr>
-              <tr>
-                <td><strong>Online-Status</strong><br /><code>horizon_presence</code></td>
-                <td><code>playerId</code>, Spielername, Spielstatus (<code>playing</code>), aktuelle Meterzahl</td>
-                <td>Nur flüchtig im Arbeitsspeicher während aktiver Sitzung</td>
+                <td><strong>Verbindung &amp; Aktionen</strong><br /><code>campaigns</code></td>
+                <td>IP-Adresse, HTTP-/WebSocket-Metadaten; öffentlicher Leseabruf aktiver Aktionsparameter (Titel, Ziel, Text, Link)</td>
+                <td>Verbindungsdaten flüchtig / gemäß System-Log-Richtlinie; keine personenbezogenen Spielerdaten in <code>campaigns</code></td>
               </tr>
               <tr>
                 <td><strong>Spielerprofil</strong><br /><code>profiles</code> <em>(erst ab eigener Namensvergabe)</em></td>
-                <td><code>playerId</code>, gewählter <code>username</code> (inkl. Kleinschreibung), <code>best_meters</code>, Figur/Farbe/Schweif, <code>updated_at</code></td>
-                <td>Bis zur Löschung auf Anfrage</td>
+                <td><code>player_id</code>, gewählter <code>username</code> (inkl. Kleinschreibung zur Eindeutigkeit)</td>
+                <td>Zur Namensprüfung und Freundessuche abrufbar; Speicherung bis zur Löschung auf Anfrage</td>
+              </tr>
+              <tr>
+                <td><strong>Allgemeine Bestenliste</strong><br /><code>leaderboard_general</code></td>
+                <td><code>player_id</code>, <code>username</code>, bester Online-Einzellauf (<code>best_meters</code>, <code>best_cents</code>)</td>
+                <td>Username &amp; Meterzahl öffentlich in der allgemeinen Bestenliste sichtbar; Speicherung bis zur Löschung / Listen-Reset</td>
+              </tr>
+              <tr>
+                <td><strong>Aktions-Bestenliste</strong><br /><code>leaderboard_event</code> <em>(nur bei aktiver Aktion)</em></td>
+                <td><code>player_id</code>, <code>username</code>, bester Aktions-Lauf (<code>best_meters</code>, gesicherte <code>best_cents</code>)</td>
+                <td>Während aktiver Aktionen öffentlich sichtbar (inkl. Euro-Bestwert); Speicherung bis zum Aktions-Reset oder Löschung auf Anfrage</td>
+              </tr>
+              <tr>
+                <td><strong>Geheime Kontroll-ID</strong><br /><code>player_secrets</code></td>
+                <td><code>player_id</code>, zufällige 4-stellige <code>control_id</code></td>
+                <td>Durch <code>Row Level Security</code> vollständig vor öffentlichem Zugriff gesperrt; nur auf dem eigenen Gerät (bei aktiver Aktion) und für den Betreiber im passwortgeschützten Admin-Bereich zur Rabattprüfung sichtbar</td>
+              </tr>
+              <tr>
+                <td><strong>Anti-Cheat-Laufprüfung</strong><br /><code>run_sessions</code></td>
+                <td><code>session_id</code>, <code>player_id</code>, Startzeitpunkt, Laufzeit (<code>duration_ms</code>), Meterzahl, gesicherte Cents &amp; Münzanzahlen (normal / 2×-Blase)</td>
+                <td>Rein interne serverseitige Plausibilitätsprüfung gegen Manipulation; abgelaufene Sitzungen werden regelmäßig automatisch bereinigt</td>
               </tr>
               <tr>
                 <td><strong>Freundschaften</strong><br /><code>friendships</code> <em>(nur bei Nutzung)</em></td>
                 <td><code>requester_id</code>, <code>addressee_id</code>, Status (<code>pending</code> / <code>accepted</code>)</td>
-                <td>Bis zur Entfernung im Spiel oder Löschung auf Anfrage</td>
+                <td>Nur zwischen den beteiligten Spielern genutzt; Speicherung bis zur Entfernung im Spiel oder Löschung auf Anfrage</td>
               </tr>
               <tr>
-                <td><strong>Live-Zuschauermodus</strong><br /><code>live:&lt;playerId&gt;</code> <em>(nur bei aktivem Zuschauer)</em></td>
-                <td>Echtzeit-Spieldaten (Meter, Tempo, Positionen, Hindernisse, Münzen, Power-Ups, Ausrüstung) &amp; Zuschauerstatus</td>
-                <td>Nur flüchtige Echtzeit-Übertragung (Broadcast); keine Speicherung</td>
+                <td><strong>Online-Status &amp; Live-Ansicht</strong><br /><code>horizon_presence</code> &amp; <code>live:&lt;playerId&gt;</code></td>
+                <td><code>player_id</code>, <code>username</code>, Spielstatus, Meterzahl; bei aktivem Zuschauer zudem Echtzeit-Spieldaten (Position, Tempo, Hindernisse, Münzen, Power-Ups, Cents)</td>
+                <td>Rein flüchtige Echtzeit-Übertragung im Arbeitsspeicher (Broadcast/Presence); <strong>keine dauerhafte Speicherung</strong></td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <div class="callout-gold">
-          <strong>Hinweis zur Namenswahl:</strong> Bitte wähle als Spielernamen ein <strong>Pseudonym</strong> und keinen vollständigen Klarnamen oder sensible Daten. Dein Username und Highscore sind auffindbar, wenn andere gezielt nach deinem Username suchen oder mit dir befreundet sind.
+          <strong>Wichtiger Hinweis zur Namenswahl:</strong> Bitte wähle als Spielernamen unbedingt ein <strong>Pseudonym</strong> und keinen vollständigen Klarnamen oder sonstige sensible Daten. Dein gewählter Username und dein Online-Bestwert erscheinen nach dem ersten abgeschlossenen Online-Lauf öffentlich in der jeweiligen Bestenliste. Deine 4-stellige Kontroll-ID (<code>#XXXX</code>) bleibt dagegen jederzeit verborgen und erscheint niemals öffentlich.
         </div>
 
         <div class="meta-list">
           <div class="meta-item">
             <div class="meta-key">Auftragsverarbeiter</div>
-            <div class="meta-val">Supabase Pte. Ltd., 65 Chulia Street #38-02/03, OCBC Centre, Singapore 049513 (mit Supabase, Inc., USA &amp; AWS-Infrastruktur) auf Basis eines Auftragsverarbeitungsvertrags (DPA gem. <strong>Art. 28 DSGVO</strong>).</div>
+            <div class="meta-val">Supabase Pte. Ltd., 65 Chulia Street #38-02/03, OCBC Centre, Singapore 049513 (mit Supabase, Inc., USA &amp; AWS-Infrastruktur) auf Grundlage eines Auftragsverarbeitungsvertrags (DPA gem. <strong>Art. 28 DSGVO</strong>).</div>
           </div>
           <div class="meta-item">
             <div class="meta-key">Rechtsgrundlage</div>
-            <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Bereitstellung der aktiv genutzten Online- &amp; Multiplayer-Funktionen) sowie <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (Echtzeit-Synchronisation, Namenseindeutigkeit, Missbrauchsschutz).</div>
+            <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Bereitstellung der aktiv genutzten Online-, Bestenlisten-, Freundes- und Aktionsfunktionen) sowie <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (Namenseindeutigkeit, Echtzeit-Abgleich und Missbrauchs-/Manipulationsschutz).</div>
           </div>
           <div class="meta-item">
             <div class="meta-key">Drittlandübermittlung</div>
-            <div class="meta-val">Singapur / USA – abgesichert durch <strong>EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO)</strong>, Verschlüsselung sowie ggf. EU-U.S. DPF-Zertifizierung der Unterauftragsverarbeiter.</div>
+            <div class="meta-val">Singapur / USA – abgesichert durch <strong>EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO)</strong>, Transport-/Ruheverschlüsselung sowie ggf. EU-U.S. DPF-Zertifizierung eingesetzter Unterauftragsverarbeiter.</div>
           </div>
           <div class="meta-item">
             <div class="meta-key">Löschung &amp; Info</div>
-            <div class="meta-val">Freunde können jederzeit im Spiel entfernt werden. Vollständige Profillöschung jederzeit formlos per E-Mail an <a href="mailto:lukasprehn02.11+horizon@gmail.com">lukasprehn02.11+horizon@gmail.com</a> (mit Username) · <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase Privacy Policy</a></div>
+            <div class="meta-val">Freunde können jederzeit direkt im Spiel entfernt werden. Eine vollständige Löschung deines Online-Profils inkl. Bestenlisteneinträgen und Kontroll-ID kannst du jederzeit formlos per E-Mail an <a href="mailto:lukasprehn02.11+horizon@gmail.com">lukasprehn02.11+horizon@gmail.com</a> (unter Angabe deines Usernames) verlangen · <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase Privacy Policy</a></div>
           </div>
         </div>
       </section>
 
       <!-- 07 -->
-      <section id="teilen" class="legal-sec">
+      <section id="aktionen" class="legal-sec">
         <div class="sec-head">
           <span class="sec-num">07</span>
-          <h2>Herausforderungs-Links, Teilen-Funktion &amp; Backup-Codes</h2>
+          <h2>Rabattaktionen, Sparschwein-Kontroll-ID &amp; externe Links (LP SWIM / Calendly)</h2>
+        </div>
+        <p>
+          Im Spiel befinden sich freiwillig anklickbare externe Links zur Website von <strong>LP SWIM</strong> (<code>lp-swim.github.io</code>) sowie – im Sparschwein-Dialog – zur Terminbuchung über <strong>Calendly</strong> (<code>calendly.com/lp-swim</code>). Solange du diese Links nicht aktiv anklickst, werden keinerlei Daten an Calendly übermittelt. Alle externen Links nutzen <code>rel="noopener noreferrer"</code> und eine strenge Referrer-Richtlinie.
+        </p>
+        <div class="meta-list">
+          <div class="meta-item">
+            <div class="meta-key">Rabatt-Verifizierung per Kontroll-ID</div>
+            <div class="meta-val">Wenn du während einer aktiven LP-SWIM-Aktion freiwillig deine persönliche Kontroll-ID (<code>Name #XXXX</code>) bei der Terminbuchung im Feld „Sonstige Fragen“ angibst, gleichen wir diese ID mit dem gespeicherten Aktions-Bestwert in Supabase (<code>player_secrets</code> &amp; <code>leaderboard_event</code>) ab, um deinen erspielten Rabatt eindeutig zuzuordnen und nach der Buchung zu erstatten.</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Rechtsgrundlage</div>
+            <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Vertragsanbahnung und -durchführung bzw. Gewährung/Rückerstattung des erspielten Aktionsrabatts).</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Buchungsplattform (Calendly)</div>
+            <div class="meta-val">Beim aktiven Aufruf des Buchungslinks verlässt du HORIZON. Verantwortlicher für den Besuch der Calendly-Buchungsseite bzw. eingesetzter Dienstleister für die Terminbuchung ist Calendly LLC, 115 E Main St., Ste A1B, Buford, GA 30518, USA (zertifiziert nach EU-U.S. DPF sowie EU-Standardvertragsklauseln). Es gelten die Datenschutzhinweise unter <a href="https://calendly.com/privacy" target="_blank" rel="noopener noreferrer">calendly.com/privacy</a> sowie die Datenschutzerklärung auf der LP-SWIM-Website.</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Speicherdauer</div>
+            <div class="meta-val">Spieldaten aus der Aktions-Bestenliste werden spätestens mit dem nächsten Aktions-Reset bzw. auf Löschanfrage entfernt. Sofern im Rahmen einer bezahlten Buchung eine steuerrelevante Rabatt-Rückerstattung erfolgt, unterliegen die zugehörigen Abrechnungsbelege den gesetzlichen Aufbewahrungsfristen (i. d. R. 6 bis 10 Jahre gemäß § 147 AO / § 257 HGB).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section id="teilen" class="legal-sec">
+        <div class="sec-head">
+          <span class="sec-num">08</span>
+          <h2>Herausforderungs-Links, Backup-Codes &amp; rein lokale Geräte-APIs</h2>
         </div>
         <div class="meta-list">
           <div class="meta-item">
             <div class="meta-key">Duell-Links (<code>?rival=</code>)</div>
-            <div class="meta-val">Beim freiwilligen Klick auf „Herausfordern“ / „Rekord teilen“ wird ein Link mit Spielername und Meterzahl erzeugt und über <code>navigator.share</code> oder <code>navigator.clipboard</code> bereitgestellt. Beim Öffnen liest der Browser des Empfängers die Werte ausschließlich lokal als Rivale ein.</div>
+            <div class="meta-val">Beim freiwilligen Klick auf „Herausfordern“ oder „Revanche senden“ wird ein Link mit deinem Spielernamen und deiner Meterzahl erzeugt und über <code>navigator.share</code> oder <code>navigator.clipboard</code> bereitgestellt. Beim Öffnen liest der Browser des Empfängers die Werte ausschließlich lokal als Strecken-Rivale ein.</div>
           </div>
           <div class="meta-item">
-            <div class="meta-key">Backup-Codes (<code>HZ1-...</code>)</div>
-            <div class="meta-val">Export und Import deines Spielstands in den Einstellungen erfolgen vollständig lokal im Browser ohne Übertragung an Server.</div>
+            <div class="meta-key">Backup-Codes (<code>HZ2-...</code> / <code>HZ1-...</code>)</div>
+            <div class="meta-val">Das Erstellen eines Backup-Codes (enthält <code>playerId</code>, Spielername, <code>controlId</code>, Audio-Einstellungen und deine 8 lokalen Statistiken) erfolgt vollständig lokal im Browser ohne Serverübertragung. Erst beim aktiven Laden auf einem neuen Gerät wird der lokale Stand ersetzt und bei Online-Verbindung mit deinem bestehenden Online-Profil abgeglichen. <em>Bitte bewahre deinen Backup-Code vertraulich auf.</em></div>
           </div>
           <div class="meta-item">
             <div class="meta-key">Rechtsgrundlage</div>
             <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Ausführung der vom Nutzer aktiv veranlassten Funktion).</div>
           </div>
         </div>
-      </section>
 
-      <!-- 08 -->
-      <section id="geraet" class="legal-sec">
-        <div class="sec-head">
-          <span class="sec-num">08</span>
-          <h2>Rein lokale Geräte- &amp; Browser-APIs (ohne Serverübertragung)</h2>
-        </div>
-        <p>Folgende Browser-Funktionen laufen ausschließlich lokal auf deinem Gerät und senden keinerlei Daten an Dritte:</p>
+        <h3>Rein lokale Geräte- &amp; Browser-APIs (ohne Serverübertragung)</h3>
         <div class="grid-points">
           <div class="point-item">
             <div class="point-title">Web Audio API</div>
-            <p>Prozedurale Erzeugung von Spielmusik und Soundeffekten direkt im Browser.</p>
+            <p>Prozedurale Erzeugung von Spielmusik und Soundeffekten direkt im Browser ohne externe Audio-Server.</p>
           </div>
           <div class="point-item">
             <div class="point-title">Vibration API</div>
-            <p>Kurzes haptisches Feedback bei Sprüngen und Spielereignissen auf Mobilgeräten.</p>
+            <p>Kurzes haptisches Feedback bei Sprüngen und Spielereignissen auf unterstützten Mobilgeräten.</p>
           </div>
           <div class="point-item">
-            <div class="point-title">Anzeige &amp; Vollbild</div>
-            <p>Auswertung von Bildschirmgröße, Quer-/Hochformat und optionalem Vollbildmodus.</p>
+            <div class="point-title">Anzeige, Querformat &amp; Vollbild</div>
+            <p>Lokale Auswertung von Bildschirmgröße, <code>Visual Viewport</code>, Quer-/Hochformat und optionalem Vollbildmodus (<code>Fullscreen</code> / <code>Screen Orientation API</code>).</p>
           </div>
           <div class="point-item">
             <div class="point-title">Web-App (Manifest)</div>
-            <p>Bereitstellung der <code>manifest.json</code> für die optionale Home-Bildschirm-Verknüpfung.</p>
+            <p>Bereitstellung der <code>manifest.json</code> für die optionale Home-Bildschirm-Verknüpfung im Vollbild.</p>
           </div>
         </div>
       </section>
@@ -928,7 +953,7 @@
         <div class="meta-list">
           <div class="meta-item">
             <div class="meta-key">Rechtsgrundlage</div>
-            <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Anfragen zur Nutzung oder Betroffenenrechten) bzw. <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (sachgerechte Beantwortung von Anfragen).</div>
+            <div class="meta-val"><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Anfragen zur Nutzung, zu Aktionen oder zu Betroffenenrechten) bzw. <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (sachgerechte Beantwortung allgemeiner Anfragen).</div>
           </div>
           <div class="meta-item">
             <div class="meta-key">E-Mail-Dienstleister</div>
@@ -950,11 +975,11 @@
         <div class="meta-list">
           <div class="meta-item">
             <div class="meta-key">Minderjährige (Art. 8 DSGVO)</div>
-            <div class="meta-val">HORIZON erfordert kein Konto mit Klarnamen oder E-Mail. Wenn Personen unter 16 Jahren freiwillig einen Username für Online-Funktionen vergeben, sollte dies unter einem nicht rückverfolgbaren Pseudonym und mit Zustimmung der Erziehungsberechtigten erfolgen. Erziehungsberechtigte können jederzeit die sofortige Löschung per E-Mail verlangen.</div>
+            <div class="meta-val">HORIZON erfordert kein Konto mit Klarnamen oder E-Mail-Adresse. Wenn Personen unter 16 Jahren online unter einem Username spielen, sollte dies ausschließlich unter einem nicht rückverfolgbaren Pseudonym und mit Zustimmung der Erziehungsberechtigten erfolgen. Die Einlösung von Aktionsrabatten im Rahmen einer Terminbuchung erfolgt durch Erziehungsberechtigte bzw. volljährige Personen. Erziehungsberechtigte können jederzeit formlos per E-Mail die sofortige Löschung eines Spielernamens verlangen.</div>
           </div>
           <div class="meta-item">
             <div class="meta-key">Keine Bereitstellungspflicht</div>
-            <div class="meta-val">Es besteht weder eine gesetzliche noch eine vertragliche Pflicht zur Bereitstellung personenbezogener Daten (Art. 13 Abs. 2 lit. e DSGVO). Ohne eigene Namensvergabe wird kein Profil in der Online-Datenbank gespeichert; das Spiel ist vollständig ohne Online-Freundesfunktionen spielbar.</div>
+            <div class="meta-val">Es besteht weder eine gesetzliche noch eine vertragliche Pflicht zur Bereitstellung personenbezogener Daten (Art. 13 Abs. 2 lit. e DSGVO). Ohne Namensangabe erfolgt keine Speicherung in der Online-Datenbank; im Offline-Modus ist HORIZON vollständig ohne Datenübermittlung spielbar.</div>
           </div>
         </div>
       </section>
@@ -1024,7 +1049,7 @@
       </div>
 
       <footer class="legal-footer">
-        <span>HORIZON · Datenschutz</span>
+        <span>HORIZON × LP SWIM · Datenschutz</span>
         <span>Stand: Dezember 2026 · <a href="#top">Nach oben ↑</a></span>
       </footer>
     </article>
