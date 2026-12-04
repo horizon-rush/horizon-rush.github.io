@@ -52,8 +52,14 @@
   const rotatePrompt = document.getElementById("rotate-prompt");
   const rotateBackBtn = document.getElementById("rotate-back-btn");
   const iosPwaTip = document.getElementById("ios-pwa-tip");
-  const iosFullscreenPrompt = document.getElementById("ios-fullscreen-prompt");
-  const iosFsBackBtn = document.getElementById("ios-fs-back-btn");
+  const readyPrompt = document.getElementById("ready-prompt");
+  const readyBadge = document.getElementById("ready-badge");
+  const readyTitle = document.getElementById("ready-title");
+  const readySub = document.getElementById("ready-sub");
+  const readyIosGuide = document.getElementById("ready-ios-guide");
+  const readyIosStatus = document.getElementById("ready-ios-status");
+  const readyStartBtn = document.getElementById("ready-start-btn");
+  const readyBackBtn = document.getElementById("ready-back-btn");
 
   const openAdminTopBtn = document.getElementById("open-admin-top");
   const piggyPill = document.getElementById("piggy-pill");
@@ -141,10 +147,13 @@
   const copyBackupBtn = document.getElementById("copy-backup-btn");
   const backupCodeInput = document.getElementById("backup-code-input");
   const restoreBackupBtn = document.getElementById("restore-backup-btn");
-  const toggleStatsBtn = document.getElementById("toggle-stats-btn");
-  const toggleRulesBtn = document.getElementById("toggle-rules-btn");
-  const playerStatsBox = document.getElementById("player-stats-box");
-  const rulesBox = document.getElementById("rules-box");
+  const settingsTabProfileBtn = document.getElementById("settings-tab-profile");
+  const settingsTabStatsBtn = document.getElementById("settings-tab-stats");
+  const settingsTabRulesBtn = document.getElementById("settings-tab-rules");
+  const settingsPaneProfile = document.getElementById("settings-pane-profile");
+  const settingsPaneStats = document.getElementById("settings-pane-stats");
+  const settingsPaneRules = document.getElementById("settings-pane-rules");
+  const settingsModalScroll = document.getElementById("settings-modal-scroll");
   const myStatRunsEl = document.getElementById("my-stat-runs");
   const myStatLongestEl = document.getElementById("my-stat-longest");
   const myStatAvgMetersEl = document.getElementById("my-stat-avg-meters");
@@ -170,6 +179,11 @@
   const adminActionText = document.getElementById("admin-action-text");
   const adminBookingUrl = document.getElementById("admin-booking-url");
   const adminSaveCampaignBtn = document.getElementById("admin-save-campaign-btn");
+  const adminMainTabCampaignBtn = document.getElementById("admin-main-tab-campaign");
+  const adminMainTabListsBtn = document.getElementById("admin-main-tab-lists");
+  const adminPaneCampaign = document.getElementById("admin-pane-campaign");
+  const adminPaneLists = document.getElementById("admin-pane-lists");
+  const adminModalScroll = document.getElementById("admin-modal-scroll");
   const adminListTabGeneralBtn = document.getElementById("admin-list-tab-general");
   const adminListTabEventBtn = document.getElementById("admin-list-tab-event");
   const adminSelectAllBtn = document.getElementById("admin-select-all-btn");
@@ -2349,9 +2363,9 @@
   );
 
   let pendingPlayAfterRotate = false;
-  let waitingForIOSFullscreen = false;
-  let iosFsMode = "start";
-  let iosFsPollTimer = null;
+  let waitingForReadyStart = false;
+  let readyMode = "start";
+  let iosToolbarHintSeen = false;
 
   if (fullscreenBtn && (!canUseFullscreenAPI || isIOSDevice)) {
     setHidden(fullscreenBtn, true);
@@ -2374,6 +2388,10 @@
     return Boolean(isCoarseMobile() && vh > vw && Math.min(vw, vh) <= 960);
   }
 
+  function isNativeFullscreenNow() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement || isStandalonePWA);
+  }
+
   function isIOSFullscreenNow() {
     if (!isIOSDevice || isStandalonePWA) return true;
     const vv = window.visualViewport;
@@ -2387,67 +2405,59 @@
     return vh >= shortEdge - tolerance;
   }
 
-  function updateIOSScrollMode(mobilePortrait) {
-    if (!isIOSDevice || isStandalonePWA) {
-      document.documentElement.classList.remove("ios-fs-scroll");
-      return;
-    }
-    if (mobilePortrait) {
-      document.documentElement.classList.remove("ios-fs-scroll");
-      try { window.scrollTo(0, 0); } catch (_) {}
-      return;
-    }
-    const keepForScrolledBar = (gameState === STATE.PLAYING || gameState === STATE.GAMEOVER) && window.scrollY > 4;
-    document.documentElement.classList.toggle("ios-fs-scroll", Boolean(waitingForIOSFullscreen || keepForScrolledBar));
+  function hideReadyPrompt() {
+    waitingForReadyStart = false;
+    setHidden(readyPrompt, true);
   }
 
-  function stopIOSFullscreenGate() {
-    if (iosFsPollTimer) {
-      clearInterval(iosFsPollTimer);
-      iosFsPollTimer = null;
-    }
-    waitingForIOSFullscreen = false;
-    setHidden(iosFullscreenPrompt, true);
-  }
+  function updateReadyPromptUI() {
+    if (!readyPrompt || !waitingForReadyStart) return;
+    const isResume = readyMode === "resume";
 
-  function completeIOSFullscreenGate() {
-    const mode = iosFsMode;
-    stopIOSFullscreenGate();
-    if (isMobilePortrait()) {
-      pendingPlayAfterRotate = mode === "start";
-      applyViewportLayout();
-      return;
-    }
-    if (mode === "start") {
-      resetGame();
-    } else if (mode === "resume" && gameState === STATE.PLAYING) {
-      powerState.graceTimer = Math.max(powerState.graceTimer, 0.85);
-      updateIOSScrollMode(false);
-      updateMusicVolume();
-    }
-  }
-
-  function startIOSFullscreenGate(mode = "start") {
-    if (isIOSFullscreenNow()) {
-      iosFsMode = mode;
-      completeIOSFullscreenGate();
-      return;
-    }
-    stopIOSFullscreenGate();
-    waitingForIOSFullscreen = true;
-    iosFsMode = mode;
-    updateIOSScrollMode(false);
-    setHidden(iosFullscreenPrompt, false);
-
-    iosFsPollTimer = setInterval(() => {
-      if (!waitingForIOSFullscreen) {
-        stopIOSFullscreenGate();
-        return;
+    if (isIOSDevice && !isStandalonePWA) {
+      const fsActive = isIOSFullscreenNow();
+      if (readyBadge) readyBadge.textContent = fsActive ? "VOLLBILD AKTIV · iOS" : "QUERFORMAT BEREIT · SAFARI";
+      if (readyTitle) readyTitle.textContent = isResume ? "Bereit weiterzuspielen?" : "Bereit zum Start!";
+      if (readySub) {
+        readySub.textContent = fsActive
+          ? "Die Safari-Leiste ist ausgeblendet – du hast volle Sicht."
+          : "Für volles Bild ohne Suchleiste kurz die Safari-Leiste ausblenden oder direkt starten.";
       }
-      if (!isMobilePortrait() && isIOSFullscreenNow()) {
-        completeIOSFullscreenGate();
+      if (readyIosGuide) {
+        setHidden(readyIosGuide, false);
+        readyIosGuide.classList.toggle("is-fullscreen", fsActive);
       }
-    }, 250);
+      if (readyIosStatus) {
+        readyIosStatus.textContent = fsActive
+          ? "✓ Safari-Leiste ausgeblendet – perfektes Vollbild aktiv"
+          : "Tipp: So verschwindet die Safari-Suchleiste";
+      }
+      if (readyStartBtn) {
+        readyStartBtn.textContent = isResume ? "WEITERSPIELEN" : "JETZT STARTEN";
+      }
+    } else {
+      const fsActive = isNativeFullscreenNow();
+      if (readyBadge) readyBadge.textContent = fsActive ? "VOLLBILD AKTIV" : "QUERFORMAT BEREIT";
+      if (readyTitle) readyTitle.textContent = isResume ? "Bereit weiterzuspielen?" : "Alles bereit!";
+      if (readySub) {
+        readySub.textContent = fsActive
+          ? "Kurz tippen für flache Sprünge, gedrückt halten für hohe."
+          : "Tippe unten auf Start – HORIZON wechselt ruhig ins Vollbild und legt dann los.";
+      }
+      if (readyIosGuide) setHidden(readyIosGuide, true);
+      if (readyStartBtn) {
+        if (isResume) readyStartBtn.textContent = fsActive ? "WEITERSPIELEN" : "VOLLBILD & WEITER";
+        else readyStartBtn.textContent = fsActive ? "JETZT STARTEN" : "IM VOLLBILD STARTEN";
+      }
+    }
+  }
+
+  function showReadyPrompt(mode = "start") {
+    readyMode = mode;
+    waitingForReadyStart = true;
+    updateReadyPromptUI();
+    setHidden(readyPrompt, false);
+    updateMusicVolume();
   }
 
   function applyViewportLayout() {
@@ -2457,23 +2467,21 @@
 
     const mobilePortrait = isMobilePortrait();
     const wasBlocked = isPortraitBlocked;
-    isPortraitBlocked = Boolean(mobilePortrait && (gameState === STATE.PLAYING || pendingPlayAfterRotate || waitingForIOSFullscreen));
+    isPortraitBlocked = Boolean(mobilePortrait && (gameState === STATE.PLAYING || pendingPlayAfterRotate || waitingForReadyStart));
     setHidden(rotatePrompt, !isPortraitBlocked);
 
     if (isPortraitBlocked) {
-      if (waitingForIOSFullscreen) {
-        if (iosFsMode === "start") pendingPlayAfterRotate = true;
-        stopIOSFullscreenGate();
+      if (waitingForReadyStart) {
+        if (readyMode === "start") pendingPlayAfterRotate = true;
+        hideReadyPrompt();
       }
       player.holdingJump = false;
     }
 
-    if (waitingForIOSFullscreen && !mobilePortrait && isIOSFullscreenNow()) {
-      completeIOSFullscreenGate();
-      return;
+    if (waitingForReadyStart && !mobilePortrait) {
+      updateReadyPromptUI();
     }
 
-    updateIOSScrollMode(mobilePortrait);
     updateMusicVolume();
     readSafeInsets();
 
@@ -2504,17 +2512,9 @@
 
     if (!mobilePortrait && pendingPlayAfterRotate) {
       pendingPlayAfterRotate = false;
-      if (isIOSDevice && !isStandalonePWA && !isIOSFullscreenNow()) {
-        startIOSFullscreenGate("start");
-      } else {
-        setTimeout(() => resetGame(), 60);
-      }
+      showReadyPrompt("start");
     } else if (!mobilePortrait && wasBlocked && gameState === STATE.PLAYING) {
-      if (isIOSDevice && !isStandalonePWA && !isIOSFullscreenNow()) {
-        startIOSFullscreenGate("resume");
-      } else {
-        powerState.graceTimer = Math.max(powerState.graceTimer, 0.85);
-      }
+      showReadyPrompt("resume");
     }
   }
 
@@ -2523,11 +2523,6 @@
   }
 
   window.addEventListener("resize", resize);
-  window.addEventListener("scroll", () => {
-    if (waitingForIOSFullscreen && !isMobilePortrait() && isIOSFullscreenNow()) {
-      completeIOSFullscreenGate();
-    }
-  }, { passive: true });
   window.addEventListener("orientationchange", () => {
     setTimeout(resize, 180);
   });
@@ -2594,19 +2589,23 @@
     }
   }
 
-  function resetGame() {
+  function resetGame(fromReadyButton = false) {
     if (isMobilePortrait()) {
       pendingPlayAfterRotate = true;
       applyViewportLayout();
       return;
     }
-    if (isIOSDevice && !isStandalonePWA && !isIOSFullscreenNow()) {
-      startIOSFullscreenGate("start");
-      return;
+    if (!fromReadyButton && isCoarseMobile() && !isStandalonePWA) {
+      const needsIOSHint = isIOSDevice && !isIOSFullscreenNow() && !iosToolbarHintSeen;
+      const needsAndroidFs = !isIOSDevice && canUseFullscreenAPI && !isNativeFullscreenNow();
+      if (needsIOSHint || needsAndroidFs) {
+        showReadyPrompt("start");
+        return;
+      }
     }
 
     pendingPlayAfterRotate = false;
-    stopIOSFullscreenGate();
+    hideReadyPrompt();
     stopSpectating(true);
     applyViewportLayout();
     if (activeChallenge) activeChallenge.beatenThisRun = false;
@@ -3128,6 +3127,7 @@
       nameShakeTimer = setTimeout(() => box.classList.remove("needs-attention"), 900);
     }
     if (!isHidden(settingsModal) && playerNameInput) {
+      switchSettingsTab("profile");
       playerNameInput.focus();
     } else if (startNameInput && !isHidden(startPanel)) {
       startNameInput.focus();
@@ -3456,7 +3456,7 @@
     initAudio();
     SFX.uiClick();
     pendingPlayAfterRotate = false;
-    stopIOSFullscreenGate();
+    hideReadyPrompt();
     if (gameState === STATE.PLAYING) {
       gameState = STATE.START;
       document.body.classList.remove("is-playing");
@@ -3476,16 +3476,31 @@
     });
   }
 
-  if (iosFsBackBtn) {
-    iosFsBackBtn.addEventListener("click", (e) => {
+  if (readyBackBtn) {
+    readyBackBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       returnToStartMenuFromGate();
     });
   }
 
-  if (rotatePrompt) {
-    rotatePrompt.addEventListener("click", () => {
-      requestNativeFullscreen(true);
+  if (readyStartBtn) {
+    readyStartBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      SFX.uiClick();
+      if (isIOSDevice) {
+        iosToolbarHintSeen = true;
+      } else {
+        requestNativeFullscreen(true);
+      }
+      const mode = readyMode;
+      hideReadyPrompt();
+      if (mode === "resume" && gameState === STATE.PLAYING) {
+        powerState.graceTimer = Math.max(powerState.graceTimer, 0.9);
+        updateMusicVolume();
+      } else {
+        resetGame(true);
+      }
     });
   }
 
@@ -3571,7 +3586,9 @@
     e.stopPropagation();
     initAudio();
     SFX.uiClick();
-    if (canRequestFullscreenOnStart()) requestNativeFullscreen(isCoarseMobile());
+    if (!isMobilePortrait() && canRequestFullscreenOnStart()) {
+      requestNativeFullscreen(isCoarseMobile());
+    }
     tryStartGame();
   });
 
@@ -3580,7 +3597,9 @@
     if (performance.now() < gameOverLockUntil) return;
     initAudio();
     SFX.uiClick();
-    if (canRequestFullscreenOnStart()) requestNativeFullscreen(isCoarseMobile());
+    if (!isMobilePortrait() && canRequestFullscreenOnStart()) {
+      requestNativeFullscreen(isCoarseMobile());
+    }
     tryStartGame();
   });
 
@@ -3635,27 +3654,72 @@
     });
   }
 
-  // Einstellungen: Statistik & Regeln öffnen/schließen + persönliches Ziel
-  if (toggleStatsBtn && playerStatsBox) {
-    toggleStatsBtn.addEventListener("click", (e) => {
+  // Einstellungen: App-Tabs (Profil / Statistik / Regeln)
+  function switchSettingsTab(tab) {
+    const isProfile = tab === "profile";
+    const isStats = tab === "stats";
+    const isRules = tab === "rules";
+
+    setHidden(settingsPaneProfile, !isProfile);
+    setHidden(settingsPaneStats, !isStats);
+    setHidden(settingsPaneRules, !isRules);
+
+    if (settingsTabProfileBtn) {
+      settingsTabProfileBtn.classList.toggle("is-active", isProfile);
+      settingsTabProfileBtn.setAttribute("aria-selected", String(isProfile));
+    }
+    if (settingsTabStatsBtn) {
+      settingsTabStatsBtn.classList.toggle("is-active", isStats);
+      settingsTabStatsBtn.setAttribute("aria-selected", String(isStats));
+    }
+    if (settingsTabRulesBtn) {
+      settingsTabRulesBtn.classList.toggle("is-active", isRules);
+      settingsTabRulesBtn.setAttribute("aria-selected", String(isRules));
+    }
+
+    if (isStats) renderPersonalStats();
+    if (settingsModalScroll) settingsModalScroll.scrollTop = 0;
+  }
+
+  [
+    [settingsTabProfileBtn, "profile"],
+    [settingsTabStatsBtn, "stats"],
+    [settingsTabRulesBtn, "rules"]
+  ].forEach(([btn, tab]) => {
+    if (!btn) return;
+    btn.addEventListener("click", (e) => {
       e.stopPropagation();
       initAudio();
       SFX.uiClick();
-      const willOpen = isHidden(playerStatsBox);
-      setHidden(playerStatsBox, !willOpen);
-      toggleStatsBtn.classList.toggle("is-active", willOpen);
-      if (willOpen) renderPersonalStats();
+      switchSettingsTab(tab);
+    });
+  });
+
+  // Admin: App-Tabs (Aktion / Listen & IDs)
+  function switchAdminMainTab(tab) {
+    const isCampaign = tab === "campaign";
+    setHidden(adminPaneCampaign, !isCampaign);
+    setHidden(adminPaneLists, isCampaign);
+    if (adminMainTabCampaignBtn) adminMainTabCampaignBtn.classList.toggle("is-active", isCampaign);
+    if (adminMainTabListsBtn) adminMainTabListsBtn.classList.toggle("is-active", !isCampaign);
+    if (adminModalScroll) adminModalScroll.scrollTop = 0;
+  }
+
+  if (adminMainTabCampaignBtn) {
+    adminMainTabCampaignBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      SFX.uiClick();
+      switchAdminMainTab("campaign");
     });
   }
 
-  if (toggleRulesBtn && rulesBox) {
-    toggleRulesBtn.addEventListener("click", (e) => {
+  if (adminMainTabListsBtn) {
+    adminMainTabListsBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       initAudio();
       SFX.uiClick();
-      const willOpen = isHidden(rulesBox);
-      setHidden(rulesBox, !willOpen);
-      toggleRulesBtn.classList.toggle("is-active", willOpen);
+      switchAdminMainTab("lists");
     });
   }
 
@@ -4007,7 +4071,7 @@
   }
 
   function triggerJumpPress() {
-    if (isPortraitBlocked || waitingForIOSFullscreen || anyModalOpen()) return;
+    if (isPortraitBlocked || waitingForReadyStart || anyModalOpen()) return;
     initAudio();
     if (gameState !== STATE.PLAYING) return;
     player.jumpBufferTimer = 0.11;
@@ -4048,7 +4112,7 @@
 
     if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Enter") {
       e.preventDefault();
-      if (gameState !== STATE.PLAYING && !anyModalOpen() && !isPortraitBlocked && !waitingForIOSFullscreen) {
+      if (gameState !== STATE.PLAYING && !anyModalOpen() && !isPortraitBlocked && !waitingForReadyStart) {
         if (performance.now() >= gameOverLockUntil) {
           initAudio();
           tryStartGame();
@@ -4228,7 +4292,7 @@
   // 11. UPDATE-SCHLEIFE
   // ==========================================
   function update(dt) {
-    if (isPortraitBlocked || waitingForIOSFullscreen || anyModalOpen()) return;
+    if (isPortraitBlocked || waitingForReadyStart || anyModalOpen()) return;
 
     if (shakeTime > 0) shakeTime -= dt;
     if (hudPulse > 0) hudPulse = Math.max(0, hudPulse - dt * 2.2);
