@@ -3518,10 +3518,54 @@
     loadActiveCampaignFromCloud();
     renderRewardModal();
   }));
-  document.getElementById("open-reward-go").addEventListener("click", openModal(rewardModal, () => {
-    loadActiveCampaignFromCloud();
-    renderRewardModal();
-  }));
+  function exitFullscreenToPortrait() {
+    try {
+      if (screen.orientation && typeof screen.orientation.unlock === "function") {
+        screen.orientation.unlock();
+      }
+    } catch (_) {}
+
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    if (!isFs) return;
+
+    try {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    } catch (_) {}
+  }
+
+  const goMenuBtn = document.getElementById("go-menu-btn");
+  if (goMenuBtn) {
+    goMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      SFX.uiClick();
+      pendingPlayAfterRotate = false;
+      hideReadyPrompt();
+      gameState = STATE.START;
+      document.body.classList.remove("is-playing");
+      meters = 0;
+      obstacles = [];
+      coins = [];
+      powerups = [];
+      particles = [];
+      floatingTexts = [];
+      player.y = groundY;
+      player.vy = 0;
+      player.grounded = true;
+      setHidden(gameoverPanel, true);
+      setHidden(startPanel, false);
+      setHidden(overlay, false);
+      updatePiggyHUD(getActivePiggyCents(), false);
+      updateMetaUI();
+      updateMusicVolume();
+      exitFullscreenToPortrait();
+      setTimeout(resize, 80);
+    });
+  }
   document.getElementById("close-reward").addEventListener("click", (e) => {
     e.stopPropagation();
     closeModal(rewardModal);
@@ -4769,7 +4813,7 @@
         goRecordDiffEl.textContent = isNewEuroBest
           ? `Neuer Sparschwein-Bestwert: ${formatEuro(getActivePiggyCents())}!`
           : "Neue Bestmarke! Fordere jetzt deine Freunde heraus.";
-        shareChallengeBtn.textContent = "Rekord teilen";
+        shareChallengeBtn.textContent = "Herausfordern";
       } else {
         goBadge.textContent = `${env.biomeName.toUpperCase()}${rankSuffix}`;
         goBadge.classList.remove("new-record");
