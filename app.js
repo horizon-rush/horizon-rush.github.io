@@ -4295,8 +4295,12 @@
            !isHidden(adminModal);
   }
 
+  function isSplashOpen() {
+    return !isHidden(appSplash);
+  }
+
   function triggerJumpPress() {
-    if (isPortraitBlocked || waitingForReadyStart || anyModalOpen()) return;
+    if (isSplashOpen() || isPortraitBlocked || waitingForReadyStart || anyModalOpen()) return;
     initAudio();
     if (gameState !== STATE.PLAYING) return;
     player.jumpBufferTimer = 0.11;
@@ -4336,6 +4340,7 @@
     if (isTyping || e.repeat) return;
 
     if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Enter") {
+      if (isSplashOpen()) return;
       e.preventDefault();
       if (gameState !== STATE.PLAYING && !anyModalOpen() && !isPortraitBlocked && !waitingForReadyStart) {
         if (performance.now() >= gameOverLockUntil) {
@@ -6846,7 +6851,7 @@
       setTimeout(() => {
         appSplash.classList.add("is-leaving");
         setTimeout(() => setHidden(appSplash, true), 380);
-      }, 260);
+      }, 3000);
     }
   });
 })();
