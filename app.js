@@ -5945,80 +5945,37 @@
       if (obs.type === "small") {
         if (b === "pool") {
           if (obs.variant === 0) {
-            // Wettkampf-Startblock mit Sockel, Rückenschwimm-Griff & Track-Start-Keil
-            ctx.fillStyle = "#64748b";
+            // Schlichter Startblock (klarer Sockel, schräge Startplatte & Bahn-Nummer)
+            ctx.fillStyle = "#e2e8f0";
             ctx.beginPath();
-            ctx.roundRect(obs.x + 11, obs.y - 4.5, 28, 4.5, [2, 2, 0, 0]);
-            ctx.fill(); ctx.stroke();
-
-            // Schräger Korpus (Weiß/Silber + Schattenseite)
-            ctx.fillStyle = "#f1f5f9";
-            ctx.beginPath();
-            ctx.moveTo(obs.x + 14, obs.y - 4);
-            ctx.lineTo(obs.x + 10, obs.y - 20);
-            ctx.lineTo(obs.x + 33, obs.y - 24);
-            ctx.lineTo(obs.x + 37, obs.y - 4);
+            ctx.moveTo(obs.x + 12, obs.y);
+            ctx.lineTo(obs.x + 15, obs.y - 22);
+            ctx.lineTo(obs.x + 34, obs.y - 24);
+            ctx.lineTo(obs.x + 36, obs.y);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
 
-            ctx.fillStyle = "#cbd5e1";
-            ctx.beginPath();
-            ctx.moveTo(obs.x + 28, obs.y - 23);
-            ctx.lineTo(obs.x + 33, obs.y - 24);
-            ctx.lineTo(obs.x + 37, obs.y - 4);
-            ctx.lineTo(obs.x + 31, obs.y - 4);
-            ctx.closePath();
-            ctx.fill();
-
-            // Rückenschwimm-Haltebügel vorne links
-            ctx.strokeStyle = "#334155";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(obs.x + 12, obs.y - 16);
-            ctx.lineTo(obs.x + 6, obs.y - 16);
-            ctx.lineTo(obs.x + 6, obs.y - 9);
-            ctx.lineTo(obs.x + 13, obs.y - 9);
-            ctx.stroke();
-
-            // Blaue Seitenplakette mit Bahn-Nummer
+            // Schräge blaue Startplatte mit heller Kante
             ctx.fillStyle = "#0284c7";
             ctx.beginPath();
-            ctx.roundRect(obs.x + 15, obs.y - 17, 13, 11, 2);
-            ctx.fill();
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "900 8.5px sans-serif";
+            ctx.moveTo(obs.x + 6, obs.y - 21);
+            ctx.lineTo(obs.x + 39, obs.y - 27);
+            ctx.lineTo(obs.x + 40, obs.y - 21.5);
+            ctx.lineTo(obs.x + 7, obs.y - 16);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.strokeStyle = "#7dd3fc";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 8, obs.y - 20.8);
+            ctx.lineTo(obs.x + 37, obs.y - 26);
+            ctx.stroke();
+
+            ctx.fillStyle = "#0284c7";
+            ctx.font = "900 10px -apple-system, sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText("1", obs.x + 21.5, obs.y - 8.5);
-
-            // Schräge Startplatte + Anti-Rutsch-Streifen + Track-Start-Keil hinten
-            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
-            ctx.lineWidth = 1.3;
-            ctx.fillStyle = "#0284c7";
-            ctx.beginPath();
-            ctx.moveTo(obs.x + 4, obs.y - 22);
-            ctx.lineTo(obs.x + 40, obs.y - 28.5);
-            ctx.lineTo(obs.x + 41, obs.y - 23);
-            ctx.lineTo(obs.x + 5, obs.y - 17);
-            ctx.closePath();
-            ctx.fill(); ctx.stroke();
-
-            ctx.strokeStyle = "#e0f2fe";
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(obs.x + 7, obs.y - 22.5);
-            ctx.lineTo(obs.x + 37, obs.y - 28);
-            ctx.stroke();
-
-            // Rot-dunkler Track-Start-Keil hinten
-            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
-            ctx.lineWidth = 1.1;
-            ctx.fillStyle = "#ef4444";
-            ctx.beginPath();
-            ctx.moveTo(obs.x + 30, obs.y - 27);
-            ctx.lineTo(obs.x + 39, obs.y - 32.5);
-            ctx.lineTo(obs.x + 40, obs.y - 28.5);
-            ctx.closePath();
-            ctx.fill(); ctx.stroke();
+            ctx.fillText("1", obs.x + 24, obs.y - 6.5);
           } else if (obs.variant === 1) {
             // Schwimmbretter-Stapel mit Griff-Ausschnitten & Schaumstoff-Kante
             const boards = [
@@ -6048,67 +6005,83 @@
               ctx.fill();
             });
           } else if (obs.variant === 2) {
-            // Geräte-Gitterkorb mit Schwimmflügel, Schwimmbrille & Brett-Ecke
-            // Herausschauende Utensilien (hinter dem Korb-Rand)
-            // Schwimmbrett-Ecke (Türkis)
-            ctx.fillStyle = "#2dd4bf";
-            ctx.beginPath();
-            ctx.roundRect(obs.x + 26, obs.y - 30, 11, 13, 3);
-            ctx.fill(); ctx.stroke();
+            // Fan im Freibad-Stuhl (rote/gelbe/grüne Badehose) mit LP-SWIM / LP-GAMES Schild
+            const trunkCols = ["#ef4444", "#facc15", "#22c55e"];
+            const trunkCol = trunkCols[Math.floor(seed) % 3];
+            const signLabel = Math.floor(seed / 3) % 2 === 0 ? "LP-SWIM" : "LP-GAMES";
 
-            // Oranger Schwimmflügel (aufgeblasenes Dreieck + Ventil)
-            ctx.fillStyle = "#f97316";
+            // Klappstuhl-Gestell
+            ctx.strokeStyle = "#e2e8f0";
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = "round";
             ctx.beginPath();
-            ctx.moveTo(obs.x + 8, obs.y - 19);
-            ctx.lineTo(obs.x + 14, obs.y - 31);
-            ctx.lineTo(obs.x + 23, obs.y - 19);
-            ctx.closePath();
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#fdba74";
-            ctx.beginPath();
-            ctx.arc(obs.x + 14.5, obs.y - 25, 2, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Kleine Schwimmbrille am Korbrand
-            ctx.fillStyle = "#0f172a";
-            ctx.strokeStyle = "#38bdf8";
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.ellipse(obs.x + 21, obs.y - 23, 3.2, 2.2, -0.1, 0, Math.PI * 2);
-            ctx.ellipse(obs.x + 28, obs.y - 23.5, 3.2, 2.2, -0.1, 0, Math.PI * 2);
-            ctx.fill(); ctx.stroke();
-
-            // Korbkörper mit Gitterstruktur
-            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
-            ctx.lineWidth = 1.3;
-            ctx.fillStyle = "#0284c7";
-            ctx.beginPath();
-            ctx.moveTo(obs.x + 7, obs.y);
-            ctx.lineTo(obs.x + 4, obs.y - 19);
-            ctx.lineTo(obs.x + 42, obs.y - 19);
-            ctx.lineTo(obs.x + 39, obs.y);
-            ctx.closePath();
-            ctx.fill(); ctx.stroke();
-
-            // Helle Gitter-Aussparungen
-            ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
-            ctx.lineWidth = 1.1;
-            ctx.beginPath();
-            for (let gx = 11; gx <= 35; gx += 6) {
-              ctx.moveTo(obs.x + gx, obs.y - 17);
-              ctx.lineTo(obs.x + gx + (gx < 23 ? 1.2 : -1.2), obs.y - 2);
-            }
-            ctx.moveTo(obs.x + 6, obs.y - 11);
-            ctx.lineTo(obs.x + 40, obs.y - 11);
+            ctx.moveTo(obs.x + 19, obs.y - 1);
+            ctx.lineTo(obs.x + 22, obs.y - 9.5);
+            ctx.lineTo(obs.x + 34, obs.y - 9.5);
+            ctx.lineTo(obs.x + 37, obs.y - 20);
+            ctx.moveTo(obs.x + 34, obs.y - 9.5);
+            ctx.lineTo(obs.x + 36, obs.y - 1);
             ctx.stroke();
 
-            // Stabiler oberer Rand
+            // Beine (nach vorne angewinkelt)
+            ctx.strokeStyle = "#f5cba7";
+            ctx.lineWidth = 3.6;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 20, obs.y - 9);
+            ctx.lineTo(obs.x + 15, obs.y - 8);
+            ctx.lineTo(obs.x + 13, obs.y - 1.5);
+            ctx.stroke();
+
+            // Bunte Badehose (Rot, Gelb oder Grün)
             ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
             ctx.lineWidth = 1.2;
-            ctx.fillStyle = "#38bdf8";
+            ctx.fillStyle = trunkCol;
             ctx.beginPath();
-            ctx.roundRect(obs.x + 3, obs.y - 21.5, 40, 3.8, 1.8);
+            ctx.roundRect(obs.x + 18, obs.y - 13, 13.5, 5.8, 2.5);
             ctx.fill(); ctx.stroke();
+
+            // Oberkörper
+            ctx.fillStyle = "#f5cba7";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 24.5, obs.y - 20, 7.5, 8.2, 3);
+            ctx.fill(); ctx.stroke();
+
+            // Kopf mit Sonnenbrille
+            ctx.fillStyle = "#f5cba7";
+            ctx.beginPath();
+            ctx.arc(obs.x + 28, obs.y - 23.2, 4, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(obs.x + 24.2, obs.y - 24.4, 3.8, 1.8);
+
+            // Hochgehaltener Arm + Schild-Stab
+            ctx.strokeStyle = "#f5cba7";
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 25.5, obs.y - 17.5);
+            ctx.lineTo(obs.x + 20.5, obs.y - 24.5);
+            ctx.stroke();
+
+            ctx.strokeStyle = "#78350f";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 20.5, obs.y - 22);
+            ctx.lineTo(obs.x + 20.5, obs.y - 27.5);
+            ctx.stroke();
+
+            // Schild: LP-SWIM oder LP-GAMES
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = "#0284c7";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 4, obs.y - 38, 38, 11, 3);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "900 6.8px -apple-system, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(signLabel, obs.x + 23, obs.y - 32.2);
           } else {
             // Schwimmleinen-Aufrollwagen mit Wellenbrecher-Scheiben, Kurbel & Rollen
             // Kurzes herabhängendes Leinen-Ende links
