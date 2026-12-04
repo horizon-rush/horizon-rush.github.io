@@ -9,7 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#070d19" />
+  <meta name="theme-color" content="#16243a" />
   <meta name="apple-mobile-web-app-title" content="HORIZON" />
   <meta name="description" content="HORIZON von LP SWIM: Online & offline spielbar. Sammle Münzen, stürme die Bestenliste und spare während Aktionen spielend bares Geld." />
   <link rel="manifest" href="manifest.json" />
@@ -21,8 +21,18 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <canvas id="game" aria-label="HORIZON Spielfeld"></canvas>
+  <div id="app-splash" class="app-splash" aria-hidden="true">
+    <div class="app-splash-inner">
+      <div class="app-splash-icon-wrap">
+        <img src="img/apple-touch-icon.png" alt="" class="app-splash-icon" width="96" height="96" />
+      </div>
+      <div class="app-splash-title">HORIZON</div>
+      <div class="app-splash-sub">prod. by LP SWIM</div>
+    </div>
+  </div>
 
+  <canvas id="game" aria-label="HORIZON Spielfeld"></canvas>
+  
   <!-- Querformat-Hinweis für Mobilgeräte -->
   <div id="rotate-prompt" class="rotate-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Querformat erforderlich">
     <div class="rotate-card">
