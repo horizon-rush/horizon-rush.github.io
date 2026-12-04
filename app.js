@@ -6190,7 +6190,7 @@
         ctx.roundRect(-10, -28, 12, 13, 4);
         ctx.fill(); ctx.stroke();
 
-        ctx.fillStyle = "#f2c29b";
+        ctx.fillStyle = "#f8d5b8";
         ctx.beginPath();
         ctx.arc(-3, -33.5, 5.6, 0, Math.PI * 2);
         ctx.fill(); ctx.stroke();
@@ -6257,8 +6257,8 @@
       ctx.fill();
     }
 
-    // Natürliche Vorlage & leichtes Auf-und-Ab im Laufrhythmus (wächst sauber mit dem Tempo)
-    const lean = gameState === STATE.PLAYING ? 0.04 + speedRatio * 0.14 : 0.02;
+    // Aufrechtere, sportliche Haltung & leichtes Auf-und-Ab im Laufrhythmus
+    const lean = gameState === STATE.PLAYING ? 0.01 + speedRatio * 0.07 : 0;
     const bob = player.grounded
       ? -Math.abs(Math.sin(player.runCycle)) * (1.7 + speedRatio * 1.4) + 0.8
       : 0;
@@ -6401,7 +6401,7 @@
       ctx.lineTo(hx, hy);
       ctx.stroke();
 
-      ctx.strokeStyle = isFront ? "#f2c29b" : "#d39b74";
+      ctx.strokeStyle = isFront ? "#f8d5b8" : "#dfb18e";
       ctx.lineWidth = 3.1;
       ctx.beginPath();
       ctx.moveTo(sx, sy);
@@ -6432,7 +6432,7 @@
 
     // 1. Hinterer Arm & hinteres Bein
     drawArm(player.runCycle, false);
-    drawLeg(backLeg, "#d39b74", "#0369a1", "#0369a1");
+    drawLeg(backLeg, "#dfb18e", "#b91c1c", "#b91c1c");
 
     // 2. Schlichtes weißes T-Shirt (sauberer, sportlicher Schnitt mit leichter Schattierung)
     ctx.strokeStyle = outlineCol;
@@ -6456,26 +6456,27 @@
     ctx.closePath();
     ctx.fill();
 
-    // 3. Sportliche Badehose (Ozeanblau mit weißem Kordel-Bund)
-    ctx.fillStyle = "#0284c7";
+    // 3. Sportliche rote Badehose (mit weißem Bund & Sportstreifen)
+    ctx.fillStyle = "#dc2626";
     ctx.beginPath();
     ctx.roundRect(-6.1, -20.2 + bob, 12.2, 6.4, [2, 2, 3, 3]);
     ctx.fill(); ctx.stroke();
 
     ctx.fillStyle = "#f8fafc";
     ctx.fillRect(-5.6, -19.8 + bob, 11.2, 1.6);
+    ctx.fillRect(-0.8, -18.1 + bob, 1.8, 3.8);
 
     // 4. Vorderes Bein mit Badeschlappen
-    drawLeg(frontLeg, "#f2c29b", "#0284c7", "#0284c7");
+    drawLeg(frontLeg, "#f8d5b8", "#dc2626", "#dc2626");
 
     // 5. Hals, Kopf, Sonnenbrille & Föhn-Frisur
     const headX = 1.2;
     const headY = -38.2 + bob;
 
-    ctx.fillStyle = "#e0a980";
+    ctx.fillStyle = "#ecc19e";
     ctx.fillRect(-1.4, -34.2 + bob, 4.2, 3.4);
 
-    ctx.fillStyle = "#f2c29b";
+    ctx.fillStyle = "#f8d5b8";
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 1.2;
     ctx.beginPath();
@@ -6483,7 +6484,7 @@
     ctx.fill(); ctx.stroke();
 
     // Kleines Ohr
-    ctx.fillStyle = "#e6b088";
+    ctx.fillStyle = "#efc5a3";
     ctx.beginPath();
     ctx.arc(headX - 4.4, headY + 0.6, 1.5, 0, Math.PI * 2);
     ctx.fill();
