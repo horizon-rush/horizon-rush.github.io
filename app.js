@@ -5904,93 +5904,280 @@
       if (obs.type === "small") {
         if (b === "pool") {
           if (obs.variant === 0) {
+            // Wettkampf-Startblock mit Sockel, Rückenschwimm-Griff & Track-Start-Keil
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 11, obs.y - 4.5, 28, 4.5, [2, 2, 0, 0]);
+            ctx.fill(); ctx.stroke();
+
+            // Schräger Korpus (Weiß/Silber + Schattenseite)
+            ctx.fillStyle = "#f1f5f9";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 14, obs.y - 4);
+            ctx.lineTo(obs.x + 10, obs.y - 20);
+            ctx.lineTo(obs.x + 33, obs.y - 24);
+            ctx.lineTo(obs.x + 37, obs.y - 4);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
             ctx.fillStyle = "#cbd5e1";
             ctx.beginPath();
-            ctx.moveTo(obs.x + 12, obs.y);
-            ctx.lineTo(obs.x + 16, obs.y - 22);
-            ctx.lineTo(obs.x + 34, obs.y - 22);
-            ctx.lineTo(obs.x + 36, obs.y);
+            ctx.moveTo(obs.x + 28, obs.y - 23);
+            ctx.lineTo(obs.x + 33, obs.y - 24);
+            ctx.lineTo(obs.x + 37, obs.y - 4);
+            ctx.lineTo(obs.x + 31, obs.y - 4);
             ctx.closePath();
-            ctx.fill(); ctx.stroke();
+            ctx.fill();
 
+            // Rückenschwimm-Haltebügel vorne links
+            ctx.strokeStyle = "#334155";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 12, obs.y - 16);
+            ctx.lineTo(obs.x + 6, obs.y - 16);
+            ctx.lineTo(obs.x + 6, obs.y - 9);
+            ctx.lineTo(obs.x + 13, obs.y - 9);
+            ctx.stroke();
+
+            // Blaue Seitenplakette mit Bahn-Nummer
             ctx.fillStyle = "#0284c7";
             ctx.beginPath();
-            ctx.moveTo(obs.x + 6, obs.y - 22);
-            ctx.lineTo(obs.x + 40, obs.y - 28);
-            ctx.lineTo(obs.x + 41, obs.y - 21);
-            ctx.lineTo(obs.x + 6, obs.y - 16);
+            ctx.roundRect(obs.x + 15, obs.y - 17, 13, 11, 2);
+            ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "900 8.5px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("1", obs.x + 21.5, obs.y - 8.5);
+
+            // Schräge Startplatte + Anti-Rutsch-Streifen + Track-Start-Keil hinten
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.3;
+            ctx.fillStyle = "#0284c7";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 4, obs.y - 22);
+            ctx.lineTo(obs.x + 40, obs.y - 28.5);
+            ctx.lineTo(obs.x + 41, obs.y - 23);
+            ctx.lineTo(obs.x + 5, obs.y - 17);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
 
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "900 9px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("1", obs.x + 25, obs.y - 7);
+            ctx.strokeStyle = "#e0f2fe";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 7, obs.y - 22.5);
+            ctx.lineTo(obs.x + 37, obs.y - 28);
+            ctx.stroke();
+
+            // Rot-dunkler Track-Start-Keil hinten
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.1;
+            ctx.fillStyle = "#ef4444";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 30, obs.y - 27);
+            ctx.lineTo(obs.x + 39, obs.y - 32.5);
+            ctx.lineTo(obs.x + 40, obs.y - 28.5);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
           } else if (obs.variant === 1) {
-            const boardCols = ["#0284c7", "#38bdf8", "#ffd166"];
-            boardCols.forEach((col, idx) => {
-              const by = obs.y - 9 - idx * 8.5;
-              ctx.fillStyle = col;
+            // Schwimmbretter-Stapel mit Griff-Ausschnitten & Schaumstoff-Kante
+            const boards = [
+              { x: 4,  y: -9.5,  w: 38, col: "#0284c7", hi: "#38bdf8" },
+              { x: 6,  y: -18.5, w: 35, col: "#0ea5e9", hi: "#7dd3fc" },
+              { x: 8,  y: -27.5, w: 32, col: "#f59e0b", hi: "#fde68a" }
+            ];
+            boards.forEach((bd) => {
+              const bx = obs.x + bd.x;
+              const by = obs.y + bd.y;
+              ctx.fillStyle = bd.col;
               ctx.beginPath();
-              ctx.roundRect(obs.x + 5 + idx * 1.5, by, 36 - idx * 2, 8.5, [6, 6, 2, 2]);
+              ctx.roundRect(bx, by, bd.w, 8.5, [6, 6, 2, 2]);
               ctx.fill(); ctx.stroke();
+
+              // Obere Schaumstoff-Glanzkante
+              ctx.fillStyle = bd.hi;
+              ctx.beginPath();
+              ctx.roundRect(bx + 2.5, by + 1.2, bd.w - 5, 2.2, 1.2);
+              ctx.fill();
+
+              // Zwei ovale Griff-Löcher
+              ctx.fillStyle = "rgba(15, 23, 42, 0.45)";
+              ctx.beginPath();
+              ctx.ellipse(bx + 9, by + 5, 2.6, 1.4, 0, 0, Math.PI * 2);
+              ctx.ellipse(bx + 17, by + 5, 2.6, 1.4, 0, 0, Math.PI * 2);
+              ctx.fill();
             });
           } else if (obs.variant === 2) {
-            ctx.fillStyle = "#475569";
-            ctx.fillRect(obs.x + 6, obs.y - 24, 5, 24);
-            ctx.fillRect(obs.x + 35, obs.y - 24, 5, 24);
-            ctx.strokeRect(obs.x + 6, obs.y - 24, 5, 24);
-            ctx.strokeRect(obs.x + 35, obs.y - 24, 5, 24);
+            // Geschwungene Schaumstoff-Poolnudeln mit sichtbarem Hohlkern-Loch
+            const drawNoodleArc = (x1, y1, cx1, cy1, x2, y2, mainCol, hiCol, capCol) => {
+              ctx.lineCap = "round";
+              ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+              ctx.lineWidth = 10.6;
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.quadraticCurveTo(cx1, cy1, x2, y2);
+              ctx.stroke();
 
+              ctx.strokeStyle = mainCol;
+              ctx.lineWidth = 8.2;
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.quadraticCurveTo(cx1, cy1, x2, y2);
+              ctx.stroke();
+
+              ctx.strokeStyle = hiCol;
+              ctx.lineWidth = 2.1;
+              ctx.beginPath();
+              ctx.moveTo(x1, y1 - 1.5);
+              ctx.quadraticCurveTo(cx1, cy1 - 2.2, x2, y2 - 1.5);
+              ctx.stroke();
+
+              // Schnittenden mit rundem Querschnitt & Hohlkern-Loch
+              [[x1, y1], [x2, y2]].forEach(([ex, ey]) => {
+                ctx.fillStyle = capCol;
+                ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.arc(ex, ey, 4.3, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
+                ctx.beginPath();
+                ctx.arc(ex, ey, 1.7, 0, Math.PI * 2);
+                ctx.fill();
+              });
+            };
+
+            // Hintere Bogen-Nudel (Gelb)
+            drawNoodleArc(obs.x + 8, obs.y - 5, obs.x + 23, obs.y - 36, obs.x + 39, obs.y - 6, "#facc15", "#fef08a", "#fde047");
+            // Mittlere geschwungene Nudel (Koralle/Pink)
+            drawNoodleArc(obs.x + 5, obs.y - 11, obs.x + 22, obs.y - 24, obs.x + 41, obs.y - 12, "#f43f5e", "#fda4af", "#fb7185");
+            // Vordere liegende Nudel (Türkis)
+            drawNoodleArc(obs.x + 6, obs.y - 5, obs.x + 23, obs.y - 9, obs.x + 40, obs.y - 5, "#14b8a6", "#5eead4", "#2dd4bf");
+          } else if (obs.variant === 3) {
+            // Geräte-Gitterkorb mit Schwimmflügel, Schwimmbrille & Brett-Ecke
+            // Herausschauende Utensilien (hinter dem Korb-Rand)
+            // Schwimmbrett-Ecke (Türkis)
             ctx.fillStyle = "#2dd4bf";
             ctx.beginPath();
-            ctx.roundRect(obs.x + 1, obs.y - 27, 44, 9, 4.5);
+            ctx.roundRect(obs.x + 26, obs.y - 30, 11, 13, 3);
             ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#f472b6";
+
+            // Oranger Schwimmflügel (aufgeblasenes Dreieck + Ventil)
+            ctx.fillStyle = "#f97316";
             ctx.beginPath();
-            ctx.roundRect(obs.x + 4, obs.y - 14, 38, 7, 3.5);
+            ctx.moveTo(obs.x + 8, obs.y - 19);
+            ctx.lineTo(obs.x + 14, obs.y - 31);
+            ctx.lineTo(obs.x + 23, obs.y - 19);
+            ctx.closePath();
             ctx.fill(); ctx.stroke();
-          } else if (obs.variant === 3) {
-            ctx.fillStyle = "#0ea5e9";
+            ctx.fillStyle = "#fdba74";
+            ctx.beginPath();
+            ctx.arc(obs.x + 14.5, obs.y - 25, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Kleine Schwimmbrille am Korbrand
+            ctx.fillStyle = "#0f172a";
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.ellipse(obs.x + 21, obs.y - 23, 3.2, 2.2, -0.1, 0, Math.PI * 2);
+            ctx.ellipse(obs.x + 28, obs.y - 23.5, 3.2, 2.2, -0.1, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            // Korbkörper mit Gitterstruktur
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.3;
+            ctx.fillStyle = "#0284c7";
             ctx.beginPath();
             ctx.moveTo(obs.x + 7, obs.y);
-            ctx.lineTo(obs.x + 4, obs.y - 20);
-            ctx.lineTo(obs.x + 42, obs.y - 20);
+            ctx.lineTo(obs.x + 4, obs.y - 19);
+            ctx.lineTo(obs.x + 42, obs.y - 19);
             ctx.lineTo(obs.x + 39, obs.y);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
 
-            ctx.fillStyle = "#ffd166";
+            // Helle Gitter-Aussparungen
+            ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
+            ctx.lineWidth = 1.1;
             ctx.beginPath();
-            ctx.roundRect(obs.x + 10, obs.y - 30, 10, 12, 3);
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#fb7185";
+            for (let gx = 11; gx <= 35; gx += 6) {
+              ctx.moveTo(obs.x + gx, obs.y - 17);
+              ctx.lineTo(obs.x + gx + (gx < 23 ? 1.2 : -1.2), obs.y - 2);
+            }
+            ctx.moveTo(obs.x + 6, obs.y - 11);
+            ctx.lineTo(obs.x + 40, obs.y - 11);
+            ctx.stroke();
+
+            // Stabiler oberer Rand
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.2;
+            ctx.fillStyle = "#38bdf8";
             ctx.beginPath();
-            ctx.roundRect(obs.x + 24, obs.y - 28, 11, 10, 3);
+            ctx.roundRect(obs.x + 3, obs.y - 21.5, 40, 3.8, 1.8);
             ctx.fill(); ctx.stroke();
           } else {
-            // Schwimmleinen-Aufrollwagen
-            ctx.fillStyle = "#e2e8f0";
-            ctx.fillRect(obs.x + 7, obs.y - 22, 4, 18);
-            ctx.fillRect(obs.x + 35, obs.y - 22, 4, 18);
-            ctx.fillRect(obs.x + 6, obs.y - 6, 34, 3);
+            // Schwimmleinen-Aufrollwagen mit Wellenbrecher-Scheiben, Kurbel & Rollen
+            // Kurzes herabhängendes Leinen-Ende links
+            const floatCols = ["#ef4444", "#f8fafc", "#0284c7"];
+            floatCols.forEach((fc, fi) => {
+              ctx.fillStyle = fc;
+              ctx.beginPath();
+              ctx.arc(obs.x + 8.5, obs.y - 14 + fi * 3.8, 2.2, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+            });
 
+            // Edelstahl-Gestell
+            ctx.fillStyle = "#cbd5e1";
+            ctx.fillRect(obs.x + 9, obs.y - 23, 3.5, 19);
+            ctx.fillRect(obs.x + 34, obs.y - 23, 3.5, 19);
+            ctx.strokeRect(obs.x + 9, obs.y - 23, 3.5, 19);
+            ctx.strokeRect(obs.x + 34, obs.y - 23, 3.5, 19);
+            ctx.fillRect(obs.x + 7, obs.y - 7, 32, 3);
+            ctx.strokeRect(obs.x + 7, obs.y - 7, 32, 3);
+
+            // Aufgewickelte Schwimmleine (Scheiben-Optik rot-weiß-blau)
             ctx.fillStyle = "#0284c7";
             ctx.beginPath();
-            ctx.roundRect(obs.x + 11, obs.y - 28, 24, 18, 6);
+            ctx.roundRect(obs.x + 12, obs.y - 29, 22, 20, 5);
             ctx.fill(); ctx.stroke();
 
-            ctx.fillStyle = "#f8fafc";
-            ctx.fillRect(obs.x + 15, obs.y - 27, 4, 16);
-            ctx.fillRect(obs.x + 27, obs.y - 27, 4, 16);
-            ctx.fillStyle = "#ef4444";
-            ctx.fillRect(obs.x + 21, obs.y - 27, 4, 16);
+            const stripes = [
+              { x: 14, col: "#f8fafc" },
+              { x: 17.5, col: "#ef4444" },
+              { x: 21, col: "#f8fafc" },
+              { x: 24.5, col: "#0284c7" },
+              { x: 28, col: "#f8fafc" },
+              { x: 31, col: "#ef4444" }
+            ];
+            stripes.forEach((st) => {
+              ctx.fillStyle = st.col;
+              ctx.fillRect(obs.x + st.x, obs.y - 28, 3, 18);
+            });
+            // Glanzstreifen oben auf der Rolle
+            ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+            ctx.fillRect(obs.x + 13, obs.y - 27, 20, 3);
 
-            ctx.fillStyle = "#1e293b";
+            // Handkurbel rechts
+            ctx.strokeStyle = "#1e293b";
+            ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.arc(obs.x + 12, obs.y - 3, 3.5, 0, Math.PI * 2);
-            ctx.arc(obs.x + 34, obs.y - 3, 3.5, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.moveTo(obs.x + 37.5, obs.y - 19);
+            ctx.lineTo(obs.x + 42, obs.y - 19);
+            ctx.lineTo(obs.x + 42, obs.y - 13);
+            ctx.stroke();
+
+            // Zwei Rollen mit Felgen
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.75)";
+            ctx.lineWidth = 1.2;
+            [12, 34].forEach((wx) => {
+              ctx.fillStyle = "#1e293b";
+              ctx.beginPath();
+              ctx.arc(obs.x + wx, obs.y - 3.8, 3.8, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+              ctx.fillStyle = "#e2e8f0";
+              ctx.beginPath();
+              ctx.arc(obs.x + wx, obs.y - 3.8, 1.5, 0, Math.PI * 2);
+              ctx.fill();
+            });
           }
         } else if (b === "coast") {
           if (obs.variant === 0) {
@@ -6361,28 +6548,72 @@
         const wing = Math.sin(now * 0.018 + seed) * 9;
 
         if (b === "pool") {
+          const r = 14.5;
           ctx.save();
           ctx.translate(cx, cy);
+
+          // Rotierende bunte Segmente (im Ball-Clip)
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.clip();
+
           ctx.rotate(-now * 0.006 + seed);
-          const r = 14;
-          const slices = ["#ef4444", "#ffffff", "#0284c7", "#ffd166", "#2dd4bf", "#ffffff"];
+          const slices = ["#ef4444", "#f8fafc", "#0284c7", "#facc15", "#14b8a6", "#f8fafc"];
           for (let s = 0; s < 6; s++) {
+            const a0 = (s * Math.PI) / 3;
+            const a1 = ((s + 1) * Math.PI) / 3;
             ctx.fillStyle = slices[s];
             ctx.beginPath();
             ctx.moveTo(0, 0);
-            ctx.arc(0, 0, r, (s * Math.PI) / 3, ((s + 1) * Math.PI) / 3);
+            ctx.arc(0, 0, r + 1, a0, a1);
             ctx.closePath();
             ctx.fill();
+
+            ctx.strokeStyle = "rgba(15, 23, 42, 0.25)";
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(
+              Math.cos(a0 + 0.18) * r * 0.58,
+              Math.sin(a0 + 0.18) * r * 0.58,
+              Math.cos(a0) * r,
+              Math.sin(a0) * r
+            );
+            ctx.stroke();
           }
-          ctx.strokeStyle = "rgba(15, 23, 42, 0.7)";
+
+          // Mittel-Flicken & Ventil
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.55)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, 3.6, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#64748b";
+          ctx.beginPath();
+          ctx.arc(1.2, 0.5, 1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Feste 3D-Kugel-Schattierung (unten rechts) & Glanz-Sichel (oben links)
+          ctx.fillStyle = "rgba(15, 23, 42, 0.2)";
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0.15, Math.PI * 0.92);
+          ctx.quadraticCurveTo(4, 5, Math.cos(0.15) * r, Math.sin(0.15) * r);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+          ctx.beginPath();
+          ctx.ellipse(-5, -5.5, 4.6, 2.2, -0.7, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.72)";
           ctx.lineWidth = 1.4;
           ctx.beginPath();
           ctx.arc(0, 0, r, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
-          ctx.fill();
           ctx.restore();
         } else if (b === "coast") {
           ctx.fillStyle = "#f8fafc";
@@ -6464,114 +6695,358 @@
 
         if (b === "pool") {
           if (obs.variant === 0) {
-            ctx.strokeStyle = "#f8fafc";
-            ctx.lineWidth = 3;
+            // Bademeister-Hochsitz mit Sprossen, Rückenlehne & Mini-Rettungsring
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 4.4;
+            ctx.lineCap = "round";
             ctx.beginPath();
-            ctx.moveTo(obs.x + 8, obs.y);
+            ctx.moveTo(obs.x + 8, obs.y - 1);
             ctx.lineTo(obs.x + 13, obs.y - 44);
-            ctx.moveTo(obs.x + w - 8, obs.y);
+            ctx.moveTo(obs.x + w - 8, obs.y - 1);
             ctx.lineTo(obs.x + w - 13, obs.y - 44);
-            ctx.moveTo(obs.x + 10, obs.y - 16);
-            ctx.lineTo(obs.x + w - 10, obs.y - 16);
-            ctx.moveTo(obs.x + 12, obs.y - 30);
-            ctx.lineTo(obs.x + w - 12, obs.y - 30);
             ctx.stroke();
 
-            ctx.strokeStyle = "rgba(10, 15, 28, 0.68)";
-            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = "#f8fafc";
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 8, obs.y - 1);
+            ctx.lineTo(obs.x + 13, obs.y - 44);
+            ctx.moveTo(obs.x + w - 8, obs.y - 1);
+            ctx.lineTo(obs.x + w - 13, obs.y - 44);
+            // Trittstufen & Fußbrett
+            ctx.moveTo(obs.x + 10, obs.y - 12);
+            ctx.lineTo(obs.x + w - 10, obs.y - 12);
+            ctx.moveTo(obs.x + 11.2, obs.y - 23);
+            ctx.lineTo(obs.x + w - 11.2, obs.y - 23);
+            ctx.moveTo(obs.x + 12.2, obs.y - 34);
+            ctx.lineTo(obs.x + w - 12.2, obs.y - 34);
+            ctx.stroke();
+
+            // Roter Hochsitz mit geschwungener Rückenlehne & Armlehne
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.25;
+            ctx.fillStyle = "#dc2626";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 9, obs.y - 47, w - 18, 6.5, 2.5);
+            ctx.fill(); ctx.stroke();
+
             ctx.fillStyle = "#ef4444";
             ctx.beginPath();
-            ctx.roundRect(obs.x + 7, obs.y - 54, w - 14, 14, 3);
+            ctx.roundRect(obs.x + 21, obs.y - 63, 11, 17, [4, 4, 2, 2]);
             ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#f8fafc";
-            ctx.fillRect(cx - 5, obs.y - 62, 10, 8);
-          } else if (obs.variant === 1) {
-            ctx.strokeStyle = "#cbd5e1";
-            ctx.lineWidth = 3.2;
+
+            // Weißes Rettungs-Kreuz auf der Rückenlehne
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(obs.x + 25.3, obs.y - 59, 2.4, 8);
+            ctx.fillRect(obs.x + 22.5, obs.y - 56.2, 8, 2.4);
+
+            // Armlehne
+            ctx.strokeStyle = "#f8fafc";
+            ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(cx, obs.y);
-            ctx.lineTo(cx, obs.y - 56);
+            ctx.moveTo(obs.x + 11, obs.y - 47);
+            ctx.lineTo(obs.x + 11, obs.y - 53);
+            ctx.lineTo(obs.x + 21, obs.y - 53);
             ctx.stroke();
 
+            // Seitlich aufgehängter Mini-Rettungsring
+            const rx = obs.x + 9.5;
+            const ry = obs.y - 33;
+            ctx.fillStyle = "#f8fafc";
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(rx, ry, 6.2, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = "#ef4444";
+            ctx.lineWidth = 2.4;
+            [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5].forEach((a) => {
+              ctx.beginPath();
+              ctx.arc(rx, ry, 4.6, a - 0.25, a + 0.25);
+              ctx.stroke();
+            });
+            ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+            ctx.beginPath();
+            ctx.arc(rx, ry, 2.4, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (obs.variant === 1) {
+            // Freibad-Sonnenschirm mit Sockel, Streifen-Segmenten & gewellter Kante
             ctx.fillStyle = "#475569";
-            ctx.fillRect(cx - 10, obs.y - 6, 20, 6);
+            ctx.beginPath();
+            ctx.roundRect(cx - 11, obs.y - 6, 22, 6, [3, 3, 1, 1]);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillRect(cx - 3, obs.y - 10, 6, 4);
 
+            // Schirmstange mit Holz-/Alu-Look
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 4.6;
+            ctx.beginPath();
+            ctx.moveTo(cx, obs.y - 6);
+            ctx.lineTo(cx, obs.y - 60);
+            ctx.stroke();
+            ctx.strokeStyle = "#e2e8f0";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(cx, obs.y - 6);
+            ctx.lineTo(cx, obs.y - 60);
+            ctx.stroke();
+
+            // Innenschatten unter dem Schirm
+            ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
+            ctx.beginPath();
+            ctx.ellipse(cx, obs.y - 45.5, 19.5, 4.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Schirmdach (Streifen-Segmente)
+            const topY = obs.y - 64;
+            const rimY = obs.y - 46;
             ctx.fillStyle = "#0284c7";
             ctx.beginPath();
-            ctx.arc(cx, obs.y - 46, 20, Math.PI, 0);
-            ctx.closePath();
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#f8fafc";
-            ctx.beginPath();
-            ctx.moveTo(cx, obs.y - 66);
-            ctx.lineTo(cx - 8, obs.y - 46);
-            ctx.lineTo(cx + 8, obs.y - 46);
+            ctx.arc(cx, rimY, 20.5, Math.PI, 0);
             ctx.closePath();
             ctx.fill();
-          } else if (obs.variant === 2) {
-            ctx.strokeStyle = "#e2e8f0";
-            ctx.lineWidth = 4;
+
+            // Weiße Mittel- & Seiten-Keile
+            ctx.fillStyle = "#f8fafc";
             ctx.beginPath();
-            ctx.moveTo(cx + 4, obs.y);
-            ctx.lineTo(cx + 4, obs.y - 56);
-            ctx.quadraticCurveTo(cx + 4, obs.y - 63, cx - 8, obs.y - 60);
+            ctx.moveTo(cx, topY - 1.5);
+            ctx.lineTo(cx - 7.5, rimY);
+            ctx.lineTo(cx + 7.5, rimY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Dunkelblaue Akzent-Rippen
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.65)";
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.arc(cx, rimY, 20.5, Math.PI, 0);
             ctx.stroke();
 
-            ctx.fillStyle = "#38bdf8";
-            for (let d = 0; d < 4; d++) {
-              const dropY = ((now * 0.06 + d * 12) % 44);
-              ctx.fillRect(cx - 10 + (d % 2) * 4, obs.y - 54 + dropY, 1.8, 5);
-            }
-          } else if (obs.variant === 3) {
-            // 3-Meter-Sprungturm
-            ctx.fillStyle = "#e2e8f0";
-            ctx.fillRect(obs.x + 22, obs.y - 60, 12, 60);
-            ctx.strokeRect(obs.x + 22, obs.y - 60, 12, 60);
-
-            ctx.strokeStyle = "#94a3b8";
-            ctx.lineWidth = 2;
-            for (let ry = 12; ry <= 48; ry += 12) {
+            // Gewellte Volant-Kante unten
+            ctx.fillStyle = "#0369a1";
+            for (let s = -2; s <= 1; s++) {
               ctx.beginPath();
-              ctx.moveTo(obs.x + 24, obs.y - ry);
-              ctx.lineTo(obs.x + 32, obs.y - ry);
+              ctx.arc(cx + s * 10 + 5, rimY, 5, 0, Math.PI);
+              ctx.fill(); ctx.stroke();
+            }
+
+            // Schirm-Spitze oben
+            ctx.fillStyle = "#cbd5e1";
+            ctx.beginPath();
+            ctx.arc(cx, topY - 2, 2.2, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+          } else if (obs.variant === 2) {
+            // Pooldusche (Referenz-Look mit feinem Bodenrost, Druckknopf & Duschkopf)
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath();
+            ctx.roundRect(cx - 10, obs.y - 3, 24, 3, 1.5);
+            ctx.fill(); ctx.stroke();
+
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 6;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(cx + 5, obs.y - 2);
+            ctx.lineTo(cx + 5, obs.y - 55);
+            ctx.quadraticCurveTo(cx + 5, obs.y - 63, cx - 7, obs.y - 60);
+            ctx.stroke();
+
+            ctx.strokeStyle = "#e2e8f0";
+            ctx.lineWidth = 3.6;
+            ctx.beginPath();
+            ctx.moveTo(cx + 5, obs.y - 2);
+            ctx.lineTo(cx + 5, obs.y - 55);
+            ctx.quadraticCurveTo(cx + 5, obs.y - 63, cx - 7, obs.y - 60);
+            ctx.stroke();
+
+            // Druckknopf-Armatur
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillRect(cx + 0.5, obs.y - 31, 4, 3.2);
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(cx + 0.5, obs.y - 29.4, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Verchromter Duschkopf-Teller
+            ctx.fillStyle = "#cbd5e1";
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.ellipse(cx - 8.5, obs.y - 58.5, 4.8, 2.2, 0.25, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            // Fallende Wasserstrahlen + leichte Spritz-Pfütze
+            ctx.fillStyle = "#38bdf8";
+            for (let d = 0; d < 6; d++) {
+              const dropY = ((now * 0.068 + d * 9.5) % 48);
+              const spread = (d % 3 - 1) * (2.2 + dropY * 0.06);
+              ctx.fillRect(cx - 9 + spread, obs.y - 55 + dropY, 1.7, 5.2);
+            }
+            ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+            ctx.beginPath();
+            ctx.ellipse(cx - 8, obs.y - 1, 7, 1.8, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (obs.variant === 3) {
+            // 3-Meter-Sprungturm (Betonpfeiler, Leiter, Geländer, Sprungbrett & Verstell-Walze)
+            // Konischer Beton-Turmpfeiler mit Schattenseite
+            ctx.fillStyle = "#e2e8f0";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 21, obs.y);
+            ctx.lineTo(obs.x + 24, obs.y - 50);
+            ctx.lineTo(obs.x + 36, obs.y - 50);
+            ctx.lineTo(obs.x + 39, obs.y);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#94a3b8";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 32, obs.y - 50);
+            ctx.lineTo(obs.x + 36, obs.y - 50);
+            ctx.lineTo(obs.x + 39, obs.y);
+            ctx.lineTo(obs.x + 34, obs.y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Edelstahl-Leiter rechts am Turm + geschwungener Handlauf
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 38, obs.y - 2);
+            ctx.lineTo(obs.x + 38, obs.y - 58);
+            ctx.quadraticCurveTo(obs.x + 38, obs.y - 63, obs.x + 33, obs.y - 63);
+            ctx.stroke();
+
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = 1.6;
+            for (let ry = 9; ry <= 45; ry += 9) {
+              ctx.beginPath();
+              ctx.moveTo(obs.x + 27, obs.y - ry);
+              ctx.lineTo(obs.x + 37.5, obs.y - ry);
               ctx.stroke();
             }
 
-            ctx.strokeStyle = "rgba(10, 15, 28, 0.68)";
-            ctx.lineWidth = 1.3;
-            ctx.fillStyle = "#0284c7";
-            ctx.beginPath();
-            ctx.roundRect(obs.x + 3, obs.y - 62, 34, 7, 2);
-            ctx.fill(); ctx.stroke();
-          } else {
-            // Schwimm-Trainingsuhr (Pace-Clock)
-            ctx.fillStyle = "#475569";
-            ctx.fillRect(cx - 3, obs.y - 30, 6, 30);
-            ctx.fillRect(cx - 12, obs.y - 4, 24, 4);
-
-            ctx.fillStyle = "#f8fafc";
-            ctx.beginPath();
-            ctx.roundRect(obs.x + 4, obs.y - 63, w - 8, 34, 5);
-            ctx.fill(); ctx.stroke();
-
-            const clockY = obs.y - 46;
-            ctx.strokeStyle = "#cbd5e1";
+            // Plattform-Geländer oben
+            ctx.strokeStyle = "#f8fafc";
             ctx.lineWidth = 1.6;
             ctx.beginPath();
-            ctx.arc(cx, clockY, 12, 0, Math.PI * 2);
+            ctx.moveTo(obs.x + 19, obs.y - 51);
+            ctx.lineTo(obs.x + 19, obs.y - 62);
+            ctx.lineTo(obs.x + 36, obs.y - 62);
+            ctx.lineTo(obs.x + 36, obs.y - 51);
+            ctx.moveTo(obs.x + 19, obs.y - 57);
+            ctx.lineTo(obs.x + 36, obs.y - 57);
             ctx.stroke();
 
+            // Gelb-schwarzes Fulcrum-Verstellrad (Auflage-Walze unterm Brett)
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.1;
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.arc(obs.x + 21, obs.y - 47.5, 3.6, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath();
+            ctx.arc(obs.x + 21, obs.y - 47.5, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Federndes Sprungbrett (weiß-blau mit dunkler Anti-Rutsch-Kante)
+            ctx.fillStyle = "#0284c7";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 1, obs.y - 54, 36, 5.2, [2, 2, 1.5, 1.5]);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#e0f2fe";
+            ctx.fillRect(obs.x + 2, obs.y - 53.5, 34, 1.8);
+          } else {
+            // Klassische Schwimmhallen-Trainingsuhr (4-Zeiger-Pace-Clock auf Rollständer)
+            // Stabiler T-Ständer mit 2 kleinen Rollen
+            ctx.fillStyle = "#475569";
+            ctx.fillRect(cx - 2.5, obs.y - 26, 5, 21);
+            ctx.strokeRect(cx - 2.5, obs.y - 26, 5, 21);
+            ctx.beginPath();
+            ctx.roundRect(cx - 14, obs.y - 6.5, 28, 3.8, 1.8);
+            ctx.fill(); ctx.stroke();
+
+            [cx - 10, cx + 10].forEach((wx) => {
+              ctx.fillStyle = "#0f172a";
+              ctx.beginPath();
+              ctx.arc(wx, obs.y - 2.4, 2.4, 0, Math.PI * 2);
+              ctx.fill();
+            });
+
+            // Kleiner Tragegriff oben auf dem Gehäuse
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 6, obs.y - 60);
+            ctx.lineTo(cx - 5, obs.y - 63.5);
+            ctx.lineTo(cx + 5, obs.y - 63.5);
+            ctx.lineTo(cx + 6, obs.y - 60);
+            ctx.stroke();
+
+            // Satt-blaues Pace-Clock-Gehäuse
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.78)";
+            ctx.lineWidth = 1.4;
+            ctx.fillStyle = "#0284c7";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 3.5, obs.y - 60.5, w - 7, 35, 6);
+            ctx.fill(); ctx.stroke();
+
+            // Helle Gehäuse-Innenkante
+            ctx.strokeStyle = "#7dd3fc";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 5.2, obs.y - 58.8, w - 10.4, 31.6, 4.5);
+            ctx.stroke();
+
+            // Großes weißes Zifferblatt
+            const clockY = obs.y - 43;
+            const cr = 13.4;
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(cx, clockY, cr, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            // 12 Strich-Markierungen (12/3/6/9 in Rot betont)
+            for (let t = 0; t < 12; t++) {
+              const a = (t * Math.PI) / 6;
+              const isMajor = t % 3 === 0;
+              ctx.strokeStyle = isMajor ? "#dc2626" : "#64748b";
+              ctx.lineWidth = isMajor ? 1.8 : 1;
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(a) * (cr - (isMajor ? 3.8 : 2.4)), clockY + Math.sin(a) * (cr - (isMajor ? 3.8 : 2.4)));
+              ctx.lineTo(cx + Math.cos(a) * (cr - 0.8), clockY + Math.sin(a) * (cr - 0.8));
+              ctx.stroke();
+            }
+
+            // Die 4 legendären bunten Synchron-Zeiger
             const handAngle = now * 0.004 + seed;
-            const handCols = ["#ef4444", "#0284c7", "#22c55e", "#f59e0b"];
+            const handCols = ["#ef4444", "#0284c7", "#16a34a", "#f59e0b"];
+            ctx.lineCap = "round";
             handCols.forEach((col, i) => {
               const a = handAngle + i * (Math.PI / 2);
               ctx.strokeStyle = col;
               ctx.lineWidth = 2;
               ctx.beginPath();
               ctx.moveTo(cx, clockY);
-              ctx.lineTo(cx + Math.cos(a) * 10, clockY + Math.sin(a) * 10);
+              ctx.lineTo(cx + Math.cos(a) * 10.2, clockY + Math.sin(a) * 10.2);
               ctx.stroke();
             });
+
+            // Schwarze Zeiger-Nabe & feiner Glasreflex
+            ctx.fillStyle = "#0f172a";
+            ctx.beginPath();
+            ctx.arc(cx, clockY, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "rgba(186, 230, 253, 0.25)";
+            ctx.beginPath();
+            ctx.arc(cx, clockY, cr - 1, Math.PI * 1.05, Math.PI * 1.75);
+            ctx.closePath();
+            ctx.fill();
           }
         } else if (b === "coast") {
           if (obs.variant === 0) {
