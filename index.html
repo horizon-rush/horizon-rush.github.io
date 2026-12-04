@@ -4,20 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="google-site-verification" content="YlKI4FssjU6jEQDyOzNbdwcIOhv516qFAF1RUyDOV6I" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://zaemooqoutyugaamifoa.supabase.co wss://zaemooqoutyugaamifoa.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests;" />  
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://zaemooqoutyugaamifoa.supabase.co wss://zaemooqoutyugaamifoa.supabase.co; worker-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests;" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#16243a" />
-  <meta name="apple-mobile-web-app-title" content="HORIZON" />
   <meta name="description" content="HORIZON von LP SWIM: Online & offline spielbar. Sammle Münzen, stürme die Bestenliste und spare während Aktionen spielend bares Geld." />
-  <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="img/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png" />
-  <link rel="apple-touch-startup-image" href="img/splash.png" />
   <link rel="preload" as="image" href="img/apple-touch-icon.png" />
   <title>HORIZON | LP SWIM</title>
   <link rel="stylesheet" href="style.css" />
@@ -49,7 +43,7 @@
       <p>Drehe dein Handy zur Seite, um <strong>HORIZON</strong> in voller Pracht zu spielen.</p>
       <div class="rotate-tips">
         <span>💡 Dreht sich nichts? Deaktiviere kurz die <strong>Ausrichtungssperre</strong> in den Schnelleinstellungen.</span>
-        <span id="ios-pwa-tip" class="is-hidden">✨ <strong>Option 1:</strong> Links neben der Suchleiste auf <strong>≡</strong> → <strong>Symbolleiste ausblenden</strong>. <strong>Option 2:</strong> Über <strong>Teilen (↑) → Zum Home-Bildschirm</strong> als App speichern.</span>      
+        <span id="ios-pwa-tip" class="is-hidden">✨ <strong>Safari-Vollbild:</strong> Links neben der Suchleiste auf <strong>≡</strong> → <strong>Symbolleiste ausblenden</strong>. Über <strong>Teilen (↑) → Zum Home-Bildschirm</strong> legst du dir eine Offline-Verknüpfung ab.</span>      
       </div>
       <button id="rotate-back-btn" type="button" class="btn btn-secondary rotate-back-btn">Zurück zum Menü</button>
     </div>
@@ -65,8 +59,8 @@
       <div id="ready-ios-guide" class="ready-ios-box is-hidden">
         <div id="ready-ios-status" class="ready-ios-status">Mehr Platz im Querformat</div>
         <div class="ready-ios-steps">
-          <span><strong>Option 1 – Leiste ausblenden:</strong> Links neben der Adresse auf <strong>≡</strong> tippen → <strong>Symbolleiste ausblenden</strong>.</span>
-          <span><strong>Option 2 – Als App hinzufügen:</strong> Oben rechts auf <strong>Teilen (↑)</strong> → <strong>Zum Home-Bildschirm</strong> (auch offline spielbar).</span>
+          <span><strong>Leiste ausblenden:</strong> Links neben der Adresse auf <strong>≡</strong> tippen → <strong>Symbolleiste ausblenden</strong>.</span>
+          <span><strong>Schnellstart (auch offline):</strong> Über <strong>Teilen (↑)</strong> → <strong>Zum Home-Bildschirm</strong> als Verknüpfung ablegen.</span>
         </div>
       </div>
 
@@ -524,12 +518,12 @@
             <p class="rule-text">Kurz tippen / Leertaste = <strong>flacher Sprung</strong> · Gedrückt halten = <strong>hoher Sprung</strong> · Flug-Hindernisse (Wasserbälle, Möwen, Drohnen, Kometen) = am Boden bleiben und drunter durchlaufen.</p>
           </div>
           <div class="setting-row column rules-box">
-            <div class="setting-title">500 m-Etappen &amp; Sparschwein</div>
-            <p class="rule-text">Jede gesammelte Münze entspricht <strong>1 Cent (0,01 €)</strong>. Erst beim Erreichen einer 500 m-Marke sind die Cents der laufenden Etappe gesichert. Jeder Lauf beginnt bei 0,00 € – dein stärkster Online-Einzellauf zählt.</p>
+            <div class="setting-title">500 m-Etappen, Gebietsbonus &amp; Sparschwein</div>
+            <p class="rule-text">Jede gesammelte Münze entspricht <strong>1 Cent (0,01 €)</strong> und wird alle 500 m gesichert. Zusätzlich gibt es für jedes abgeschlossene Gebiet einen sofort gesicherten <strong>Gebietsbonus</strong> (0,20 € → 0,40 € → 0,60 € → 0,80 € → 1,00 € = <strong>3,00 €</strong> bis zum Horizont). Jeder Lauf startet bei 0,00 € – dein stärkster Online-Einzellauf zählt.</p>
           </div>
           <div class="setting-row column rules-box">
             <div class="setting-title">Die 4 Fähigkeiten</div>
-            <p class="rule-text">⚡ <strong>Wellen- / Raumgleiter</strong> (immun &amp; zerstört Hindernisse) · 🧲 <strong>Strömungs-Sog</strong> (zieht Cents an) · 🛟 <strong>Rettungsring</strong> (schützt vor 1 Treffer) · 🫧 <strong>2×-Blase</strong> (ab 7.000 m, verdoppelt jede Münze auf 2 Cent).</p>
+            <p class="rule-text">⚡ <strong>Wellen- / Raumgleiter</strong> (immun &amp; zerstört Hindernisse) · 🧲 <strong>Strömungs-Sog</strong> (zieht Cents an) · 🛟 <strong>Rettungsring</strong> (schützt vor 1 Treffer) · 🫧 <strong>2×-Blase</strong> (ab 5.000 m, verdoppelt jede Münze auf 2 Cent).</p>
           </div>
           <div class="setting-row column rules-box">
             <div class="setting-title">Bestenlisten &amp; Offline-Modus</div>
