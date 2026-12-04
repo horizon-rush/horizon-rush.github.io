@@ -79,7 +79,7 @@
     <button id="exit-spectate-btn" type="button" class="spectate-exit-btn">Beenden</button>
   </div>
 
-  <!-- Obere Leiste: Admin (versteckt), Depot (€) & Schnellzugriff -->
+  <!-- Obere Leiste: Admin (versteckt), Sparschwein (€) & Schnellzugriff -->
   <div class="top-bar">
     <button id="open-admin-top" type="button" class="icon-btn icon-btn-admin is-hidden" aria-label="Admin-Steuerpult" title="Admin-Steuerpult">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -87,7 +87,7 @@
       </svg>
     </button>
 
-    <button id="piggy-pill" type="button" class="piggy-pill" aria-label="Depot öffnen" title="Depot">
+    <button id="piggy-pill" type="button" class="piggy-pill" aria-label="Sparschwein öffnen" title="Sparschwein">
       <span class="piggy-icon" aria-hidden="true">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"></path>
@@ -168,7 +168,7 @@
         <div class="actions">
           <button id="start-btn" type="button" class="btn btn-primary">SPIELEN</button>
           <div class="btn-row">
-            <button id="open-reward-start" type="button" class="btn btn-secondary">Depot</button>
+            <button id="open-reward-start" type="button" class="btn btn-secondary">Sparschwein</button>
             <button id="open-lb-start" type="button" class="btn btn-secondary">Rangliste</button>
           </div>
         </div>
@@ -232,20 +232,20 @@
           <button id="restart-btn" type="button" class="btn btn-primary">NOCHMAL SPIELEN</button>
           <div class="btn-row">
             <button id="share-challenge-btn" type="button" class="btn btn-accent">Herausfordern</button>
-            <button id="open-reward-go" type="button" class="btn btn-secondary">Depot</button>
+            <button id="open-reward-go" type="button" class="btn btn-secondary">Sparschwein</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Depot & LP-SWIM Rabatt (Calendly-Flow + geheime Kontroll-ID) -->
+  <!-- Modal: Sparschwein & LP-SWIM Rabatt (Calendly-Flow + geheime Kontroll-ID) -->
   <div id="reward-modal" class="overlay modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="reward-modal-title">
     <div class="panel modal-panel modal-narrow">
       <div class="modal-header">
         <div>
-          <h3 id="reward-modal-title">Depot</h3>
-          <p class="modal-sub">Jeder Lauf startet bei 0,00 €. Dein stärkstes gesichertes Ergebnis bleibt als Depot erhalten.</p>
+          <h3 id="reward-modal-title">Sparschwein</h3>
+          <p class="modal-sub">Jeder Lauf startet bei 0,00 € – reguläre Läufe zählen nicht für Aktionen. Während einer Aktion zählt ausschließlich dein Aktions-Bestwert.</p>
         </div>
         <button id="close-reward" type="button" class="close-btn" aria-label="Schließen">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -576,7 +576,7 @@
 
           <div class="admin-field">
             <label for="admin-action-text" class="admin-label">AKTIONSTEXT &amp; CALENDLY-HINWEIS</label>
-            <textarea id="admin-action-text" class="text-area" maxlength="400" placeholder="Frei wählbarer Text für das Depot-Modal..."></textarea>
+            <textarea id="admin-action-text" class="text-area" maxlength="400" placeholder="Frei wählbarer Text für das Sparschwein-Modal..."></textarea>
           </div>
 
           <div class="admin-field">
