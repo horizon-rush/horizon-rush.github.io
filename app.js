@@ -2403,6 +2403,9 @@
   // ==========================================
   let width = 0;
   let height = 0;
+  let viewWidth = 0;
+  let viewHeight = 0;
+  let worldScale = 1;
   let dpr = 1;
   let groundY = 0;
   let isPortraitBlocked = false;
@@ -2622,14 +2625,18 @@
     readSafeInsets();
 
     dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    width = vw;
-    height = vh;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    viewWidth = vw;
+    viewHeight = vh;
+    worldScale = vw < 1120 ? Math.max(0.76, vw / 1120) : 1;
+    width = Math.ceil(vw / worldScale);
+    height = Math.ceil(vh / worldScale);
+    canvas.width = Math.round(viewWidth * dpr);
+    canvas.height = Math.round(viewHeight * dpr);
+    ctx.setTransform(dpr * worldScale, 0, 0, dpr * worldScale, 0, 0);
 
     groundY = Math.round(height * 0.78);
-    player.x = Math.max(76 + safeInsets.left, Math.min(195 + safeInsets.left, width * 0.16));
+    const leftSafeWorld = safeInsets.left / worldScale;
+    player.x = Math.max(76 + leftSafeWorld, Math.min(195 + leftSafeWorld, width * 0.16));
 
     if (player.grounded || gameState === STATE.START) {
       player.y = groundY;
@@ -6858,7 +6865,7 @@
     const milestoneProgress = (meters % STAGE_STEP_METERS) / STAGE_STEP_METERS;
 
     const leftHudRight = leftPad + 165;
-    let rightSafeEdge = width - Math.max(20, safeInsets.right + 16);
+    let rightSafeEdge = viewWidth - Math.max(20, safeInsets.right + 16);
     if (topBarEl) {
       const rect = topBarEl.getBoundingClientRect();
       if (rect && rect.width > 0) {
@@ -6867,7 +6874,7 @@
     }
 
     const freeWidth = Math.max(110, rightSafeEdge - leftHudRight);
-    const centerX = freeWidth >= 140 ? leftHudRight + freeWidth * 0.5 : width * 0.5;
+    const centerX = freeWidth >= 140 ? leftHudRight + freeWidth * 0.5 : viewWidth * 0.5;
     const barW = Math.min(220, Math.max(96, freeWidth - 16));
     const barX = centerX - barW * 0.5;
     const barY = topSafe + 8;
@@ -6984,6 +6991,7 @@
   function render() {
     const env = getEnvironment(meters);
 
+    ctx.setTransform(dpr * worldScale, 0, 0, dpr * worldScale, 0, 0);
     ctx.save();
     if (shakeTime > 0) {
       const dx = (Math.random() - 0.5) * shakeStrength;
@@ -7165,8 +7173,9 @@
     }
     ctx.globalAlpha = 1;
 
-    drawHUD(env);
     ctx.restore();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawHUD(env);
   }
 
   // ==========================================
