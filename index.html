@@ -78,7 +78,7 @@
     <button id="exit-spectate-btn" type="button" class="spectate-exit-btn">Beenden</button>
   </div>
 
-  <!-- Obere Leiste: Admin (versteckt), Sparschwein (€) & Schnellzugriff -->
+  <!-- Obere Leiste: Admin (versteckt), Bestmarke (€) & Schnellzugriff -->
   <div class="top-bar">
     <button id="open-admin-top" type="button" class="icon-btn icon-btn-admin is-hidden" aria-label="Admin-Steuerpult" title="Admin-Steuerpult">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -86,7 +86,7 @@
       </svg>
     </button>
 
-    <button id="piggy-pill" type="button" class="piggy-pill" aria-label="Sparschwein und LP-SWIM Aktionen öffnen" title="Sparschwein &amp; LP-SWIM Rabatt">
+    <button id="piggy-pill" type="button" class="piggy-pill" aria-label="Bestmarke öffnen" title="Bestmarke">
       <span class="piggy-icon" aria-hidden="true">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"></path>
@@ -167,7 +167,7 @@
         <div class="actions">
           <button id="start-btn" type="button" class="btn btn-primary">SPIELEN</button>
           <div class="btn-row">
-            <button id="open-reward-start" type="button" class="btn btn-secondary">Sparschwein</button>
+            <button id="open-reward-start" type="button" class="btn btn-secondary">Bestmarke</button>
             <button id="open-lb-start" type="button" class="btn btn-secondary">Rangliste</button>
           </div>
         </div>
@@ -231,20 +231,20 @@
           <button id="restart-btn" type="button" class="btn btn-primary">NOCHMAL SPIELEN</button>
           <div class="btn-row">
             <button id="share-challenge-btn" type="button" class="btn btn-accent">Herausfordern</button>
-            <button id="open-reward-go" type="button" class="btn btn-secondary">Sparschwein</button>
+            <button id="open-reward-go" type="button" class="btn btn-secondary">Bestmarke</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Sparschwein & LP-SWIM Rabatt (Calendly-Flow + geheime Kontroll-ID) -->
+  <!-- Modal: Bestmarke & LP-SWIM Rabatt (Calendly-Flow + geheime Kontroll-ID) -->
   <div id="reward-modal" class="overlay modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="reward-modal-title">
     <div class="panel modal-panel modal-narrow">
       <div class="modal-header">
         <div>
-          <h3 id="reward-modal-title">SPARSCHWEIN &amp; LP SWIM</h3>
-          <p class="modal-sub">Jeder Lauf startet bei 0,00 €. Dein stärkstes gesichertes Einzelergebnis zählt – ungedeckelt.</p>
+          <h3 id="reward-modal-title">Bestmarke</h3>
+          <p class="modal-sub">Jeder Lauf startet bei 0,00 € und zeigt hier deinen persönlichen Bestwert – er wird nicht in künftige Aktionen übertragen.</p>
         </div>
         <button id="close-reward" type="button" class="close-btn" aria-label="Schließen">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -257,9 +257,9 @@
       <div class="modal-scroll">
         <div class="reward-hero">
           <div>
-            <div class="reward-eyebrow">DEIN BEST-RUN SPARSCHWEIN</div>
+            <div class="reward-eyebrow">PERSÖNLICHER BESTWERT (KEIN AKTIONSGUTHABEN)</div>
             <div class="reward-amount" id="reward-amount">0,00 €</div>
-            <div class="reward-meta" id="reward-meta">Dein bester Einzellauf: 0 m · Ungedeckelt</div>
+            <div class="reward-meta" id="reward-meta">Bester Lauf: 0 m · Zählt nicht für Aktionen</div>
           </div>
           <div class="reward-badge-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -272,15 +272,15 @@
 
         <div id="campaign-card" class="campaign-card is-hidden">
           <div class="campaign-head">
-            <span class="campaign-title" id="campaign-title">LP-SWIM Aktions-Challenge</span>
-            <span class="campaign-pill" id="campaign-pill">10 % RABATT</span>
+            <span class="campaign-title" id="campaign-title">RABATTAKTION</span>
+            <span class="campaign-pill" id="campaign-pill">20%</span>
           </div>
           <p class="campaign-desc" id="campaign-desc"></p>
           <progress id="campaign-progress" class="campaign-progress" value="0" max="10000"></progress>
         </div>
 
         <div id="calendly-box" class="calendly-box is-hidden">
-          <div class="calendly-title">EINLÖSEN BEI DEINER CALENDLY-BUCHUNG</div>
+          <div class="calendly-title">Trainerstunde buchen</div>
           <p class="calendly-text" id="calendly-action-text"></p>
           <div class="calendly-id-row">
             <span id="calendly-id-code" class="calendly-id-code">---</span>
@@ -289,7 +289,7 @@
         </div>
 
         <div id="reward-inactive-box" class="reward-inactive-box is-hidden">
-          Aktuell läuft <strong>kein Aktionszeitraum</strong>. Dein Sparschwein speichert weiterhin deinen stärksten Einzellauf – sobald die nächste LP-SWIM Aktion startet, erscheint hier automatisch der Hinweis zur Einlösung über Calendly.
+          Aktuell läuft <strong>keine Aktion</strong>. Startet eine Aktion, zählt allein dein Lauf im Aktionszeitraum – erfasst in einer eigenen Aktions-Rangliste mit deiner persönlichen Kontroll-ID. Diese gibst du bei der Buchung der nächsten Trainerstunde unter „Sonstiges“ an; der erspielte Betrag wird im Nachgang verrechnet.
         </div>
       </div>
 
@@ -502,9 +502,9 @@
             <div class="setting-title">Regeln &amp; Steuerung</div>
             <ul class="rules-list">
               <li><strong>Steuerung:</strong> Kurz tippen / Leertaste = flacher Sprung · Gedrückt halten = hoher Sprung · Flug-Hindernisse (Wasserbälle, Möwen, Drohnen, Kometen) = am Boden bleiben und drunter durchlaufen.</li>
-              <li><strong>500 m-Etappen &amp; Sparschwein:</strong> Jede gesammelte Münze entspricht <strong>1 Cent (0,01 €)</strong>. Erst beim Erreichen einer 500 m-Marke sind die Cents der laufenden Etappe gesichert. Jeder Lauf beginnt bei 0,00 € – dein stärkster Online-Einzellauf überschreibt deinen bisherigen Bestwert (ungedeckelt).</li>
+              <li><strong>500 m-Etappen</strong> Jede gesammelte Münze entspricht <strong>1 Cent (0,01 €)</strong>. Erst beim Erreichen einer 500 m-Marke sind die Cents der laufenden Etappe gesichert. Jeder Lauf beginnt bei 0,00 € – dein stärkster Online-Einzellauf überschreibt deinen bisherigen Bestwert.</li>
               <li><strong>Die 4 Fähigkeiten:</strong> ⚡ Wellen-Gleiter / Raumgleiter (immun &amp; zerstört Hindernisse) · 🧲 Strömungs-Sog (zieht Cents an) · 🛟 Rettungsring (schützt vor 1 Treffer) · 🫧 <strong>2×-Blase</strong> (erscheint ab 7.000 m und verdoppelt jede Münze auf 2 Cent).</li>
-              <li><strong>Bestenlisten &amp; Offline-Modus:</strong> Die allgemeine Bestenliste läuft dauerhaft; während einer LP-SWIM Aktion erscheint zusätzlich die separate Aktions-Bestenliste. Jeder Spieler steht pro Liste nur einmal (bei Namensänderung wird der Name direkt überschrieben). Offline-Läufe zählen ausschließlich für deine eigene Statistik.</li>
+              <li><strong>Bestenlisten &amp; Offline-Modus:</strong> Die allgemeine Bestenliste läuft dauerhaft; während einer Aktion erscheint zusätzlich die separate Aktions-Bestenliste. Jeder Spieler steht pro Liste nur einmal (bei Namensänderung wird der Name direkt überschrieben). Offline-Läufe zählen ausschließlich für deine eigene Statistik und werden nicht berücksichtigt.</li>
             </ul>
           </div>
         </div>
@@ -558,8 +558,8 @@
           </label>
 
           <div class="admin-field">
-            <label for="admin-campaign-title" class="admin-label">AKTIONSTITEL</label>
-            <input id="admin-campaign-title" class="text-input" type="text" maxlength="60" placeholder="LP-SWIM Aktions-Challenge" />
+            <label for="admin-campaign-title" class="admin-label">RABATTAKTION</label>
+            <input id="admin-campaign-title" class="text-input" type="text" maxlength="60" placeholder="LP-SWIM-Challenge" />
           </div>
 
           <div class="admin-grid-2">
@@ -575,7 +575,7 @@
 
           <div class="admin-field">
             <label for="admin-action-text" class="admin-label">AKTIONSTEXT &amp; CALENDLY-HINWEIS</label>
-            <textarea id="admin-action-text" class="text-area" maxlength="400" placeholder="Frei wählbarer Text für das Sparschwein-Modal..."></textarea>
+            <textarea id="admin-action-text" class="text-area" maxlength="400" placeholder="Frei wählbarer Text für das Bestmarke-Modal..."></textarea>
           </div>
 
           <div class="admin-field">
