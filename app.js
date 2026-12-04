@@ -4418,9 +4418,8 @@
     }
 
     if (type === "small") {
-      const smallCount = env.biomeId === "pool" || env.biomeId === "coast" || env.biomeId === "harbor"
-        ? 4
-        : env.biomeId === "mountains" ? 3 : 2;
+      const SMALL_COUNTS = { pool: 5, coast: 5, harbor: 5, mountains: 4, stratosphere: 2, space: 3 };
+      const smallCount = SMALL_COUNTS[env.biomeId] || 2;
       let styleIdx = Math.floor(Math.random() * smallCount);
       if (styleIdx === lastSmallStyle) styleIdx = (styleIdx + 1) % smallCount;
       lastSmallStyle = styleIdx;
@@ -4437,7 +4436,8 @@
       return 0;
     }
 
-    const tallCount = env.biomeId === "pool" ? 3 : 2;
+    const TALL_COUNTS = { pool: 5, coast: 4, harbor: 4, mountains: 3, stratosphere: 3, space: 3 };
+    const tallCount = TALL_COUNTS[env.biomeId] || 3;
     let tallIdx = Math.floor(Math.random() * tallCount);
     if (tallIdx === lastTallStyle) tallIdx = (tallIdx + 1) % tallCount;
     lastTallStyle = tallIdx;
@@ -4680,8 +4680,8 @@
     nextSpawnDist -= stepPx;
     if (nextSpawnDist <= 0) {
       const extraRecovery = spawnObstacle(env);
-      const minGap = speed * 0.80 + extraRecovery;
-      const maxGap = speed * 1.24 + extraRecovery;
+      const minGap = speed * 0.72 + extraRecovery;
+      const maxGap = speed * 1.08 + extraRecovery;
       const gap = minGap + Math.random() * (maxGap - minGap);
       nextSpawnDist = gap;
 
@@ -5879,7 +5879,7 @@
             ctx.beginPath();
             ctx.roundRect(obs.x + 4, obs.y - 14, 38, 7, 3.5);
             ctx.fill(); ctx.stroke();
-          } else {
+          } else if (obs.variant === 3) {
             ctx.fillStyle = "#0ea5e9";
             ctx.beginPath();
             ctx.moveTo(obs.x + 7, obs.y);
@@ -5897,6 +5897,29 @@
             ctx.beginPath();
             ctx.roundRect(obs.x + 24, obs.y - 28, 11, 10, 3);
             ctx.fill(); ctx.stroke();
+          } else {
+            // Schwimmleinen-Aufrollwagen
+            ctx.fillStyle = "#e2e8f0";
+            ctx.fillRect(obs.x + 7, obs.y - 22, 4, 18);
+            ctx.fillRect(obs.x + 35, obs.y - 22, 4, 18);
+            ctx.fillRect(obs.x + 6, obs.y - 6, 34, 3);
+
+            ctx.fillStyle = "#0284c7";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 11, obs.y - 28, 24, 18, 6);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillRect(obs.x + 15, obs.y - 27, 4, 16);
+            ctx.fillRect(obs.x + 27, obs.y - 27, 4, 16);
+            ctx.fillStyle = "#ef4444";
+            ctx.fillRect(obs.x + 21, obs.y - 27, 4, 16);
+
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath();
+            ctx.arc(obs.x + 12, obs.y - 3, 3.5, 0, Math.PI * 2);
+            ctx.arc(obs.x + 34, obs.y - 3, 3.5, 0, Math.PI * 2);
+            ctx.fill();
           }
         } else if (b === "coast") {
           if (obs.variant === 0) {
@@ -5964,7 +5987,7 @@
             ctx.beginPath();
             ctx.ellipse(cx, obs.y - 10, 12.5, 7.5, 0, 0, Math.PI * 2);
             ctx.fill(); ctx.stroke();
-          } else {
+          } else if (obs.variant === 3) {
             ctx.fillStyle = "#78350f";
             ctx.beginPath();
             ctx.roundRect(obs.x + 17, obs.y - 30, 12, 30, [4, 4, 1, 1]);
@@ -5988,6 +6011,35 @@
             ctx.beginPath();
             ctx.arc(rx, ry, 5.2, 0, Math.PI * 2);
             ctx.fill();
+          } else {
+            // Treibholz mit Seestern
+            ctx.fillStyle = "#92400e";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 3, obs.y - 16, 40, 15, 7);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#b45309";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 12, obs.y - 15);
+            ctx.lineTo(obs.x + 18, obs.y - 26);
+            ctx.lineTo(obs.x + 24, obs.y - 15);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            const sx = obs.x + 31;
+            const sy = obs.y - 19;
+            ctx.fillStyle = "#fb7185";
+            ctx.beginPath();
+            for (let p = 0; p < 10; p++) {
+              const r = p % 2 === 0 ? 8.5 : 3.6;
+              const a = (p * Math.PI) / 5 - Math.PI / 2;
+              const px = sx + Math.cos(a) * r;
+              const py = sy + Math.sin(a) * r;
+              if (p === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
           }
         } else if (b === "harbor") {
           if (obs.variant === 0) {
@@ -6035,7 +6087,7 @@
             ctx.fillStyle = "#f8fafc";
             ctx.fillRect(cx - 11, obs.y - 18, 22, 4.5);
             ctx.strokeRect(cx - 11, obs.y - 18, 22, 4.5);
-          } else {
+          } else if (obs.variant === 3) {
             const cx = obs.x + 23;
             ctx.fillStyle = "#334155";
             ctx.beginPath();
@@ -6053,6 +6105,42 @@
             ctx.moveTo(cx - 12, obs.y - 9);
             ctx.lineTo(cx + 12, obs.y - 6);
             ctx.stroke();
+          } else {
+            // Baustellen-Steinhaufen mit Warndreieck
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 3, obs.y);
+            ctx.lineTo(obs.x + 9, obs.y - 16);
+            ctx.lineTo(obs.x + 21, obs.y - 21);
+            ctx.lineTo(obs.x + 34, obs.y - 15);
+            ctx.lineTo(obs.x + 43, obs.y);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#94a3b8";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 12, obs.y);
+            ctx.lineTo(obs.x + 18, obs.y - 12);
+            ctx.lineTo(obs.x + 28, obs.y - 10);
+            ctx.lineTo(obs.x + 33, obs.y);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // Gelb-rotes Baustellen-Warndreieck
+            const sx = obs.x + 31;
+            ctx.fillStyle = "#f8fafc";
+            ctx.strokeStyle = "#dc2626";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(sx, obs.y - 31);
+            ctx.lineTo(sx - 9, obs.y - 16);
+            ctx.lineTo(sx + 9, obs.y - 16);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(sx - 1.2, obs.y - 26, 2.4, 5.5);
+            ctx.fillRect(sx - 1.2, obs.y - 19.2, 2.4, 2);
           }
         } else if (b === "mountains") {
           if (obs.variant === 0) {
@@ -6084,7 +6172,7 @@
               ctx.arc(obs.x + dx, obs.y + dy, 3.8, 0, Math.PI * 2);
               ctx.fill();
             });
-          } else {
+          } else if (obs.variant === 2) {
             ctx.fillStyle = "#94a3b8";
             ctx.beginPath();
             ctx.roundRect(obs.x + 10, obs.y - 28, 26, 28, [8, 8, 2, 2]);
@@ -6093,41 +6181,108 @@
             ctx.fillRect(obs.x + 14, obs.y - 20, 18, 4);
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(obs.x + 14, obs.y - 16, 18, 4);
+          } else {
+            // Schneemann
+            const cx = obs.x + 23;
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 10, 10, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 23, 7, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#0284c7";
+            ctx.fillRect(cx - 7, obs.y - 18, 14, 3.5);
+            ctx.fillStyle = "#f97316";
+            ctx.beginPath();
+            ctx.moveTo(cx - 1, obs.y - 23);
+            ctx.lineTo(cx - 9, obs.y - 21.5);
+            ctx.lineTo(cx - 1, obs.y - 20.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(cx - 6, obs.y - 31, 12, 3);
+            ctx.fillRect(cx - 4, obs.y - 34, 8, 4);
           }
         } else if (b === "stratosphere") {
           const cx = obs.x + 23;
-          ctx.fillStyle = "#334155";
-          ctx.beginPath();
-          ctx.roundRect(cx - 10, obs.y - 24, 20, 24, 5);
-          ctx.fill(); ctx.stroke();
-          ctx.fillStyle = blinkOn ? "#2dd4bf" : "#0ea5e9";
-          ctx.beginPath();
-          ctx.arc(cx, obs.y - 15, 5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "#cbd5e1";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(cx, obs.y - 24);
-          ctx.lineTo(cx, obs.y - 31);
-          ctx.stroke();
+          if (obs.variant === 0) {
+            ctx.fillStyle = "#334155";
+            ctx.beginPath();
+            ctx.roundRect(cx - 10, obs.y - 24, 20, 24, 5);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = blinkOn ? "#2dd4bf" : "#0ea5e9";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 15, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, obs.y - 24);
+            ctx.lineTo(cx, obs.y - 31);
+            ctx.stroke();
+          } else {
+            // Solar-Forschungskapsel
+            ctx.fillStyle = "#1d4ed8";
+            ctx.fillRect(obs.x + 2, obs.y - 21, 13, 8);
+            ctx.fillRect(obs.x + 31, obs.y - 21, 13, 8);
+            ctx.strokeRect(obs.x + 2, obs.y - 21, 13, 8);
+            ctx.strokeRect(obs.x + 31, obs.y - 21, 13, 8);
+
+            ctx.fillStyle = "#e2e8f0";
+            ctx.beginPath();
+            ctx.roundRect(cx - 9, obs.y - 27, 18, 25, 6);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = blinkOn ? "#ffd166" : "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 16, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
         } else {
           const cx = obs.x + 23;
-          ctx.fillStyle = obs.variant === 0 ? "#38bdf8" : "#c084fc";
-          ctx.beginPath();
-          ctx.moveTo(cx - 12, obs.y);
-          ctx.lineTo(cx - 7, obs.y - 22);
-          ctx.lineTo(cx, obs.y - 31);
-          ctx.lineTo(cx + 9, obs.y - 20);
-          ctx.lineTo(cx + 12, obs.y);
-          ctx.closePath();
-          ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "rgba(255,255,255,0.45)";
-          ctx.beginPath();
-          ctx.moveTo(cx - 2, obs.y - 29);
-          ctx.lineTo(cx - 6, obs.y - 12);
-          ctx.lineTo(cx + 1, obs.y - 8);
-          ctx.closePath();
-          ctx.fill();
+          if (obs.variant === 2) {
+            // Mond-Rover
+            ctx.fillStyle = "#cbd5e1";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 7, obs.y - 21, 32, 13, 4);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillRect(obs.x + 11, obs.y - 18, 12, 6);
+
+            ctx.strokeStyle = "#ffd166";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 31, obs.y - 21);
+            ctx.lineTo(obs.x + 31, obs.y - 28);
+            ctx.arc(obs.x + 31, obs.y - 29, 5, Math.PI * 0.15, Math.PI * 0.85);
+            ctx.stroke();
+
+            ctx.fillStyle = "#334155";
+            [12, 23, 34].forEach((wx) => {
+              ctx.beginPath();
+              ctx.arc(obs.x + wx, obs.y - 4.5, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          } else {
+            ctx.fillStyle = obs.variant === 0 ? "#38bdf8" : "#c084fc";
+            ctx.beginPath();
+            ctx.moveTo(cx - 12, obs.y);
+            ctx.lineTo(cx - 7, obs.y - 22);
+            ctx.lineTo(cx, obs.y - 31);
+            ctx.lineTo(cx + 9, obs.y - 20);
+            ctx.lineTo(cx + 12, obs.y);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "rgba(255,255,255,0.45)";
+            ctx.beginPath();
+            ctx.moveTo(cx - 2, obs.y - 29);
+            ctx.lineTo(cx - 6, obs.y - 12);
+            ctx.lineTo(cx + 1, obs.y - 8);
+            ctx.closePath();
+            ctx.fill();
+          }
         }
       } else if (obs.type === "bird") {
         const cx = obs.x + obs.w * 0.5;
@@ -6282,7 +6437,7 @@
             ctx.lineTo(cx + 8, obs.y - 46);
             ctx.closePath();
             ctx.fill();
-          } else {
+          } else if (obs.variant === 2) {
             ctx.strokeStyle = "#e2e8f0";
             ctx.lineWidth = 4;
             ctx.beginPath();
@@ -6296,6 +6451,56 @@
               const dropY = ((now * 0.06 + d * 12) % 44);
               ctx.fillRect(cx - 10 + (d % 2) * 4, obs.y - 54 + dropY, 1.8, 5);
             }
+          } else if (obs.variant === 3) {
+            // 3-Meter-Sprungturm
+            ctx.fillStyle = "#e2e8f0";
+            ctx.fillRect(obs.x + 22, obs.y - 60, 12, 60);
+            ctx.strokeRect(obs.x + 22, obs.y - 60, 12, 60);
+
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 2;
+            for (let ry = 12; ry <= 48; ry += 12) {
+              ctx.beginPath();
+              ctx.moveTo(obs.x + 24, obs.y - ry);
+              ctx.lineTo(obs.x + 32, obs.y - ry);
+              ctx.stroke();
+            }
+
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.68)";
+            ctx.lineWidth = 1.3;
+            ctx.fillStyle = "#0284c7";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 3, obs.y - 62, 34, 7, 2);
+            ctx.fill(); ctx.stroke();
+          } else {
+            // Schwimm-Trainingsuhr (Pace-Clock)
+            ctx.fillStyle = "#475569";
+            ctx.fillRect(cx - 3, obs.y - 30, 6, 30);
+            ctx.fillRect(cx - 12, obs.y - 4, 24, 4);
+
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 4, obs.y - 63, w - 8, 34, 5);
+            ctx.fill(); ctx.stroke();
+
+            const clockY = obs.y - 46;
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(cx, clockY, 12, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const handAngle = now * 0.004 + seed;
+            const handCols = ["#ef4444", "#0284c7", "#22c55e", "#f59e0b"];
+            handCols.forEach((col, i) => {
+              const a = handAngle + i * (Math.PI / 2);
+              ctx.strokeStyle = col;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(cx, clockY);
+              ctx.lineTo(cx + Math.cos(a) * 10, clockY + Math.sin(a) * 10);
+              ctx.stroke();
+            });
           }
         } else if (b === "coast") {
           if (obs.variant === 0) {
@@ -6313,49 +6518,327 @@
             ctx.beginPath();
             ctx.arc(cx, obs.y - h + 7, 4.5, 0, Math.PI * 2);
             ctx.fill(); ctx.stroke();
-          } else {
+          } else if (obs.variant === 1) {
             ctx.fillStyle = "#0ea5e9";
             ctx.beginPath();
             ctx.ellipse(cx, obs.y - 32, 11, 31, 0, 0, Math.PI * 2);
             ctx.fill(); ctx.stroke();
             ctx.fillStyle = "#ffd166";
             ctx.fillRect(cx - 3, obs.y - 58, 6, 52);
-          }
-        } else if (b === "harbor") {
-          ctx.fillStyle = obs.variant === 0 ? "#0f766e" : "#1d4ed8";
-          ctx.beginPath();
-          ctx.roundRect(obs.x + 3, obs.y - h + 6, w - 6, h - 6, [3, 3, 1, 1]);
-          ctx.fill(); ctx.stroke();
-          ctx.fillStyle = blinkOn ? "#fde047" : "#f59e0b";
-          ctx.fillRect(obs.x + 6, obs.y - 14, w - 12, 5);
-          ctx.fillRect(obs.x + 6, obs.y - h + 14, w - 12, 4);
-        } else if (b === "mountains") {
-          ctx.fillStyle = "#78350f";
-          ctx.fillRect(cx - 5, obs.y - 12, 10, 12);
-          ctx.fillStyle = "#15803d";
-          [[0, -10, 20, -32], [0, -24, 17, -48], [0, -38, 12, -62]].forEach(([_, yBase, halfW, yTop]) => {
+          } else if (obs.variant === 2) {
+            // Strand-Palme
+            ctx.strokeStyle = "#92400e";
+            ctx.lineWidth = 7;
+            ctx.lineCap = "round";
             ctx.beginPath();
-            ctx.moveTo(cx - halfW, obs.y + yBase);
-            ctx.lineTo(cx, obs.y + yTop);
-            ctx.lineTo(cx + halfW, obs.y + yBase);
+            ctx.moveTo(cx + 2, obs.y - 2);
+            ctx.quadraticCurveTo(cx - 5, obs.y - 26, cx + 1, obs.y - 48);
+            ctx.stroke();
+
+            const topY = obs.y - 49;
+            ctx.fillStyle = "#16a34a";
+            [
+              [-20, -6, -10, -15],
+              [20, -6, 10, -15],
+              [-16, 8, -9, -4],
+              [16, 8, 9, -4]
+            ].forEach(([ex, ey, qx, qy]) => {
+              ctx.beginPath();
+              ctx.moveTo(cx + 1, topY);
+              ctx.quadraticCurveTo(cx + qx, topY + qy, cx + ex, topY + ey);
+              ctx.quadraticCurveTo(cx + qx * 0.6, topY + ey * 0.4 + 4, cx + 1, topY + 2);
+              ctx.closePath();
+              ctx.fill();
+            });
+
+            ctx.fillStyle = "#78350f";
+            ctx.beginPath();
+            ctx.arc(cx - 2, topY + 3, 3.2, 0, Math.PI * 2);
+            ctx.arc(cx + 4, topY + 3, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Küsten-Wegweiser
+            ctx.fillStyle = "#92400e";
+            ctx.fillRect(cx - 3.5, obs.y - 62, 7, 62);
+            ctx.strokeRect(cx - 3.5, obs.y - 62, 7, 62);
+
+            ctx.fillStyle = "#fef3c7";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 3, obs.y - 54);
+            ctx.lineTo(obs.x + 32, obs.y - 54);
+            ctx.lineTo(obs.x + 39, obs.y - 48);
+            ctx.lineTo(obs.x + 32, obs.y - 42);
+            ctx.lineTo(obs.x + 3, obs.y - 42);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
-          });
-        } else {
-          ctx.fillStyle = "#1e293b";
-          ctx.beginPath();
-          ctx.moveTo(cx - 13, obs.y);
-          ctx.lineTo(cx - 6, obs.y - h + 10);
-          ctx.lineTo(cx + 6, obs.y - h + 10);
-          ctx.lineTo(cx + 13, obs.y);
-          ctx.closePath();
-          ctx.fill(); ctx.stroke();
 
-          ctx.fillStyle = blinkOn ? "#38bdf8" : "#2dd4bf";
-          ctx.beginPath();
-          ctx.arc(cx, obs.y - h + 8, 5.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillRect(cx - 7, obs.y - 28, 14, 4);
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 39, obs.y - 36);
+            ctx.lineTo(obs.x + 10, obs.y - 36);
+            ctx.lineTo(obs.x + 3, obs.y - 30);
+            ctx.lineTo(obs.x + 10, obs.y - 24);
+            ctx.lineTo(obs.x + 39, obs.y - 24);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+          }
+        } else if (b === "harbor") {
+          if (obs.variant === 0 || obs.variant === 1) {
+            ctx.fillStyle = obs.variant === 0 ? "#0f766e" : "#1d4ed8";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 3, obs.y - h + 6, w - 6, h - 6, [3, 3, 1, 1]);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = blinkOn ? "#fde047" : "#f59e0b";
+            ctx.fillRect(obs.x + 6, obs.y - 14, w - 12, 5);
+            ctx.fillRect(obs.x + 6, obs.y - h + 14, w - 12, 4);
+          } else if (obs.variant === 2) {
+            // Stadt-Ampel mit Lichtwechsel
+            ctx.fillStyle = "#64748b";
+            ctx.fillRect(cx - 3, obs.y - 30, 6, 30);
+            ctx.strokeRect(cx - 3, obs.y - 30, 6, 30);
+
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath();
+            ctx.roundRect(cx - 10, obs.y - 63, 20, 38, 4);
+            ctx.fill(); ctx.stroke();
+
+            const phase = Math.floor((now / 850 + seed)) % 3;
+            const lights = [
+              { y: obs.y - 55, on: "#ef4444", off: "#450a0a", active: phase === 0 },
+              { y: obs.y - 44, on: "#facc15", off: "#422006", active: phase === 1 },
+              { y: obs.y - 33, on: "#22c55e", off: "#052e16", active: phase === 2 }
+            ];
+            lights.forEach((l) => {
+              ctx.fillStyle = l.active ? l.on : l.off;
+              ctx.beginPath();
+              ctx.arc(cx, l.y, 4.2, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          } else {
+            // Blitzer-Säule
+            ctx.fillStyle = "#94a3b8";
+            ctx.beginPath();
+            ctx.roundRect(cx - 10, obs.y - 62, 20, 62, [9, 9, 2, 2]);
+            ctx.fill(); ctx.stroke();
+
+            // Schwarze Blitzer-Ringe
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(cx - 10, obs.y - 52, 20, 10);
+            ctx.fillRect(cx - 10, obs.y - 36, 20, 10);
+            ctx.fillRect(cx - 10, obs.y - 20, 20, 8);
+
+            // Rotes Blitz-Auge
+            const flash = Math.floor(now / 650 + seed) % 3 === 0;
+            ctx.fillStyle = flash ? "#fb7185" : "#7f1d1d";
+            ctx.beginPath();
+            ctx.arc(cx - 3, obs.y - 47, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+            if (flash) {
+              ctx.fillStyle = "rgba(251, 113, 133, 0.4)";
+              ctx.beginPath();
+              ctx.arc(cx - 3, obs.y - 47, 8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } else if (b === "mountains") {
+          if (obs.variant === 0) {
+            ctx.fillStyle = "#78350f";
+            ctx.fillRect(cx - 5, obs.y - 12, 10, 12);
+            ctx.fillStyle = "#15803d";
+            [[0, -10, 20, -32], [0, -24, 17, -48], [0, -38, 12, -62]].forEach(([_, yBase, halfW, yTop]) => {
+              ctx.beginPath();
+              ctx.moveTo(cx - halfW, obs.y + yBase);
+              ctx.lineTo(cx, obs.y + yTop);
+              ctx.lineTo(cx + halfW, obs.y + yBase);
+              ctx.closePath();
+              ctx.fill(); ctx.stroke();
+            });
+          } else if (obs.variant === 1) {
+            // Alpen-Wegweiser
+            ctx.fillStyle = "#78350f";
+            ctx.fillRect(cx - 3.5, obs.y - 62, 7, 62);
+            ctx.strokeRect(cx - 3.5, obs.y - 62, 7, 62);
+
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 4, obs.y - 53);
+            ctx.lineTo(obs.x + 32, obs.y - 53);
+            ctx.lineTo(obs.x + 39, obs.y - 47);
+            ctx.lineTo(obs.x + 32, obs.y - 41);
+            ctx.lineTo(obs.x + 4, obs.y - 41);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 4, obs.y - 55, 29, 3.5, 2);
+            ctx.fill();
+          } else {
+            // Gipfelkreuz
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 6, obs.y);
+            ctx.lineTo(obs.x + 12, obs.y - 14);
+            ctx.lineTo(obs.x + 30, obs.y - 14);
+            ctx.lineTo(obs.x + 36, obs.y);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#92400e";
+            ctx.fillRect(cx - 3.5, obs.y - 62, 7, 50);
+            ctx.strokeRect(cx - 3.5, obs.y - 62, 7, 50);
+            ctx.fillRect(obs.x + 7, obs.y - 48, 28, 6.5);
+            ctx.strokeRect(obs.x + 7, obs.y - 48, 28, 6.5);
+
+            ctx.fillStyle = "#ffd166";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 44.8, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (b === "stratosphere") {
+          if (obs.variant === 0) {
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath();
+            ctx.moveTo(cx - 13, obs.y);
+            ctx.lineTo(cx - 6, obs.y - h + 10);
+            ctx.lineTo(cx + 6, obs.y - h + 10);
+            ctx.lineTo(cx + 13, obs.y);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = blinkOn ? "#38bdf8" : "#2dd4bf";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - h + 8, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(cx - 7, obs.y - 28, 14, 4);
+          } else if (obs.variant === 1) {
+            // Stratosphären-Wetterballon
+            ctx.fillStyle = "#334155";
+            ctx.beginPath();
+            ctx.roundRect(cx - 8, obs.y - 14, 16, 14, 3);
+            ctx.fill(); ctx.stroke();
+
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(cx, obs.y - 14);
+            ctx.lineTo(cx, obs.y - 30);
+            ctx.stroke();
+
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.68)";
+            ctx.lineWidth = 1.3;
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 46, 16, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#2dd4bf";
+            ctx.beginPath();
+            ctx.ellipse(cx, obs.y - 46, 6, 15.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Radar-Turm
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(cx - 11, obs.y);
+            ctx.lineTo(cx - 3, obs.y - 44);
+            ctx.moveTo(cx + 11, obs.y);
+            ctx.lineTo(cx + 3, obs.y - 44);
+            ctx.moveTo(cx - 8, obs.y - 16);
+            ctx.lineTo(cx + 8, obs.y - 16);
+            ctx.moveTo(cx - 5, obs.y - 30);
+            ctx.lineTo(cx + 5, obs.y - 30);
+            ctx.stroke();
+
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 50, 12, Math.PI * 0.75, Math.PI * 1.75);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = blinkOn ? "#2dd4bf" : "#ffd166";
+            ctx.beginPath();
+            ctx.arc(cx - 4, obs.y - 52, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // Kosmos & Horizont
+          if (obs.variant === 0) {
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath();
+            ctx.moveTo(cx - 13, obs.y);
+            ctx.lineTo(cx - 6, obs.y - h + 10);
+            ctx.lineTo(cx + 6, obs.y - h + 10);
+            ctx.lineTo(cx + 13, obs.y);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = blinkOn ? "#38bdf8" : "#2dd4bf";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - h + 8, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(cx - 7, obs.y - 28, 14, 4);
+          } else if (obs.variant === 1) {
+            // Start-Rakete
+            ctx.fillStyle = blinkOn ? "#ffd166" : "#fb923c";
+            ctx.beginPath();
+            ctx.moveTo(cx - 5, obs.y - 8);
+            ctx.lineTo(cx, obs.y);
+            ctx.lineTo(cx + 5, obs.y - 8);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#ef4444";
+            ctx.beginPath();
+            ctx.moveTo(cx - 9, obs.y - 18);
+            ctx.lineTo(cx - 16, obs.y - 5);
+            ctx.lineTo(cx - 8, obs.y - 8);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx + 9, obs.y - 18);
+            ctx.lineTo(cx + 16, obs.y - 5);
+            ctx.lineTo(cx + 8, obs.y - 8);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.moveTo(cx, obs.y - 63);
+            ctx.quadraticCurveTo(cx + 11, obs.y - 46, cx + 9, obs.y - 8);
+            ctx.lineTo(cx - 9, obs.y - 8);
+            ctx.quadraticCurveTo(cx - 11, obs.y - 46, cx, obs.y - 63);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#0284c7";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 36, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Satelliten-Teleskop
+            ctx.fillStyle = "#334155";
+            ctx.fillRect(cx - 4, obs.y - 38, 8, 38);
+            ctx.strokeRect(cx - 4, obs.y - 38, 8, 38);
+            ctx.fillRect(cx - 12, obs.y - 5, 24, 5);
+
+            ctx.fillStyle = "#e2e8f0";
+            ctx.beginPath();
+            ctx.arc(cx + 2, obs.y - 46, 15, Math.PI * 0.65, Math.PI * 1.65);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 2, obs.y - 46);
+            ctx.lineTo(cx - 12, obs.y - 56);
+            ctx.stroke();
+            ctx.fillStyle = blinkOn ? "#38bdf8" : "#ffd166";
+            ctx.beginPath();
+            ctx.arc(cx - 12, obs.y - 56, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       }
 
