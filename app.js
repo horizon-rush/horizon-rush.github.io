@@ -2266,56 +2266,57 @@
   const BIOMES = [
     {
       id: "pool", name: "Freibad & Beckenrand", weather: "clear",
-      skyTint: [38, 152, 224], skyTintStrength: 0.14,
-      mtn1: [84, 162, 198], mtn2: [52, 132, 166],
+      mtn1: [84, 162, 198], mtn2: [52, 132, 166], mtnJagged: 0.72,
       roadTop: [148, 212, 232], roadBody: [42, 74, 104], subGround: [16, 48, 76],
       laneColor: "rgba(224, 242, 254, 0.78)", starFloor: 0.0, spaceFactor: 0.0
     },
     {
       id: "coast", name: "Küstenstraße & Strand", weather: "rain",
-      skyTint: [44, 78, 108], skyTintStrength: 0.24,
-      mtn1: [68, 114, 148], mtn2: [44, 84, 116],
-      roadTop: [68, 82, 98], roadBody: [30, 38, 52], subGround: [14, 42, 64],
+      mtn1: [34, 58, 86], mtn2: [20, 38, 62], mtnJagged: 0.62,
+      roadTop: [62, 76, 94], roadBody: [26, 34, 48], subGround: [12, 34, 56],
       laneColor: "rgba(255, 255, 255, 0.62)", starFloor: 0.0, spaceFactor: 0.0
     },
     {
       id: "harbor", name: "Hafen & Skyline-Brücke", weather: "clear",
-      skyTint: [54, 68, 100], skyTintStrength: 0.2,
-      mtn1: [76, 90, 120], mtn2: [48, 58, 84],
+      mtn1: [42, 52, 78], mtn2: [26, 34, 56], mtnJagged: 0.42,
       roadTop: [58, 64, 78], roadBody: [28, 32, 42], subGround: [16, 20, 30],
       laneColor: "rgba(255, 255, 255, 0.72)", starFloor: 0.0, spaceFactor: 0.0
     },
     {
       id: "mountains", name: "Bergsee & Hochgebirge", weather: "snow",
-      skyTint: [152, 180, 212], skyTintStrength: 0.26,
-      mtn1: [122, 148, 178], mtn2: [82, 104, 134],
+      mtn1: [86, 112, 146], mtn2: [56, 76, 106], mtnJagged: 1.55,
       roadTop: [74, 84, 102], roadBody: [38, 44, 56], subGround: [22, 30, 44],
-      laneColor: "rgba(255, 224, 130, 0.72)", starFloor: 0.08, spaceFactor: 0.0
+      laneColor: "rgba(255, 224, 130, 0.72)", starFloor: 0.12, spaceFactor: 0.0
     },
     {
       id: "stratosphere", name: "Stratosphäre", weather: "aurora",
-      skyTint: [18, 28, 68], skyTintStrength: 0.65,
-      mtn1: [44, 58, 102], mtn2: [28, 38, 76],
+      mtn1: [32, 46, 86], mtn2: [20, 30, 62], mtnJagged: 0.65,
       roadTop: [62, 78, 126], roadBody: [30, 40, 74], subGround: [14, 20, 44],
-      laneColor: "rgba(45, 212, 191, 0.75)", starFloor: 0.58, spaceFactor: 0.45
+      laneColor: "rgba(45, 212, 191, 0.75)", starFloor: 0.72, spaceFactor: 0.45
     },
     {
       id: "space", name: "Horizont & Kosmos", weather: "cosmos",
-      skyTint: [4, 7, 18], skyTintStrength: 0.96,
-      mtn1: [14, 18, 38], mtn2: [8, 12, 26],
+      mtn1: [12, 16, 34], mtn2: [6, 10, 22], mtnJagged: 0.4,
       roadTop: [56, 84, 152], roadBody: [18, 26, 58], subGround: [4, 7, 20],
       laneColor: "rgba(125, 211, 252, 0.88)", starFloor: 1.0, spaceFactor: 1.0
     }
   ];
 
-  const TIME_STAGES = [
-    { pos: 0.00, skyTop: [52, 124, 208], skyBot: [186, 232, 255], sunY: 0.42, stars: 0.0 },
-    { pos: 0.24, skyTop: [36, 138, 232], skyBot: [164, 224, 255], sunY: 0.18, stars: 0.0 },
-    { pos: 0.56, skyTop: [42, 126, 222], skyBot: [158, 218, 252], sunY: 0.16, stars: 0.0 },
-    { pos: 0.74, skyTop: [68, 118, 204], skyBot: [248, 178, 126], sunY: 0.38, stars: 0.0 },
-    { pos: 0.85, skyTop: [54, 44, 108],  skyBot: [246, 118, 88],  sunY: 0.66, stars: 0.18 },
-    { pos: 0.93, skyTop: [14, 20, 46],   skyBot: [32, 48, 92],    sunY: 1.15, stars: 0.92 },
-    { pos: 1.00, skyTop: [52, 124, 208], skyBot: [186, 232, 255], sunY: 0.42, stars: 0.0 }
+  // Biom-gekoppelte Licht- & Tageszeit-Dramaturgie (in Metern)
+  const SKY_TIMELINE = [
+    { m: 0,     skyTop: [36, 138, 232], skyBot: [164, 224, 255], sunY: 0.20, sunAlpha: 1.00, stars: 0.00, night: 0.00 },
+    { m: 1500,  skyTop: [42, 132, 224], skyBot: [162, 218, 252], sunY: 0.26, sunAlpha: 1.00, stars: 0.00, night: 0.00 },
+    { m: 1800,  skyTop: [62, 92, 168],  skyBot: [244, 152, 104], sunY: 0.62, sunAlpha: 0.90, stars: 0.06, night: 0.22 },
+    { m: 1980,  skyTop: [30, 38, 82],   skyBot: [168, 84, 76],   sunY: 0.98, sunAlpha: 0.35, stars: 0.22, night: 0.68 },
+    { m: 2120,  skyTop: [11, 20, 42],   skyBot: [26, 46, 78],    sunY: 1.26, sunAlpha: 0.00, stars: 0.42, night: 1.00 },
+    { m: 3720,  skyTop: [12, 21, 44],   skyBot: [28, 48, 80],    sunY: 1.26, sunAlpha: 0.00, stars: 0.42, night: 1.00 },
+    { m: 4050,  skyTop: [16, 24, 54],   skyBot: [42, 54, 92],    sunY: 1.26, sunAlpha: 0.00, stars: 0.56, night: 0.92 },
+    { m: 5620,  skyTop: [20, 30, 62],   skyBot: [48, 62, 102],   sunY: 1.22, sunAlpha: 0.00, stars: 0.48, night: 0.85 },
+    { m: 6040,  skyTop: [40, 68, 110],  skyBot: [106, 140, 180], sunY: 0.36, sunAlpha: 0.42, stars: 0.14, night: 0.18 },
+    { m: 7580,  skyTop: [36, 62, 104],  skyBot: [98, 132, 174],  sunY: 0.46, sunAlpha: 0.34, stars: 0.18, night: 0.26 },
+    { m: 8040,  skyTop: [10, 18, 48],   skyBot: [26, 46, 94],    sunY: 1.24, sunAlpha: 0.00, stars: 0.78, night: 1.00 },
+    { m: 9580,  skyTop: [6, 12, 34],    skyBot: [18, 34, 74],    sunY: 1.32, sunAlpha: 0.00, stars: 0.90, night: 1.00 },
+    { m: 10040, skyTop: [2, 4, 14],     skyBot: [8, 15, 36],     sunY: 1.40, sunAlpha: 0.00, stars: 1.00, night: 1.00 }
   ];
 
   function getEnvironment(distMeters) {
@@ -2324,43 +2325,39 @@
     const nextBiomeIdx = Math.min(rawIdx + 1, BIOMES.length - 1);
     const biomeProgress = (distMeters % BIOME_LENGTH) / BIOME_LENGTH;
 
-    const blend = biomeIdx === nextBiomeIdx ? 0 : smoothstep(0.68, 1.0, biomeProgress);
+    // Knackiger, weicher 400-m-Übergang (80 % bis 100 % eines Bioms)
+    const blend = biomeIdx === nextBiomeIdx ? 0 : smoothstep(0.80, 1.0, biomeProgress);
     const b1 = BIOMES[biomeIdx];
     const b2 = BIOMES[nextBiomeIdx];
 
-    const dayProgress = (distMeters % 2400) / 2400;
-    let s1 = TIME_STAGES[0];
-    let s2 = TIME_STAGES[1];
-    for (let i = 0; i < TIME_STAGES.length - 1; i++) {
-      if (dayProgress >= TIME_STAGES[i].pos && dayProgress <= TIME_STAGES[i + 1].pos) {
-        s1 = TIME_STAGES[i];
-        s2 = TIME_STAGES[i + 1];
+    const lastStage = SKY_TIMELINE[SKY_TIMELINE.length - 1];
+    const clampedM = Math.max(0, Math.min(lastStage.m, distMeters));
+    let s1 = SKY_TIMELINE[0];
+    let s2 = lastStage;
+    for (let i = 0; i < SKY_TIMELINE.length - 1; i++) {
+      if (clampedM >= SKY_TIMELINE[i].m && clampedM <= SKY_TIMELINE[i + 1].m) {
+        s1 = SKY_TIMELINE[i];
+        s2 = SKY_TIMELINE[i + 1];
         break;
       }
     }
-    const t = (dayProgress - s1.pos) / ((s2.pos - s1.pos) || 1);
-    let skyTop = lerpRGB(s1.skyTop, s2.skyTop, t);
-    let skyBot = lerpRGB(s1.skyBot, s2.skyBot, t);
+    const rawT = (clampedM - s1.m) / ((s2.m - s1.m) || 1);
+    const t = rawT * rawT * (3 - 2 * rawT);
 
-    const applyBiomeTint = (rgb, biome, weight) => {
-      if (!biome.skyTint || weight <= 0) return rgb;
-      return lerpRGB(rgb, biome.skyTint, biome.skyTintStrength * weight);
-    };
-    skyTop = applyBiomeTint(skyTop, b1, 1 - blend);
-    skyTop = applyBiomeTint(skyTop, b2, blend);
-    skyBot = applyBiomeTint(skyBot, b1, 1 - blend);
-    skyBot = applyBiomeTint(skyBot, b2, blend);
+    const skyTop = lerpRGB(s1.skyTop, s2.skyTop, t);
+    const skyBot = lerpRGB(s1.skyBot, s2.skyBot, t);
 
     let weatherIntensity = 0;
     if (b1.weather === "rain" || b1.weather === "snow") {
-      const fadeIn = smoothstep(0.06, 0.26, biomeProgress);
-      const fadeOut = 1 - smoothstep(0.66, 0.90, biomeProgress);
-      const wave = 0.72 + 0.28 * Math.sin(biomeProgress * Math.PI * 2.5);
+      const fadeIn = smoothstep(0.05, 0.18, biomeProgress);
+      const fadeOut = 1 - smoothstep(0.78, 0.94, biomeProgress);
+      const wave = 0.78 + 0.22 * Math.sin(biomeProgress * Math.PI * 2.5);
       weatherIntensity = fadeIn * fadeOut * wave;
     }
 
     const mtn1 = lerpRGB(b1.mtn1, b2.mtn1, blend);
     const mtn2 = lerpRGB(b1.mtn2, b2.mtn2, blend);
+    const mtnJagged = lerp(b1.mtnJagged, b2.mtnJagged, blend);
     const roadTop = lerpRGB(b1.roadTop, b2.roadTop, blend);
     const roadBody = lerpRGB(b1.roadBody, b2.roadBody, blend);
     const subGround = lerpRGB(b1.subGround, b2.subGround, blend);
@@ -2368,10 +2365,23 @@
     const spaceFactor = lerp(b1.spaceFactor, b2.spaceFactor, blend);
     const starFloor = lerp(b1.starFloor, b2.starFloor, blend);
     const baseStars = lerp(s1.stars, s2.stars, t);
-    const starsVisible = Math.max(starFloor, baseStars * (1 - weatherIntensity * 0.65));
+    const rainStarDim = b1.weather === "rain" ? (1 - weatherIntensity * 0.78) : 1;
+    const starsVisible = Math.max(starFloor, baseStars * rainStarDim);
 
-    const sunAlpha = Math.max(0, 1 - spaceFactor * 1.45);
-    const sunY = lerp(s1.sunY, s2.sunY, t) + spaceFactor * 0.55;
+    const nightFactor = lerp(s1.night, s2.night, t);
+    const sunY = lerp(s1.sunY, s2.sunY, t);
+    const sunAlpha = lerp(s1.sunAlpha, s2.sunAlpha, t) * Math.max(0, 1 - spaceFactor * 1.45);
+
+    // Leuchtturm schaltet sich erst ein, wenn die Sonne komplett unter dem Horizont und es dunkel ist
+    const lighthouseBeam = smoothstep(0.90, 1.0, nightFactor) * (1 - smoothstep(0.01, 0.08, sunAlpha));
+
+    const snowCapAlpha =
+      (b1.id === "mountains" ? (1 - blend) : 0) +
+      (b2.id === "mountains" ? blend : 0);
+
+    const auroraAlpha =
+      (b1.id === "stratosphere" ? (1 - blend) : 0) +
+      (b2.id === "stratosphere" ? blend : 0);
 
     return {
       biomeIndex: biomeIdx,
@@ -2383,6 +2393,11 @@
       weather: b1.weather,
       weatherIntensity,
       spaceFactor,
+      nightFactor,
+      lighthouseBeam,
+      snowCapAlpha,
+      auroraAlpha,
+      mtnJagged,
       sunAlpha,
       skyTop: `rgb(${skyTop[0]},${skyTop[1]},${skyTop[2]})`,
       skyBot: `rgb(${skyBot[0]},${skyBot[1]},${skyBot[2]})`,
@@ -5025,44 +5040,61 @@
     }
   }
 
-  function updateWeatherParticles(dt, weatherId, intensity) {
-    if ((weatherId !== "rain" && weatherId !== "snow") || intensity <= 0.01) {
-      for (let i = weatherParticles.length - 1; i >= 0; i--) {
-        const wp = weatherParticles[i];
-        wp.x -= 80 * dt;
-        wp.y += wp.speed * dt;
-        if (wp.y > height || wp.x < -50) weatherParticles.splice(i, 1);
-      }
-      return;
+  function createWeatherParticle(kind) {
+    const depth = Math.random();
+    if (kind === "snow") {
+      const isNear = depth > 0.55;
+      return {
+        kind: "snow",
+        depth,
+        x: Math.random() * (width + 220),
+        y: -10 - Math.random() * height * 0.45,
+        speed: isNear ? 44 + Math.random() * 24 : 26 + Math.random() * 16,
+        len: isNear ? 3.8 + Math.random() * 1.6 : 2.1 + Math.random() * 1.2,
+        alpha: isNear ? 0.74 + Math.random() * 0.14 : 0.42 + Math.random() * 0.18,
+        sway: Math.random() * Math.PI * 2
+      };
     }
+    return {
+      kind: "rain",
+      depth,
+      x: Math.random() * (width + 220),
+      y: -10 - Math.random() * height * 0.4,
+      speed: 470 + depth * 220,
+      len: 10 + depth * 10,
+      alpha: 0.28 + depth * 0.22,
+      sway: 0
+    };
+  }
 
-    const maxCount = weatherId === "snow" ? 30 : 84;
-    const targetCount = Math.round(maxCount * intensity);
+  function updateWeatherParticles(dt, weatherId, intensity) {
+    const activeWeather = (weatherId === "rain" || weatherId === "snow") && intensity > 0.01;
+    const maxCount = weatherId === "snow" ? 54 : 86;
+    const targetCount = activeWeather ? Math.round(maxCount * intensity) : 0;
 
     while (weatherParticles.length < targetCount) {
-      weatherParticles.push({
-        x: Math.random() * (width + 200),
-        y: -10 - Math.random() * height * 0.4,
-        speed: weatherId === "snow" ? 32 + Math.random() * 22 : 460 + Math.random() * 210,
-        len: weatherId === "snow" ? 2.2 + Math.random() * 1.8 : 11 + Math.random() * 9,
-        sway: Math.random() * Math.PI * 2
-      });
+      weatherParticles.push(createWeatherParticle(weatherId));
     }
 
     for (let i = weatherParticles.length - 1; i >= 0; i--) {
       const wp = weatherParticles[i];
-      if (weatherId === "snow") {
-        wp.sway += dt * 2.2;
-        wp.x -= (18 + speed * 0.08 + Math.sin(wp.sway) * 14) * dt;
+      if (wp.kind === "snow") {
+        wp.sway += dt * (1.8 + wp.depth * 1.1);
+        const parallax = 0.06 + wp.depth * 0.07;
+        wp.x -= (16 + speed * parallax + Math.sin(wp.sway) * 18) * dt;
         wp.y += wp.speed * dt;
       } else {
         wp.x -= (wp.speed * 0.36 + speed * 0.2) * dt;
         wp.y += wp.speed * dt;
       }
 
-      if (wp.y > height || wp.x < -50) {
-        if (weatherParticles.length > targetCount) weatherParticles.splice(i, 1);
-        else { wp.x = Math.random() * (width + 250); wp.y = -15; }
+      if (wp.y > height + 12 || wp.x < -50) {
+        if (!activeWeather || wp.kind !== weatherId || weatherParticles.length > targetCount) {
+          weatherParticles.splice(i, 1);
+        } else {
+          wp.x = Math.random() * (width + 260);
+          wp.y = -15;
+        }
       }
     }
   }
