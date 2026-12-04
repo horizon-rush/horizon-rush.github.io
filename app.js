@@ -6710,66 +6710,204 @@
           }
         } else if (b === "mountains") {
           if (obs.variant === 0) {
-            ctx.fillStyle = "#64748b";
+            // Kantiger Alpen-Felsblock mit Licht-/Schatten-Facetten & Schneehaube
+            ctx.fillStyle = "#475569";
             ctx.beginPath();
-            ctx.moveTo(obs.x + 3, obs.y);
-            ctx.lineTo(obs.x + 10, obs.y - 22);
-            ctx.lineTo(obs.x + 24, obs.y - 29);
-            ctx.lineTo(obs.x + 39, obs.y - 18);
+            ctx.moveTo(obs.x + 2, obs.y);
+            ctx.lineTo(obs.x + 9, obs.y - 23);
+            ctx.lineTo(obs.x + 23, obs.y - 32);
+            ctx.lineTo(obs.x + 38, obs.y - 21);
             ctx.lineTo(obs.x + 44, obs.y);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
 
-            ctx.fillStyle = "#f8fafc";
+            // Helle Licht-Facette links
+            ctx.fillStyle = "#64748b";
             ctx.beginPath();
-            ctx.moveTo(obs.x + 14, obs.y - 21);
-            ctx.lineTo(obs.x + 24, obs.y - 29);
-            ctx.lineTo(obs.x + 33, obs.y - 20);
+            ctx.moveTo(obs.x + 3, obs.y);
+            ctx.lineTo(obs.x + 9, obs.y - 23);
+            ctx.lineTo(obs.x + 23, obs.y - 32);
+            ctx.lineTo(obs.x + 21, obs.y - 10);
+            ctx.lineTo(obs.x + 15, obs.y);
             ctx.closePath();
             ctx.fill();
-          } else if (obs.variant === 1) {
-            [[14, -7], [25, -7], [36, -7], [19, -16], [30, -16], [24.5, -24]].forEach(([dx, dy]) => {
-              ctx.fillStyle = "#92400e";
-              ctx.beginPath();
-              ctx.arc(obs.x + dx, obs.y + dy, 6, 0, Math.PI * 2);
-              ctx.fill(); ctx.stroke();
-              ctx.fillStyle = "#fde68a";
-              ctx.beginPath();
-              ctx.arc(obs.x + dx, obs.y + dy, 3.8, 0, Math.PI * 2);
-              ctx.fill();
-            });
-          } else if (obs.variant === 2) {
+
+            // Vordere kleine Kante
             ctx.fillStyle = "#94a3b8";
             ctx.beginPath();
-            ctx.roundRect(obs.x + 10, obs.y - 28, 26, 28, [8, 8, 2, 2]);
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "#ef4444";
-            ctx.fillRect(obs.x + 14, obs.y - 20, 18, 4);
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(obs.x + 14, obs.y - 16, 18, 4);
-          } else {
-            // Schneemann
-            const cx = obs.x + 23;
-            ctx.fillStyle = "#f8fafc";
-            ctx.beginPath();
-            ctx.arc(cx, obs.y - 10, 10, 0, Math.PI * 2);
-            ctx.fill(); ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(cx, obs.y - 23, 7, 0, Math.PI * 2);
+            ctx.moveTo(obs.x + 17, obs.y);
+            ctx.lineTo(obs.x + 24, obs.y - 13);
+            ctx.lineTo(obs.x + 34, obs.y - 8);
+            ctx.lineTo(obs.x + 37, obs.y);
+            ctx.closePath();
             ctx.fill(); ctx.stroke();
 
+            // Natürliche Schneehaube oben auf dem Grat
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 11, obs.y - 21);
+            ctx.lineTo(obs.x + 23, obs.y - 32);
+            ctx.lineTo(obs.x + 35, obs.y - 22);
+            ctx.quadraticCurveTo(obs.x + 29, obs.y - 18, obs.x + 24, obs.y - 22);
+            ctx.quadraticCurveTo(obs.x + 17, obs.y - 17, obs.x + 11, obs.y - 21);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+          } else if (obs.variant === 1) {
+            // Gebirgs-Holzstapel (Rinde, Jahresringe & Schneehaube oben)
+            // Kleiner dunkler Holz-Bock darunter
+            ctx.fillStyle = "#451a03";
+            ctx.fillRect(obs.x + 6, obs.y - 4, 34, 4);
+
+            const logs = [
+              [11, -7.5], [23, -7.5], [35, -7.5],
+              [17, -17.5], [29, -17.5],
+              [23, -27]
+            ];
+            logs.forEach(([dx, dy]) => {
+              const lx = obs.x + dx;
+              const ly = obs.y + dy;
+              ctx.fillStyle = "#78350f";
+              ctx.beginPath();
+              ctx.arc(lx, ly, 6.4, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+
+              ctx.fillStyle = "#fde68a";
+              ctx.beginPath();
+              ctx.arc(lx, ly, 4.4, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Feiner Jahresring
+              ctx.strokeStyle = "#b45309";
+              ctx.lineWidth = 0.9;
+              ctx.beginPath();
+              ctx.arc(lx, ly, 2.2, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.strokeStyle = "rgba(10, 15, 28, 0.68)";
+              ctx.lineWidth = 1.3;
+            });
+
+            // Leichte Schneedecke auf dem obersten Stamm
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.arc(obs.x + 23, obs.y - 27.5, 6.4, Math.PI * 1.12, Math.PI * 1.88);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+          } else if (obs.variant === 2) {
+            // Alpen-Grenzstein / Wanderstein mit rot-weiß-roter Markierung & Schneekappe
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 9, obs.y - 31, 28, 31, [9, 9, 2, 2]);
+            ctx.fill(); ctx.stroke();
+
+            // Helle Vorderkante
+            ctx.fillStyle = "#94a3b8";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 11, obs.y - 29, 17, 27, [7, 2, 1, 1]);
+            ctx.fill();
+
+            // Klassische Alpen-Wanderweg-Markierung (Rot-Weiß-Rot)
+            ctx.fillStyle = "#dc2626";
+            ctx.fillRect(obs.x + 13, obs.y - 22.5, 20, 4);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(obs.x + 13, obs.y - 18.5, 20, 4.5);
+            ctx.fillStyle = "#dc2626";
+            ctx.fillRect(obs.x + 13, obs.y - 14, 20, 4);
+            ctx.strokeRect(obs.x + 13, obs.y - 22.5, 20, 12.5);
+
+            // Schneekappe oben & kleiner Stein am Fuß
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 10, obs.y - 32.5, 26, 6.5, [7, 7, 3, 3]);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#475569";
+            ctx.beginPath();
+            ctx.ellipse(obs.x + 36, obs.y - 2.5, 5, 3, 0, Math.PI, 0);
+            ctx.fill(); ctx.stroke();
+          } else {
+            // Schneemann (satt & voll proportioniert mit Ast-Armen, Schal, Karotte & Zylinder)
+            const cx = obs.x + 23;
+            const scarfWave = Math.sin(now * 0.009 + seed) * 1.6;
+
+            // Kleine Holz-Ast-Arme links & rechts
+            ctx.strokeStyle = "#78350f";
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(cx - 10, obs.y - 16);
+            ctx.lineTo(cx - 18, obs.y - 21);
+            ctx.moveTo(cx - 15, obs.y - 19.2);
+            ctx.lineTo(cx - 17, obs.y - 23.5);
+            ctx.moveTo(cx + 10, obs.y - 16);
+            ctx.lineTo(cx + 18, obs.y - 20);
+            ctx.moveTo(cx + 15, obs.y - 18.6);
+            ctx.lineTo(cx + 17.5, obs.y - 22.5);
+            ctx.stroke();
+
+            // Unterer Schneeball (kräftig + sanfte Eisblau-Schattierung rechts)
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.3;
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 11.5, 11.8, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "rgba(186, 230, 253, 0.45)";
+            ctx.beginPath();
+            ctx.arc(cx + 2, obs.y - 11, 9.5, -0.4, Math.PI * 0.75);
+            ctx.fill();
+
+            // 2 Kohle-Knöpfe am Bauch
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath();
+            ctx.arc(cx - 1.5, obs.y - 13.5, 1.5, 0, Math.PI * 2);
+            ctx.arc(cx - 1.5, obs.y - 8.5, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Oberer Kopf-Ball
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 26, 8.2, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            // Blauer Alpen-Schal mit leicht flatterndem Ende rechts
             ctx.fillStyle = "#0284c7";
-            ctx.fillRect(cx - 7, obs.y - 18, 14, 3.5);
+            ctx.beginPath();
+            ctx.roundRect(cx - 8.5, obs.y - 21, 17, 4.2, 2);
+            ctx.fill(); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx + 4.5, obs.y - 18);
+            ctx.lineTo(cx + 10.5, obs.y - 11.5 + scarfWave);
+            ctx.lineTo(cx + 6.5, obs.y - 10 + scarfWave);
+            ctx.lineTo(cx + 2.5, obs.y - 17.5);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // Kohle-Augen & lange Karottennase (blickt nach links zum Läufer)
+            ctx.fillStyle = "#0f172a";
+            ctx.beginPath();
+            ctx.arc(cx - 3.5, obs.y - 28.2, 1.3, 0, Math.PI * 2);
+            ctx.arc(cx + 1.5, obs.y - 28.2, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+
             ctx.fillStyle = "#f97316";
             ctx.beginPath();
-            ctx.moveTo(cx - 1, obs.y - 23);
-            ctx.lineTo(cx - 9, obs.y - 21.5);
-            ctx.lineTo(cx - 1, obs.y - 20.5);
+            ctx.moveTo(cx - 1.5, obs.y - 26.8);
+            ctx.lineTo(cx - 11.5, obs.y - 25.2);
+            ctx.lineTo(cx - 1.5, obs.y - 23.8);
             ctx.closePath();
-            ctx.fill();
+            ctx.fill(); ctx.stroke();
+
+            // Klassischer schwarzer Hut mit rotem Band
             ctx.fillStyle = "#1e293b";
-            ctx.fillRect(cx - 6, obs.y - 31, 12, 3);
-            ctx.fillRect(cx - 4, obs.y - 34, 8, 4);
+            ctx.beginPath();
+            ctx.roundRect(cx - 9.5, obs.y - 34.5, 19, 3.2, 1.5);
+            ctx.fill(); ctx.stroke();
+            ctx.beginPath();
+            ctx.roundRect(cx - 6, obs.y - 40.5, 12, 6.5, [2.5, 2.5, 0, 0]);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#ef4444";
+            ctx.fillRect(cx - 5.6, obs.y - 36.2, 11.2, 1.8);
           }
         } else if (b === "stratosphere") {
           const cx = obs.x + 23;
@@ -7050,22 +7188,51 @@
           ctx.arc(cx - 11, cy - 2, 4.5, 0, Math.PI * 2);
           ctx.fill();
         } else {
+          // Steinadler (im selben Stil wie die Möwe: Schwanzfächer, geschwungener Flügel & Hakenschnabel)
+          // Gefächerter Schwanz rechts
+          ctx.fillStyle = "#5c280b";
+          ctx.beginPath();
+          ctx.moveTo(cx + 9, cy - 2);
+          ctx.lineTo(cx + 21, cy - 4.5);
+          ctx.lineTo(cx + 19, cy + 3.5);
+          ctx.lineTo(cx + 9, cy + 2);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          // Kräftiger Adlerkörper
           ctx.fillStyle = "#78350f";
           ctx.beginPath();
-          ctx.ellipse(cx, cy, 13.5, 6, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx, cy, 14, 6.4, -0.04, 0, Math.PI * 2);
           ctx.fill(); ctx.stroke();
+
+          // Goldbrauner Nacken-/Kopf-Akzent (typisch Steinadler)
+          ctx.fillStyle = "#b45309";
           ctx.beginPath();
-          ctx.moveTo(cx - 4, cy - 2);
-          ctx.quadraticCurveTo(cx + 3, cy - 16 + wing, cx + 16, cy - 5 + wing * 0.8);
-          ctx.lineTo(cx + 5, cy + 1);
+          ctx.arc(cx - 9.5, cy - 1, 5.2, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          // Kräftige Schwinge mit dunkleren Feder-Spitzen
+          ctx.fillStyle = "#5c280b";
+          ctx.beginPath();
+          ctx.moveTo(cx - 4, cy - 2.5);
+          ctx.quadraticCurveTo(cx + 4, cy - 17 + wing, cx + 17.5, cy - 5.5 + wing * 0.82);
+          ctx.lineTo(cx + 14.5, cy - 1 + wing * 0.65);
+          ctx.lineTo(cx + 5, cy + 1.5);
           ctx.closePath();
           ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#fbbf24";
+
+          // Gelber gekrümmter Hakenschnabel & waches Auge
+          ctx.fillStyle = "#facc15";
           ctx.beginPath();
-          ctx.moveTo(cx - 13, cy - 1);
-          ctx.lineTo(cx - 20, cy + 1);
-          ctx.lineTo(cx - 13, cy + 3);
+          ctx.moveTo(cx - 13.5, cy - 2.2);
+          ctx.quadraticCurveTo(cx - 21, cy - 1.5, cx - 21.5, cy + 2.6);
+          ctx.lineTo(cx - 13.5, cy + 2.2);
           ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.arc(cx - 10.5, cy - 1.6, 1.4, 0, Math.PI * 2);
           ctx.fill();
         }
       } else {
@@ -7752,58 +7919,148 @@
           }
         } else if (b === "mountains") {
           if (obs.variant === 0) {
+            // Verschneite Alpen-Tanne (3 satte Etagen mit dunkler Unterseite & Schneekappen)
             ctx.fillStyle = "#78350f";
-            ctx.fillRect(cx - 5, obs.y - 12, 10, 12);
-            ctx.fillStyle = "#15803d";
-            [[0, -10, 20, -32], [0, -24, 17, -48], [0, -38, 12, -62]].forEach(([_, yBase, halfW, yTop]) => {
+            ctx.fillRect(cx - 4.5, obs.y - 12, 9, 12);
+            ctx.strokeRect(cx - 4.5, obs.y - 12, 9, 12);
+
+            const tiers = [
+              { yBase: -10, halfW: 20, yTop: -34, col: "#14532d" },
+              { yBase: -25, halfW: 16.5, yTop: -49, col: "#15803d" },
+              { yBase: -39, halfW: 12.5, yTop: -63, col: "#16a34a" }
+            ];
+            tiers.forEach((t, idx) => {
+              ctx.fillStyle = t.col;
               ctx.beginPath();
-              ctx.moveTo(cx - halfW, obs.y + yBase);
-              ctx.lineTo(cx, obs.y + yTop);
-              ctx.lineTo(cx + halfW, obs.y + yBase);
+              ctx.moveTo(cx - t.halfW, obs.y + t.yBase);
+              ctx.lineTo(cx, obs.y + t.yTop);
+              ctx.lineTo(cx + t.halfW, obs.y + t.yBase);
               ctx.closePath();
               ctx.fill(); ctx.stroke();
+
+              // Schneehaube auf jeder Etage
+              const snowW = t.halfW * (idx === 2 ? 0.62 : 0.48);
+              const snowY = t.yTop + (t.yBase - t.yTop) * (idx === 2 ? 0.56 : 0.42);
+              ctx.fillStyle = "#f8fafc";
+              ctx.beginPath();
+              ctx.moveTo(cx - snowW, obs.y + snowY);
+              ctx.lineTo(cx, obs.y + t.yTop);
+              ctx.lineTo(cx + snowW, obs.y + snowY);
+              ctx.quadraticCurveTo(cx, obs.y + snowY - 2.5, cx - snowW, obs.y + snowY);
+              ctx.closePath();
+              ctx.fill();
             });
-          } else if (obs.variant === 1) {
-            // Alpen-Wegweiser
-            ctx.fillStyle = "#78350f";
-            ctx.fillRect(cx - 3.5, obs.y - 62, 7, 62);
-            ctx.strokeRect(cx - 3.5, obs.y - 62, 7, 62);
 
-            ctx.fillStyle = "#facc15";
-            ctx.beginPath();
-            ctx.moveTo(obs.x + 4, obs.y - 53);
-            ctx.lineTo(obs.x + 32, obs.y - 53);
-            ctx.lineTo(obs.x + 39, obs.y - 47);
-            ctx.lineTo(obs.x + 32, obs.y - 41);
-            ctx.lineTo(obs.x + 4, obs.y - 41);
-            ctx.closePath();
-            ctx.fill(); ctx.stroke();
-
+            // Kleines Schneepolster am Stammfuß
             ctx.fillStyle = "#f8fafc";
             ctx.beginPath();
-            ctx.roundRect(obs.x + 4, obs.y - 55, 29, 3.5, 2);
+            ctx.ellipse(cx, obs.y - 1.2, 12, 3, 0, Math.PI, 0);
             ctx.fill();
-          } else {
-            // Gipfelkreuz
-            ctx.fillStyle = "#64748b";
+          } else if (obs.variant === 1) {
+            // Alpen-Wanderwegweiser (2 gelbe Schilder mit rot-weiß-roter Bergweg-Spitze & Schnee)
+            ctx.fillStyle = "#78350f";
+            ctx.fillRect(cx - 3.4, obs.y - 62, 6.8, 62);
+            ctx.strokeRect(cx - 3.4, obs.y - 62, 6.8, 62);
+
+            // Oberes gelbes Schild nach rechts + rote Wanderspitze
+            ctx.fillStyle = "#facc15";
             ctx.beginPath();
-            ctx.moveTo(obs.x + 6, obs.y);
-            ctx.lineTo(obs.x + 12, obs.y - 14);
-            ctx.lineTo(obs.x + 30, obs.y - 14);
-            ctx.lineTo(obs.x + 36, obs.y);
+            ctx.moveTo(obs.x + 5, obs.y - 54);
+            ctx.lineTo(obs.x + 32, obs.y - 54);
+            ctx.lineTo(obs.x + 39, obs.y - 48);
+            ctx.lineTo(obs.x + 32, obs.y - 42);
+            ctx.lineTo(obs.x + 5, obs.y - 42);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
 
-            ctx.fillStyle = "#92400e";
-            ctx.fillRect(cx - 3.5, obs.y - 62, 7, 50);
-            ctx.strokeRect(cx - 3.5, obs.y - 62, 7, 50);
-            ctx.fillRect(obs.x + 7, obs.y - 48, 28, 6.5);
-            ctx.strokeRect(obs.x + 7, obs.y - 48, 28, 6.5);
+            ctx.fillStyle = "#dc2626";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 32, obs.y - 53.5);
+            ctx.lineTo(obs.x + 38.5, obs.y - 48);
+            ctx.lineTo(obs.x + 32, obs.y - 42.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(obs.x + 30, obs.y - 52.5, 2.2, 9);
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(obs.x + 10, obs.y - 49, 15, 2);
 
+            // Unteres gelbes Schild nach links
+            ctx.fillStyle = "#eab308";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 37, obs.y - 36);
+            ctx.lineTo(obs.x + 10, obs.y - 36);
+            ctx.lineTo(obs.x + 3, obs.y - 30);
+            ctx.lineTo(obs.x + 10, obs.y - 24);
+            ctx.lineTo(obs.x + 37, obs.y - 24);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(obs.x + 15, obs.y - 31, 15, 2);
+
+            // Schneehaube oben auf dem Pfahl & oberem Schild + Sockel
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 5, obs.y - 56.5, 28, 3.8, 2);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath();
+            ctx.ellipse(cx, obs.y - 1.5, 11, 3.5, 0, Math.PI, 0);
+            ctx.fill(); ctx.stroke();
+          } else {
+            // Gipfelkreuz (geschichteter Steinhaufen-Sockel, Balkenstruktur & goldener Strahlenkranz)
+            ctx.fillStyle = "#475569";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 4, obs.y);
+            ctx.lineTo(obs.x + 10, obs.y - 13);
+            ctx.lineTo(obs.x + 21, obs.y - 16);
+            ctx.lineTo(obs.x + 32, obs.y - 12);
+            ctx.lineTo(obs.x + 38, obs.y);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 9, obs.y);
+            ctx.lineTo(obs.x + 15, obs.y - 10);
+            ctx.lineTo(obs.x + 27, obs.y - 9);
+            ctx.lineTo(obs.x + 32, obs.y);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // Schneerand am Steinsockel
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 11, obs.y - 12.5);
+            ctx.lineTo(obs.x + 21, obs.y - 16);
+            ctx.lineTo(obs.x + 30, obs.y - 12);
+            ctx.closePath();
+            ctx.fill();
+
+            // Kräftige Holzbalken mit Metall-Verstrebung
+            ctx.fillStyle = "#92400e";
+            ctx.fillRect(cx - 3.6, obs.y - 63, 7.2, 50);
+            ctx.strokeRect(cx - 3.6, obs.y - 63, 7.2, 50);
+            ctx.fillRect(obs.x + 6, obs.y - 49.5, 30, 7);
+            ctx.strokeRect(obs.x + 6, obs.y - 49.5, 30, 7);
+
+            // Schrägstreben & goldenes Gipfel-Emblem im Zentrum
+            ctx.strokeStyle = "#d97706";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(cx - 8, obs.y - 53);
+            ctx.lineTo(cx + 8, obs.y - 39);
+            ctx.moveTo(cx + 8, obs.y - 53);
+            ctx.lineTo(cx - 8, obs.y - 39);
+            ctx.stroke();
+
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.7)";
+            ctx.lineWidth = 1.2;
             ctx.fillStyle = "#ffd166";
             ctx.beginPath();
-            ctx.arc(cx, obs.y - 44.8, 3, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.arc(cx, obs.y - 46, 3.8, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
           }
         } else if (b === "stratosphere") {
           if (obs.variant === 0) {
