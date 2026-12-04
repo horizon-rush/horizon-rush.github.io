@@ -1,4 +1,4 @@
-const CACHE_VERSION = "horizon-v11";
+const CACHE_VERSION = "horizon-v2.1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
