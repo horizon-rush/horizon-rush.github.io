@@ -29,7 +29,8 @@
   const BASE_SPEED = 435;
   const MAX_SPEED = 1350;
   const RAMP_METERS = 10000;
-  const BUBBLE_UNLOCK_METERS = 7000;
+  const BUBBLE_UNLOCK_METERS = 5000;
+  const BIOME_BONUS_CENTS = [0, 20, 40, 60, 80, 100];
 
   const DEFAULT_ACTION_TEXT =
     "Herzlichen Glückwunsch zu deinem Run! Trage bei der Buchung deiner nächsten Trainerstunde deine persönliche Kontroll-ID im Feld „Sonstige Fragen“ ein. Nach Ende des Aktionszeitraums werten wir aus und erstatten deinen selbst erspielten Nachlass zurück.";
@@ -569,12 +570,10 @@
   });
 
   // Herausforderungs-Link (?rival=Name:Meter) & Admin-Parameter (?admin=1) prüfen
-  let isAdminUrlEnabled = false;
   function parseUrlParams() {
     try {
       const params = new URLSearchParams(window.location.search);
       if (params.get("admin") === "1") {
-        isAdminUrlEnabled = true;
         setHidden(openAdminTopBtn, false);
       }
 
@@ -684,28 +683,22 @@
     setHidden(friendsBadgeEl, count === 0);
   }
 
-  function getMergedFriends() {
-    const map = new Map();
-    saveData.rivals.forEach((f) => {
-      map.set(f.name.toLowerCase(), {
-        name: f.name,
-        meters: Math.floor(f.meters || 0),
-        cents: Math.floor(f.cents || 0),
-        isFriend: true
-      });
-    });
-    cloudFriends.forEach((cf) => {
-      const key = cf.username.toLowerCase();
-      const prev = map.get(key);
-      map.set(key, {
-        name: cf.username,
-        meters: Math.max(prev ? prev.meters : 0, Math.floor(cf.best_meters || 0)),
-        cents: Math.max(prev ? prev.cents : 0, Math.floor(cf.best_cents || 0)),
-        isFriend: true,
-        playerId: cf.player_id
-      });
-    });
-    return Array.from(map.values());
+  const isIPhone = /iPhone|iPod/i.test(navigator.userAgent);
+  const isIOSDevice = isIPhone || /iPad/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const canUseFullscreenAPI = Boolean(
+    document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen
+  );
+
+  let pendingPlayAfterRotate = false;
+  let waitingForReadyStart = false;
+  let readyMode = "start";
+  let iosToolbarHintSeen = false;
+
+  if (fullscreenBtn && (!canUseFullscreenAPI || isIOSDevice)) {
+    setHidden(fullscreenBtn, true);
+  }
+  if (iosPwaTip && isIOSDevice) {
+    setHidden(iosPwaTip, false);
   }
 
   // Zwei strikt getrennte Bestenlisten ("general" dauerhaft, "event" nur bei aktiver Aktion)
@@ -2554,11 +2547,11 @@
   }
 
   function isNativeFullscreenNow() {
-    return Boolean(document.fullscreenElement || document.webkitFullscreenElement || isStandalonePWA);
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
   }
 
   function isIOSFullscreenNow() {
-    if (!isIOSDevice || isStandalonePWA) return true;
+    if (!isIOSDevice) return true;
     const vv = window.visualViewport;
     const vw = Math.round(vv ? vv.width : window.innerWidth);
     const vh = Math.round(vv ? vv.height : window.innerHeight);
@@ -2579,7 +2572,7 @@
     if (!readyPrompt || !waitingForReadyStart) return;
     const isResume = readyMode === "resume";
 
-    if (isIOSDevice && !isStandalonePWA) {
+    if (isIOSDevice) {
       const fsActive = isIOSFullscreenNow();
       if (readyBadge) readyBadge.textContent = fsActive ? "VOLLBILD AKTIV · iOS" : "QUERFORMAT BEREIT · SAFARI";
       if (readyTitle) readyTitle.textContent = isResume ? "Bereit weiterzuspielen?" : "Bereit zum Start!";
@@ -2744,10 +2737,11 @@
     const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
     try {
       if (isFs) {
+        unlockOrientationOnly();
         if (document.exitFullscreen) await document.exitFullscreen();
         else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
       } else {
-        requestNativeFullscreen(isCoarseMobile());
+        requestNativeFullscreen(isCoarseMobile() && gameState === STATE.PLAYING);
       }
     } catch (_) {
       showToast("Vollbild wird von diesem Browser gerade blockiert.");
@@ -2760,7 +2754,7 @@
       applyViewportLayout();
       return;
     }
-    if (!fromReadyButton && isCoarseMobile() && !isStandalonePWA) {
+    if (!fromReadyButton && isCoarseMobile()) {
       const needsIOSHint = isIOSDevice && !isIOSFullscreenNow() && !iosToolbarHintSeen;
       const needsAndroidFs = !isIOSDevice && canUseFullscreenAPI && !isNativeFullscreenNow();
       if (needsIOSHint || needsAndroidFs) {
@@ -3699,25 +3693,6 @@
     loadActiveCampaignFromCloud();
     renderRewardModal();
   }));
-  function exitFullscreenToPortrait() {
-    try {
-      if (screen.orientation && typeof screen.orientation.unlock === "function") {
-        screen.orientation.unlock();
-      }
-    } catch (_) {}
-
-    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    if (!isFs) return;
-
-    try {
-      if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      } else if (document.webkitExitFullscreen) {
-        document.webkitExitFullscreen();
-      }
-    } catch (_) {}
-  }
-
   const goMenuBtn = document.getElementById("go-menu-btn");
   if (goMenuBtn) {
     goMenuBtn.addEventListener("click", (e) => {
@@ -3728,6 +3703,7 @@
       hideReadyPrompt();
       gameState = STATE.START;
       document.body.classList.remove("is-playing");
+      unlockOrientationOnly();
       meters = 0;
       obstacles = [];
       coins = [];
@@ -3743,7 +3719,6 @@
       updatePiggyHUD(getActivePiggyCents(), false);
       updateMetaUI();
       updateMusicVolume();
-      exitFullscreenToPortrait();
       setTimeout(resize, 80);
     });
   }
@@ -3844,10 +3819,6 @@
   });
 
   document.getElementById("open-settings-top").addEventListener("click", openModal(settingsModal, syncSettingsUI));
-  const openSetStartBtn = document.getElementById("open-set-start");
-  if (openSetStartBtn) {
-    openSetStartBtn.addEventListener("click", openModal(settingsModal, syncSettingsUI));
-  }
   document.getElementById("close-settings").addEventListener("click", (e) => {
     e.stopPropagation();
     closeModal(settingsModal, () => {
@@ -4333,6 +4304,7 @@
           if (typed && typed !== saveData.playerName) savePlayerName(playerNameInput, false);
           setHidden(settingsModal, true);
         }
+        updateMusicVolume();
         return;
       }
     }
@@ -4509,7 +4481,7 @@
     const pool = ["turbo", "magnet"];
     if (!powerState.hasShield) pool.push("shield");
 
-    // 4. Fähigkeit (2×-Blase) erscheint ab 7.000 m
+    // 4. Fähigkeit (2×-Blase) erscheint ab 5.000 m
     if (isBubbleUnlocked && powerState.bubbleTimer <= 0) {
       pool.push("bubble2x", "bubble2x");
     }
@@ -4601,11 +4573,11 @@
     worldOffset += stepPx;
     meters += stepPx / 28;
 
-    // Ankündigung sobald die 2×-Blase ab 7.000 m freigeschaltet wird
+    // Ankündigung sobald die 2×-Blase ab 5.000 m freigeschaltet wird
     if (!maxSpeedAnnounced && meters >= BUBBLE_UNLOCK_METERS) {
       maxSpeedAnnounced = true;
       SFX.bubblePowerup();
-      addFloatingText("7.000 m! 2×-BLASE FREIGESCHALTET!", width * 0.5, height * 0.23, "#ffd166");
+      addFloatingText(`${formatMeters(BUBBLE_UNLOCK_METERS)} m! 2×-BLASE FREIGESCHALTET!`, width * 0.5, height * 0.23, "#ffd166");
     }
 
     // Rivalen-Überholungen (nur echte Spieler)
@@ -4627,10 +4599,20 @@
     }
 
     const currentBiomeIdx = Math.min(Math.floor(meters / BIOME_LENGTH), BIOMES.length - 1);
-    if (currentBiomeIdx > lastBiomeIndex) {
-      lastBiomeIndex = currentBiomeIdx;
+    while (currentBiomeIdx > lastBiomeIndex) {
+      lastBiomeIndex += 1;
+      const zoneBonus = BIOME_BONUS_CENTS[lastBiomeIndex] || 0;
+      if (zoneBonus > 0) {
+        securedCents += zoneBonus;
+        currentRunSession.normalCoins += zoneBonus;
+        updatePiggyHUD(securedCents, true);
+        spawnSparks(player.x, player.y - 34, 18, "#ffd166");
+      }
       SFX.newZone();
-      addFloatingText(`${BIOMES[currentBiomeIdx].name.toUpperCase()}`, width * 0.5, height * 0.30, "#ffffff");
+      const zoneLabel = zoneBonus > 0
+        ? `${BIOMES[lastBiomeIndex].name.toUpperCase()} · BONUS +${formatEuro(zoneBonus)}`
+        : `${BIOMES[lastBiomeIndex].name.toUpperCase()}`;
+      addFloatingText(zoneLabel, width * 0.5, height * 0.28, zoneBonus > 0 ? "#ffd166" : "#ffffff");
     }
 
     // 500 m-Etappen-Sicherung (nur echte eingesammelte Cents!)
@@ -6459,7 +6441,7 @@
     } else if (meters >= BUBBLE_UNLOCK_METERS) {
       ctx.fillStyle = "#2dd4bf";
       ctx.font = "800 10px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText("7.000 m+ · 2×-BLASE BEREIT", centerX, barY + 35);
+      ctx.fillText(`${formatMeters(BUBBLE_UNLOCK_METERS)} m+ · 2×-BLASE BEREIT`, centerX, barY + 35);
     }
 
     ctx.textAlign = "left";
