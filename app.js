@@ -88,6 +88,7 @@
   const challengeBanner = document.getElementById("challenge-banner");
   const startNameInput = document.getElementById("start-name-input");
   const startSaveNameBtn = document.getElementById("start-save-name-btn");
+  const startBackupLink = document.getElementById("start-backup-link");
 
   const goBadge = document.getElementById("go-badge");
   const goScoreEl = document.getElementById("go-score");
@@ -502,15 +503,21 @@
 
   function updateMetaUI() {
     const boardForStart = isCampaignCurrentlyActive() ? "event" : "general";
+    let shownBoard = boardForStart;
     let rankInfo = getPlayerRankInfo(boardForStart);
     if (rankInfo.rank === 0 && boardForStart === "event") {
+      shownBoard = "general";
       rankInfo = getPlayerRankInfo("general");
     }
 
     if (cloudConnected && navigator.onLine && rankInfo.rank > 0) {
-      rankPill.textContent = `🏆 Rang #${rankInfo.rank} / ${rankInfo.total}`;
+      const isEventRank = shownBoard === "event";
+      const rankLabel = isEventRank ? "Aktions-Rang" : "Allgemein-Rang";
+      rankPill.textContent = `🏆 ${rankLabel} #${rankInfo.rank} / ${rankInfo.total}`;
+      rankPill.classList.toggle("is-event", isEventRank);
       setHidden(rankPill, false);
     } else {
+      rankPill.classList.remove("is-event");
       setHidden(rankPill, true);
     }
 
@@ -4161,6 +4168,24 @@
       initAudio();
       savePlayerName(startNameInput, true);
       startNameInput.blur();
+    });
+  }
+
+  if (startBackupLink) {
+    startBackupLink.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      SFX.uiClick();
+      syncSettingsUI();
+      switchSettingsTab("profile");
+      setHidden(settingsModal, false);
+      updateMusicVolume();
+      setTimeout(() => {
+        if (backupCodeInput) {
+          backupCodeInput.scrollIntoView({ behavior: "smooth", block: "center" });
+          backupCodeInput.focus();
+        }
+      }, 60);
     });
   }
 
