@@ -12,8 +12,8 @@
   "launch_handler": {
     "client_mode": "focus-existing"
   },
-  "background_color": "#070d19",
-  "theme_color": "#070d19",
+  "background_color": "#16243a",
+  "theme_color": "#16243a",
   "categories": ["games"],
   "icons": [
     {
