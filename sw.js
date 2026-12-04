@@ -1,8 +1,9 @@
-  const CACHE_VERSION = "horizon-v2.0";
+const CACHE_VERSION = "horizon-v11";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
+  "./supabase.min.js",
   "./app.js",
   "./manifest.json",
   "./impressum.html",
@@ -58,24 +59,17 @@ self.addEventListener("fetch", (event) => {
   // Supabase-API & Echtzeitverkehr niemals cachen (Online/Offline & Ranglisten bleiben echt)
   if (url.hostname.endsWith("supabase.co")) return;
 
-  const isSameOrigin = url.origin === self.location.origin;
-  const isSupabaseSdk =
-    url.hostname === "cdn.jsdelivr.net" &&
-    url.pathname.includes("@supabase/supabase-js");
-
-  if (!isSameOrigin && !isSupabaseSdk) return;
+  if (url.origin !== self.location.origin) return;
 
   // Eigene Dateien immer frisch vom Server anfragen (umgeht HTTP-Cache von GitHub Pages)
-  const networkFetch = isSameOrigin
-    ? fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
-    : fetch(req);
+  const networkFetch = fetch(req.url, { cache: "no-cache", credentials: "same-origin" });
 
   event.respondWith(
     networkFetch
       .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
-          const cacheKey = isSameOrigin ? `${url.origin}${url.pathname}` : req;
+          const cacheKey = `${url.origin}${url.pathname}`;
           caches.open(CACHE_VERSION)
             .then((cache) => cache.put(cacheKey, copy))
             .catch(() => {});
@@ -83,7 +77,7 @@ self.addEventListener("fetch", (event) => {
         return res;
       })
       .catch(async () => {
-        const cached = await caches.match(req, { ignoreSearch: isSameOrigin });
+        const cached = await caches.match(req, { ignoreSearch: true });
         if (cached) return cached;
         if (req.mode === "navigate") {
           return caches.match("./index.html");
