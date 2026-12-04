@@ -4738,7 +4738,9 @@
         }
       }
     } else {
-      player.runCycle += dt * (speed * 0.034);
+      const cadenceRatio = Math.max(0, Math.min(1, (speed - BASE_SPEED) / (MAX_SPEED - BASE_SPEED)));
+      const runCadence = 8.4 + cadenceRatio * 10.4;
+      player.runCycle += dt * runCadence;
       const trailCol = powerState.bubbleTimer > 0
         ? "rgba(255, 209, 102, 0.72)"
         : powerState.turboTimer > 0
@@ -6066,6 +6068,9 @@
     const now = performance.now();
     const currentH = player.h;
     const progressLevel = env.biomeIndex;
+    const speedRatio = gameState === STATE.PLAYING
+      ? Math.max(0, Math.min(1, (speed - BASE_SPEED) / (MAX_SPEED - BASE_SPEED)))
+      : 0;
 
     ctx.save();
     if (powerState.graceTimer > 0 && Math.floor(now / 80) % 2 === 0) {
@@ -6169,32 +6174,33 @@
         ctx.lineTo(4, -27);
         ctx.stroke();
 
-        // Sportlicher Fahrer auf dem Wellen-Gleiter
+        // Fahrer auf dem Wellen-Gleiter (weißes T-Shirt, Föhn-Frisur & Sonnenbrille)
         ctx.fillStyle = "#f8fafc";
         ctx.beginPath();
         ctx.roundRect(-10, -28, 12, 13, 4);
         ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#0284c7";
-        ctx.fillRect(-10, -23, 12, 3);
 
         ctx.fillStyle = "#f2c29b";
         ctx.beginPath();
-        ctx.arc(-3, -33.5, 5.8, 0, Math.PI * 2);
+        ctx.arc(-3, -33.5, 5.6, 0, Math.PI * 2);
         ctx.fill(); ctx.stroke();
 
-        ctx.fillStyle = "#3b281c";
+        // Föhn-Frisur
+        ctx.fillStyle = "#4a2e1b";
         ctx.beginPath();
-        ctx.arc(-3.5, -35.2, 5.6, Math.PI * 0.95, Math.PI * 2.02);
+        ctx.moveTo(-8.8, -34.5);
+        ctx.quadraticCurveTo(-9.5, -40.8, -1.8, -41.6);
+        ctx.quadraticCurveTo(4.2, -42.2, 3.2, -37.2);
+        ctx.quadraticCurveTo(-1, -37.8, -5.8, -36.5);
+        ctx.lineTo(-8.2, -33.5);
         ctx.closePath();
         ctx.fill();
 
-        // Schwimmbrille auf der Stirn & Sonnenbrille
-        ctx.fillStyle = "#38bdf8";
-        ctx.beginPath();
-        ctx.roundRect(-2.5, -38.8, 5.4, 2.6, 1.2);
-        ctx.fill();
+        // Sonnenbrille
         ctx.fillStyle = "#0f172a";
-        ctx.fillRect(-1.2, -34.6, 5.2, 2.4);
+        ctx.beginPath();
+        ctx.roundRect(-1.5, -35.2, 5.4, 2.6, 0.9);
+        ctx.fill();
       }
 
       ctx.restore();
@@ -6203,128 +6209,323 @@
       return;
     }
 
-    // Fließendes Band (hinten am Kopf/Nacken)
-    ctx.strokeStyle = progressLevel >= 4 ? "#ffd166" : "#38bdf8";
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    player.ribbonPoints.forEach((pt, idx) => {
-      if (idx === 0) ctx.moveTo(pt.x, pt.y);
-      else ctx.lineTo(pt.x, pt.y);
-    });
-    ctx.stroke();
+    // Dezente Fahrtwind-Linien erst bei höherem Tempo (kein unnatürlicher Schal mehr)
+    if (gameState === STATE.PLAYING && speedRatio > 0.32) {
+      const windAlpha = (speedRatio - 0.32) * 0.55;
+      ctx.strokeStyle = `rgba(224, 242, 254, ${windAlpha.toFixed(2)})`;
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = "round";
+      const wOff = (now * 0.04) % 14;
+      ctx.beginPath();
+      ctx.moveTo(player.x - 16 - wOff * 0.5, player.y - 34);
+      ctx.lineTo(player.x - 28 - speedRatio * 10 - wOff * 0.5, player.y - 34);
+      ctx.moveTo(player.x - 14 - wOff * 0.3, player.y - 22);
+      ctx.lineTo(player.x - 24 - speedRatio * 8 - wOff * 0.3, player.y - 22);
+      ctx.stroke();
+    }
 
     // Bodenschatten
     const distFromGround = Math.max(0, groundY - player.y);
     const shadowScale = Math.max(0.28, 1 - distFromGround / 210);
-    ctx.fillStyle = "rgba(0,0,0,0.4)";
+    ctx.fillStyle = "rgba(0,0,0,0.38)";
     ctx.beginPath();
-    ctx.ellipse(player.x, groundY + 2, 16 * shadowScale, 3.8 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(player.x, groundY + 2, 15 * shadowScale, 3.6 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.translate(player.x, player.y);
 
-    // Performance-freundliche Fortschritts-Aura (ohne teures shadowBlur!)
+    // Dezente Fortschritts-Aura (ohne shadowBlur)
     if (progressLevel >= 1) {
       const auraCol = progressLevel >= 5
-        ? "rgba(255, 209, 102, 0.16)"
+        ? "rgba(255, 209, 102, 0.14)"
         : progressLevel >= 4
-          ? "rgba(45, 212, 191, 0.16)"
-          : "rgba(56, 189, 248, 0.13)";
+          ? "rgba(45, 212, 191, 0.14)"
+          : "rgba(56, 189, 248, 0.10)";
       ctx.fillStyle = auraCol;
       ctx.beginPath();
-      ctx.arc(0, -currentH * 0.52, 22 + progressLevel * 1.4, 0, Math.PI * 2);
+      ctx.arc(0, -currentH * 0.52, 21 + progressLevel * 1.2, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    const lean = gameState === STATE.PLAYING ? Math.min(0.16, (speed - 380) * 0.0002) : 0.05;
+    // Natürliche Vorlage & leichtes Auf-und-Ab im Laufrhythmus (wächst sauber mit dem Tempo)
+    const lean = gameState === STATE.PLAYING ? 0.04 + speedRatio * 0.14 : 0.02;
+    const bob = player.grounded
+      ? -Math.abs(Math.sin(player.runCycle)) * (1.7 + speedRatio * 1.4) + 0.8
+      : 0;
     ctx.rotate(lean);
     ctx.scale(player.scaleX, player.scaleY);
 
-    const hipY = -17.5;
-    const outlineCol = "rgba(10, 15, 28, 0.72)";
+    const outlineCol = "rgba(15, 23, 42, 0.78)";
+    const hipX = 0;
+    const hipY = -17.5 + bob;
+    const L1 = 8.9;
+    const L2 = 8.7;
 
-    const computeLeg = (phase, isJumpFront) => {
+    // 2-Gelenk-Bein-Berechnung (natürliches Knie, weicher Schritt am Start, dynamischer Sprint bei Tempo)
+    const solveLeg = (a, isFrontJump) => {
+      let fx, fy, footRot;
       if (!player.grounded) {
-        return isJumpFront
-          ? { kx: 5.2, ky: -11.5, fx: 7.4, fy: -3.4, rot: 0.14 }
-          : { kx: -4.2, ky: -10.8, fx: -9.8, fy: -5.2, rot: -0.28 };
+        const falling = Math.max(0, Math.min(1, (player.vy + 220) / 720));
+        if (isFrontJump) {
+          fx = 6.8 - falling * 2.2;
+          fy = -6.8 + falling * 3.8;
+          footRot = 0.12 - falling * 0.16;
+        } else {
+          fx = -8.6 + falling * 4.2;
+          fy = -5.8 + falling * 2.8;
+          footRot = 0.38 - falling * 0.24;
+        }
+      } else {
+        const strideX = 6.8 + speedRatio * 5.6;
+        const liftH = 3.8 + speedRatio * 4.8;
+        const sinA = Math.sin(a);
+        const cosA = Math.cos(a);
+        fx = sinA * strideX;
+        const swingLift = Math.max(0, cosA) * liftH;
+        const pushLift = Math.max(0, -sinA - 0.35) * (2.6 + speedRatio * 2.8);
+        fy = -2.4 - swingLift - pushLift;
+        footRot = cosA > 0.12 ? 0.16 : Math.max(-0.22, Math.min(0.34, -sinA * 0.28));
       }
-      const thighA = Math.sin(phase) * 0.72;
-      const kx = Math.sin(thighA) * 8.4;
-      const ky = hipY + Math.cos(thighA) * 8.4;
-      const kneeBend = Math.max(0, -Math.cos(phase)) * 0.92 + 0.14;
-      const shinA = thighA - kneeBend;
-      const fx = kx + Math.sin(shinA) * 8.1;
-      const fy = Math.min(-2.4, ky + Math.cos(shinA) * 8.1);
-      return { kx, ky, fx, fy, rot: Math.max(-0.35, Math.min(0.28, shinA * 0.35)) };
+
+      const dx = fx - hipX;
+      const dy = fy - hipY;
+      const dist = Math.max(4.5, Math.min(L1 + L2 - 0.35, Math.hypot(dx, dy)));
+      const cosAlpha = Math.max(-1, Math.min(1, (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist)));
+      const alpha = Math.acos(cosAlpha);
+      const kneeAngle = Math.atan2(dy, dx) - alpha;
+      const kx = hipX + Math.cos(kneeAngle) * L1;
+      const ky = hipY + Math.sin(kneeAngle) * L1;
+      return { kx, ky, fx, fy, footRot };
     };
 
-    const drawLeg = (leg, skinCol, shortCol, soleCol, strapCol) => {
+    const drawLeg = (leg, skinCol, shortCol, slideCol) => {
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      // Dunkle Kontur + Haut-Bein (Oberschenkel -> Knie -> Knöchel)
+      // Natürliches Bein (Oberschenkel -> Knie -> Knöchel)
       ctx.strokeStyle = outlineCol;
-      ctx.lineWidth = 6.2;
+      ctx.lineWidth = 5.6;
       ctx.beginPath();
-      ctx.moveTo(0, hipY);
+      ctx.moveTo(hipX, hipY);
       ctx.lineTo(leg.kx, leg.ky);
       ctx.lineTo(leg.fx, leg.fy);
       ctx.stroke();
 
       ctx.strokeStyle = skinCol;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.6;
       ctx.beginPath();
-      ctx.moveTo(0, hipY);
+      ctx.moveTo(hipX, hipY);
       ctx.lineTo(leg.kx, leg.ky);
       ctx.lineTo(leg.fx, leg.fy);
       ctx.stroke();
 
-      // Hosenbein der sportlichen Badehose am Oberschenkel
-      const cuffX = leg.kx * 0.56;
-      const cuffY = hipY + (leg.ky - hipY) * 0.56;
+      // Sportliche Badehose am Oberschenkel
+      const cuffX = hipX + (leg.kx - hipX) * 0.62;
+      const cuffY = hipY + (leg.ky - hipY) * 0.62;
       ctx.strokeStyle = outlineCol;
       ctx.lineWidth = 8.4;
       ctx.beginPath();
-      ctx.moveTo(0, hipY - 0.5);
+      ctx.moveTo(hipX, hipY - 0.5);
       ctx.lineTo(cuffX, cuffY);
       ctx.stroke();
 
       ctx.strokeStyle = shortCol;
       ctx.lineWidth = 6.2;
       ctx.beginPath();
-      ctx.moveTo(0, hipY - 0.5);
+      ctx.moveTo(hipX, hipY - 0.5);
       ctx.lineTo(cuffX, cuffY);
       ctx.stroke();
 
-      // Flip-Flop am Fuß (Sohle, Fußrücken & Zehenriemen)
+      // Klassische Badeschlappen (flache Sohle + breiter Querriemen mit weißen Streifen)
       ctx.save();
-      ctx.translate(leg.fx, leg.fy + 0.8);
-      ctx.rotate(leg.rot);
+      ctx.translate(leg.fx, leg.fy + 0.5);
+      ctx.rotate(leg.footRot);
 
+      // Fuß im Schlappen
       ctx.fillStyle = skinCol;
       ctx.beginPath();
-      ctx.ellipse(2, -1.2, 4.4, 2, 0, Math.PI, 0);
+      ctx.ellipse(2.2, -1.2, 4.6, 2, 0, Math.PI, 0);
       ctx.fill();
 
-      ctx.fillStyle = soleCol;
+      // Sohle
+      ctx.fillStyle = "#0f172a";
       ctx.strokeStyle = outlineCol;
-      ctx.lineWidth = 1.1;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(-3.6, -0.6, 10.2, 2.8, 1.4);
+      ctx.roundRect(-3.8, -0.7, 10.6, 3.1, 1.4);
       ctx.fill(); ctx.stroke();
 
-      ctx.strokeStyle = strapCol;
-      ctx.lineWidth = 1.6;
+      // Breiter Badeschlappen-Riemen + 2 weiße Sportstreifen
+      ctx.fillStyle = slideCol;
       ctx.beginPath();
-      ctx.moveTo(-0.4, -0.4);
-      ctx.lineTo(2.4, -2.5);
-      ctx.lineTo(4.8, -0.4);
-      ctx.stroke();
+      ctx.roundRect(-0.5, -3.1, 5.2, 2.9, [1.6, 1.6, 0.5, 0.5]);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0.6, -2.8, 1.1, 2.3);
+      ctx.fillRect(2.6, -2.8, 1.1, 2.3);
       ctx.restore();
     };
+
+    const drawArm = (phase, isFront) => {
+      const sx = isFront ? 0.8 : -1.2;
+      const sy = -30.2 + bob;
+      const amp = 0.44 + speedRatio * 0.44;
+      const swingA = player.grounded ? Math.sin(phase) * amp : (isFront ? -0.58 : 0.52);
+
+      // Oberarm -> angewinkelter Ellbogen -> locker geschwungener Unterarm
+      const ex = sx + Math.sin(swingA) * 7.2;
+      const ey = sy + Math.cos(swingA) * 7.2;
+      const foreA = swingA + 1.05 + speedRatio * 0.3;
+      const hx = ex + Math.sin(foreA) * 6.4;
+      const hy = ey + Math.cos(foreA) * 6.4;
+
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Haut-Arm
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+
+      ctx.strokeStyle = isFront ? "#f2c29b" : "#d39b74";
+      ctx.lineWidth = 3.1;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+
+      // Kurzer weißer T-Shirt-Ärmel oben an der Schulter
+      const slX = sx + (ex - sx) * 0.52;
+      const slY = sy + (ey - sy) * 0.52;
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 7.2;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(slX, slY);
+      ctx.stroke();
+
+      ctx.strokeStyle = isFront ? "#ffffff" : "#e2e8f0";
+      ctx.lineWidth = 5.1;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(slX, slY);
+      ctx.stroke();
+    };
+
+    const frontLeg = solveLeg(player.runCycle, true);
+    const backLeg = solveLeg(player.runCycle + Math.PI, false);
+
+    // 1. Hinterer Arm & hinteres Bein
+    drawArm(player.runCycle, false);
+    drawLeg(backLeg, "#d39b74", "#0369a1", "#0369a1");
+
+    // 2. Schlichtes weißes T-Shirt (sauberer, sportlicher Schnitt mit leichter Schattierung)
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.25;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(-6.2, -32.2 + bob);
+    ctx.quadraticCurveTo(0.5, -33.4 + bob, 6.6, -32 + bob);
+    ctx.lineTo(5.6, -18.8 + bob);
+    ctx.lineTo(-5.8, -18.8 + bob);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Dezente Stoff-Schattierung am Rücken & Kragen-Kante
+    ctx.fillStyle = "rgba(148, 163, 184, 0.28)";
+    ctx.beginPath();
+    ctx.moveTo(-6, -31.8 + bob);
+    ctx.lineTo(-2.2, -32.2 + bob);
+    ctx.lineTo(-2.6, -19.2 + bob);
+    ctx.lineTo(-5.5, -19.2 + bob);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. Sportliche Badehose (Ozeanblau mit weißem Kordel-Bund)
+    ctx.fillStyle = "#0284c7";
+    ctx.beginPath();
+    ctx.roundRect(-6.1, -20.2 + bob, 12.2, 6.4, [2, 2, 3, 3]);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(-5.6, -19.8 + bob, 11.2, 1.6);
+
+    // 4. Vorderes Bein mit Badeschlappen
+    drawLeg(frontLeg, "#f2c29b", "#0284c7", "#0284c7");
+
+    // 5. Hals, Kopf, Sonnenbrille & Föhn-Frisur
+    const headX = 1.2;
+    const headY = -38.2 + bob;
+
+    ctx.fillStyle = "#e0a980";
+    ctx.fillRect(-1.4, -34.2 + bob, 4.2, 3.4);
+
+    ctx.fillStyle = "#f2c29b";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(headX, headY, 6.2, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Kleines Ohr
+    ctx.fillStyle = "#e6b088";
+    ctx.beginPath();
+    ctx.arc(headX - 4.4, headY + 0.6, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Markante Föhn-Frisur (voluminöse, nach oben & hinten geföhnte Welle)
+    const hairWind = speedRatio * 1.4;
+    ctx.fillStyle = "#4a2e1b";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.moveTo(headX - 5.6, headY - 0.5);
+    ctx.quadraticCurveTo(headX - 7.8 - hairWind, headY - 6.4, headX - 2.2 - hairWind * 0.5, headY - 8.6);
+    ctx.quadraticCurveTo(headX + 5.2, headY - 10.6, headX + 7.2, headY - 5.4);
+    ctx.quadraticCurveTo(headX + 4.8, headY - 3.2, headX + 1.8, headY - 4.2);
+    ctx.quadraticCurveTo(headX - 2.4, headY - 4.8, headX - 3.6, headY - 1.4);
+    ctx.lineTo(headX - 4.8, headY + 1);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Dezenter Haar-Glanz in der Föhnwelle
+    ctx.strokeStyle = "#7c5134";
+    ctx.lineWidth = 1.25;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(headX - 3.2, headY - 6.6);
+    ctx.quadraticCurveTo(headX + 1.4, headY - 8.2, headX + 4.8, headY - 6.4);
+    ctx.stroke();
+
+    // Coole dunkle Sonnenbrille (Bügel + Gläser + feiner Lichtreflex)
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.moveTo(headX - 4.2, headY - 0.4);
+    ctx.lineTo(headX + 1.8, headY - 0.8);
+    ctx.stroke();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.roundRect(headX + 1.2, headY - 2.3, 5.8, 3.2, 1.1);
+    ctx.fill();
+    ctx.fillStyle = "rgba(186, 230, 253, 0.72)";
+    ctx.fillRect(headX + 2.4, headY - 1.7, 2.3, 1.1);
+
+    // 6. Vorderer Arm mit weißem T-Shirt-Ärmel
+    drawArm(player.runCycle + Math.PI, true);
+
+    ctx.restore();
+
+    ctx.save();
+    drawBubbleOverlay(now, currentH);
+    ctx.restore();
+  }
 
     const drawArm = (phase, isFront) => {
       const shoulderX = isFront ? 1.5 : -1.5;
