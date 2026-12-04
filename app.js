@@ -2826,7 +2826,8 @@
 
       right.appendChild(score);
 
-      if ((entry.cents || 0) > 0) {
+      const showEventPrices = activeLeaderboardTab === "event" && isCampaignCurrentlyActive();
+      if (showEventPrices && (entry.cents || 0) > 0) {
         const euroSpan = document.createElement("span");
         euroSpan.className = "lb-euro";
         euroSpan.textContent = formatEuro(entry.cents);
