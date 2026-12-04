@@ -2486,6 +2486,10 @@
   let lastObstacleType = null;
   let lastSmallStyle = -1;
   let lastTallStyle = -1;
+  let poolLifeguardShown = 0;
+  let poolObstaclesSpawned = 0;
+  let poolFirstSignAt = 5;
+  let poolObstaclesUntilSecondSign = 0;
   let coins = [];
   let powerups = [];
   let nextPowerupMeters = 320;
@@ -2826,6 +2830,10 @@
     worldOffset = 0;
     obstacles = [];
     lastObstacleType = null;
+    poolLifeguardShown = 0;
+    poolObstaclesSpawned = 0;
+    poolFirstSignAt = 4 + Math.floor(Math.random() * 3);
+    poolObstaclesUntilSecondSign = 0;
     coins = [];
     powerups = [];
     nextPowerupMeters = 320;
@@ -4418,11 +4426,30 @@
     const seed = Math.random() * 100;
     const isMaxSpeed = meters >= RAMP_METERS;
 
+    // Bademeister im Stuhl kommt im Freibad genau 2x vor ("ACHTUNG!", 5-6 Hindernisse später "RUTSCHIG!")
+    let forcedPoolSign = -1;
+    if (env.biomeId === "pool") {
+      poolObstaclesSpawned += 1;
+      if (poolLifeguardShown === 1 && poolObstaclesUntilSecondSign > 0) {
+        poolObstaclesUntilSecondSign -= 1;
+      }
+      if (poolLifeguardShown === 0 && poolObstaclesSpawned >= poolFirstSignAt) {
+        forcedPoolSign = 2;
+        poolLifeguardShown = 1;
+        poolObstaclesUntilSecondSign = 5 + Math.floor(Math.random() * 2);
+      } else if (poolLifeguardShown === 1 && poolObstaclesUntilSecondSign <= 0) {
+        forcedPoolSign = 4;
+        poolLifeguardShown = 2;
+      }
+    }
+
     // Faire High-Speed-Regel: Nach einem hohen Hindernis folgt kein sofortiges Flug-Objekt
     const allowAir = meters > 180 && lastObstacleType !== "bird" && !(isMaxSpeed && lastObstacleType === "tall");
 
     let type = "small";
-    if (allowAir && roll < 0.27) {
+    if (forcedPoolSign !== -1) {
+      type = "small";
+    } else if (allowAir && roll < 0.27) {
       type = "bird";
     } else if (roll < 0.64) {
       type = "small";
@@ -4447,11 +4474,26 @@
     }
 
     if (type === "small") {
-      const SMALL_COUNTS = { pool: 4, coast: 5, harbor: 5, mountains: 4, stratosphere: 2, space: 3 };
-      const smallCount = SMALL_COUNTS[env.biomeId] || 2;
-      let styleIdx = Math.floor(Math.random() * smallCount);
-      if (styleIdx === lastSmallStyle) styleIdx = (styleIdx + 1) % smallCount;
-      lastSmallStyle = styleIdx;
+      let styleIdx = 0;
+      if (env.biomeId === "pool") {
+        if (forcedPoolSign !== -1) {
+          styleIdx = forcedPoolSign;
+        } else {
+          // Reguläre kleine Freibad-Hindernisse: 0 = Startblock, 1 = Rettungsring, 3 = Aufrollwagen
+          const poolRegular = [0, 1, 3];
+          styleIdx = poolRegular[Math.floor(Math.random() * poolRegular.length)];
+          if (styleIdx === lastSmallStyle) {
+            styleIdx = poolRegular[(poolRegular.indexOf(styleIdx) + 1) % poolRegular.length];
+          }
+          lastSmallStyle = styleIdx;
+        }
+      } else {
+        const SMALL_COUNTS = { coast: 5, harbor: 5, mountains: 4, stratosphere: 2, space: 3 };
+        const smallCount = SMALL_COUNTS[env.biomeId] || 2;
+        styleIdx = Math.floor(Math.random() * smallCount);
+        if (styleIdx === lastSmallStyle) styleIdx = (styleIdx + 1) % smallCount;
+        lastSmallStyle = styleIdx;
+      }
 
       obstacles.push({
         type: "small",
@@ -4837,7 +4879,7 @@
       const oBox = {
         left: obs.x + 5,
         right: obs.x + obs.w - 5,
-        top: obs.y - obs.h + 4,
+        top: obs.type === "bird" ? obs.y - 125 : obs.y - obs.h + 4,
         bottom: obs.y - (obs.type === "bird" ? 3 : 0)
       };
 
@@ -5977,38 +6019,43 @@
             ctx.textAlign = "center";
             ctx.fillText("1", obs.x + 24, obs.y - 6.5);
           } else if (obs.variant === 1) {
-            // Schwimmbretter-Stapel mit Griff-Ausschnitten & Schaumstoff-Kante
-            const boards = [
-              { x: 4,  y: -9.5,  w: 38, col: "#0284c7", hi: "#38bdf8" },
-              { x: 6,  y: -18.5, w: 35, col: "#0ea5e9", hi: "#7dd3fc" },
-              { x: 8,  y: -27.5, w: 32, col: "#f59e0b", hi: "#fde68a" }
-            ];
-            boards.forEach((bd) => {
-              const bx = obs.x + bd.x;
-              const by = obs.y + bd.y;
-              ctx.fillStyle = bd.col;
-              ctx.beginPath();
-              ctx.roundRect(bx, by, bd.w, 8.5, [6, 6, 2, 2]);
-              ctx.fill(); ctx.stroke();
+            // Rettungsring am Pfahl (jetzt im Freibad, sauber gerahmt)
+            ctx.fillStyle = "#cbd5e1";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 17, obs.y - 33, 12, 33, [4, 4, 1, 1]);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#64748b";
+            ctx.fillRect(obs.x + 15, obs.y - 3.5, 16, 3.5);
 
-              // Obere Schaumstoff-Glanzkante
-              ctx.fillStyle = bd.hi;
-              ctx.beginPath();
-              ctx.roundRect(bx + 2.5, by + 1.2, bd.w - 5, 2.2, 1.2);
-              ctx.fill();
+            const rx = obs.x + 23;
+            const ry = obs.y - 15.5;
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.arc(rx, ry, 13.4, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
 
-              // Zwei ovale Griff-Löcher
-              ctx.fillStyle = "rgba(15, 23, 42, 0.45)";
+            ctx.strokeStyle = "#ef4444";
+            ctx.lineWidth = 4.8;
+            [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5].forEach((a) => {
               ctx.beginPath();
-              ctx.ellipse(bx + 9, by + 5, 2.6, 1.4, 0, 0, Math.PI * 2);
-              ctx.ellipse(bx + 17, by + 5, 2.6, 1.4, 0, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.arc(rx, ry, 9.9, a - 0.28, a + 0.28);
+              ctx.stroke();
             });
-          } else if (obs.variant === 2) {
-            // Fan im Freibad-Stuhl (rote/gelbe/grüne Badehose) mit LP-SWIM / LP-GAMES Schild
-            const trunkCols = ["#ef4444", "#facc15", "#22c55e"];
-            const trunkCol = trunkCols[Math.floor(seed) % 3];
-            const signLabel = Math.floor(seed / 3) % 2 === 0 ? "LP-SWIM" : "LP-GAMES";
+
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.68)";
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.arc(rx, ry, 13.4, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = "#94a3b8";
+            ctx.beginPath();
+            ctx.arc(rx, ry, 6.2, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+          } else if (obs.variant === 2 || obs.variant === 4) {
+            // Bademeister im Stuhl mit Pfeife um den Hals & Warnschild ("ACHTUNG!" / "RUTSCHIG!")
+            const isSlippery = obs.variant === 4;
+            const signLabel = isSlippery ? "RUTSCHIG!" : "ACHTUNG!";
 
             // Klappstuhl-Gestell
             ctx.strokeStyle = "#e2e8f0";
@@ -6023,7 +6070,7 @@
             ctx.lineTo(obs.x + 36, obs.y - 1);
             ctx.stroke();
 
-            // Beine (nach vorne angewinkelt)
+            // Beine
             ctx.strokeStyle = "#f5cba7";
             ctx.lineWidth = 3.6;
             ctx.beginPath();
@@ -6032,27 +6079,46 @@
             ctx.lineTo(obs.x + 13, obs.y - 1.5);
             ctx.stroke();
 
-            // Bunte Badehose (Rot, Gelb oder Grün)
+            // Rote Bademeister-Shorts
             ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
             ctx.lineWidth = 1.2;
-            ctx.fillStyle = trunkCol;
+            ctx.fillStyle = "#dc2626";
             ctx.beginPath();
             ctx.roundRect(obs.x + 18, obs.y - 13, 13.5, 5.8, 2.5);
             ctx.fill(); ctx.stroke();
 
-            // Oberkörper
-            ctx.fillStyle = "#f5cba7";
+            // Rotes Bademeister-Shirt mit weißem Streifen
+            ctx.fillStyle = "#ef4444";
             ctx.beginPath();
-            ctx.roundRect(obs.x + 24.5, obs.y - 20, 7.5, 8.2, 3);
+            ctx.roundRect(obs.x + 24.5, obs.y - 20, 7.8, 8.2, 3);
             ctx.fill(); ctx.stroke();
 
-            // Kopf mit Sonnenbrille
+            // Kordel & silberne Trillerpfeife um den Hals
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 27, obs.y - 19.8);
+            ctx.lineTo(obs.x + 25.5, obs.y - 15.2);
+            ctx.lineTo(obs.x + 29, obs.y - 19.5);
+            ctx.stroke();
+            ctx.fillStyle = "#e2e8f0";
+            ctx.beginPath();
+            ctx.arc(obs.x + 25.4, obs.y - 14.8, 1.8, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            // Kopf mit Sonnenbrille & rotem Bademeister-Cap
             ctx.fillStyle = "#f5cba7";
             ctx.beginPath();
             ctx.arc(obs.x + 28, obs.y - 23.2, 4, 0, Math.PI * 2);
             ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#dc2626";
+            ctx.beginPath();
+            ctx.arc(obs.x + 28, obs.y - 24, 4.1, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillRect(obs.x + 22.8, obs.y - 24.6, 5.5, 1.4);
             ctx.fillStyle = "#0f172a";
-            ctx.fillRect(obs.x + 24.2, obs.y - 24.4, 3.8, 1.8);
+            ctx.fillRect(obs.x + 24.4, obs.y - 23.2, 3.4, 1.5);
 
             // Hochgehaltener Arm + Schild-Stab
             ctx.strokeStyle = "#f5cba7";
@@ -6066,22 +6132,22 @@
             ctx.lineWidth = 1.8;
             ctx.beginPath();
             ctx.moveTo(obs.x + 20.5, obs.y - 22);
-            ctx.lineTo(obs.x + 20.5, obs.y - 27.5);
+            ctx.lineTo(obs.x + 20.5, obs.y - 28);
             ctx.stroke();
 
-            // Schild: LP-SWIM oder LP-GAMES (etwas größer & bei Tempo klar lesbar)
-            ctx.fillStyle = "#ffffff";
-            ctx.strokeStyle = "#0284c7";
-            ctx.lineWidth = 1.6;
+            // Gelb-rotes Bademeister-Warnschild ("ACHTUNG!" / "RUTSCHIG!")
+            ctx.fillStyle = "#facc15";
+            ctx.strokeStyle = "#dc2626";
+            ctx.lineWidth = 1.8;
             ctx.beginPath();
-            ctx.roundRect(obs.x, obs.y - 41, 46, 14, 3.5);
+            ctx.roundRect(obs.x - 2, obs.y - 42, 50, 14.5, 3.5);
             ctx.fill(); ctx.stroke();
 
             ctx.fillStyle = "#0f172a";
-            ctx.font = "900 8.2px -apple-system, sans-serif";
+            ctx.font = "900 7.9px -apple-system, sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(signLabel, obs.x + 23, obs.y - 33.8);
+            ctx.fillText(signLabel, obs.x + 23, obs.y - 34.5);
           } else {
             // Schwimmleinen-Aufrollwagen mit Wellenbrecher-Scheiben, Kurbel & Rollen
             // Kurzes herabhängendes Leinen-Ende links
@@ -6286,37 +6352,84 @@
               ctx.fill();
             });
           } else if (obs.variant === 3) {
-            // Rettungsring am Holzpfahl (etwas größer & sauber gerahmt)
-            ctx.fillStyle = "#78350f";
-            ctx.beginPath();
-            ctx.roundRect(obs.x + 17, obs.y - 33, 12, 33, [4, 4, 1, 1]);
-            ctx.fill(); ctx.stroke();
+            // Schwerer Schiffsanker im Sand (Querstock, Ring, Flunken & gewickeltes Schiffstau)
+            const cx = obs.x + 23;
 
-            const rx = obs.x + 23;
-            const ry = obs.y - 15;
-            ctx.fillStyle = "#f8fafc";
-            ctx.beginPath();
-            ctx.arc(rx, ry, 13.2, 0, Math.PI * 2);
-            ctx.fill(); ctx.stroke();
+            ctx.save();
+            ctx.translate(cx, obs.y - 3);
+            ctx.rotate(-0.12);
 
-            ctx.strokeStyle = "#ef4444";
-            ctx.lineWidth = 4.8;
-            [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5].forEach((a) => {
-              ctx.beginPath();
-              ctx.arc(rx, ry, 9.8, a - 0.28, a + 0.28);
-              ctx.stroke();
-            });
-
-            ctx.strokeStyle = "rgba(10, 15, 28, 0.68)";
-            ctx.lineWidth = 1.25;
+            // Geschwungener Ankerbogen (mit dunkler Außenkontur & Stahlkern)
+            ctx.lineCap = "round";
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.78)";
+            ctx.lineWidth = 6.8;
             ctx.beginPath();
-            ctx.arc(rx, ry, 13.2, 0, Math.PI * 2);
+            ctx.arc(0, -14.5, 13.2, Math.PI * 0.16, Math.PI * 0.84);
             ctx.stroke();
 
-            ctx.fillStyle = "#78350f";
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = 4.2;
             ctx.beginPath();
-            ctx.arc(rx, ry, 6.2, 0, Math.PI * 2);
+            ctx.arc(0, -14.5, 13.2, Math.PI * 0.16, Math.PI * 0.84);
+            ctx.stroke();
+
+            // Spitze Ankerflunken links & rechts
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.2;
+            ctx.fillStyle = "#64748b";
+            [-1, 1].forEach((dir) => {
+              ctx.beginPath();
+              ctx.moveTo(dir * 13.8, -11.5);
+              ctx.lineTo(dir * 16.2, -3.5);
+              ctx.lineTo(dir * 8.2, -6.8);
+              ctx.closePath();
+              ctx.fill(); ctx.stroke();
+            });
+
+            // Haupt-Schaft & Querstock
+            ctx.fillStyle = "#475569";
+            ctx.beginPath();
+            ctx.roundRect(-2.6, -26.5, 5.2, 26, 2);
             ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#64748b";
+            ctx.beginPath();
+            ctx.roundRect(-10.5, -23.5, 21, 3.8, 1.8);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#94a3b8";
+            ctx.beginPath();
+            ctx.arc(-10.5, -21.6, 2.5, 0, Math.PI * 2);
+            ctx.arc(10.5, -21.6, 2.5, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            // Oberer Ankerring
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.75)";
+            ctx.lineWidth = 4.2;
+            ctx.beginPath();
+            ctx.arc(0, -29.2, 3.6, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 2.1;
+            ctx.beginPath();
+            ctx.arc(0, -29.2, 3.6, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Gewickeltes Schiffstau um den Schaft
+            ctx.strokeStyle = "#d97706";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(-4, -17.5);
+            ctx.lineTo(4, -15.2);
+            ctx.moveTo(-4, -13);
+            ctx.lineTo(4, -10.8);
+            ctx.stroke();
+            ctx.restore();
+
+            // Kleines Sandhäufchen am Sockel
+            ctx.fillStyle = "#eab308";
+            ctx.beginPath();
+            ctx.ellipse(cx, obs.y - 1.2, 13, 3.2, 0, Math.PI, 0);
+            ctx.fill();
           } else {
             // Treibholz mit Ast-Stumpf, Maserung & Seestern
             ctx.fillStyle = "#92400e";
