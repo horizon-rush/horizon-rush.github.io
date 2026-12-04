@@ -1983,7 +1983,7 @@ body.is-playing .piggy-pill {
     max-height: none;
   }
 
-  #settings-pane-profile.settings-list {
+  #settings-pane-profile.settings-list:not(.is-hidden) {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
