@@ -6912,80 +6912,250 @@
         } else if (b === "stratosphere") {
           const cx = obs.x + 23;
           if (obs.variant === 0) {
-            ctx.fillStyle = "#334155";
+            // Stratosphären-Wettersonde (Dreibein, Metall-Gehäuse, Sensor-Linse & Schalen-Windmesser)
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 2.4;
             ctx.beginPath();
-            ctx.roundRect(cx - 10, obs.y - 24, 20, 24, 5);
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = blinkOn ? "#2dd4bf" : "#0ea5e9";
-            ctx.beginPath();
-            ctx.arc(cx, obs.y - 15, 5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = "#cbd5e1";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(cx, obs.y - 24);
-            ctx.lineTo(cx, obs.y - 31);
+            ctx.moveTo(cx - 8, obs.y - 8);
+            ctx.lineTo(cx - 14, obs.y);
+            ctx.moveTo(cx + 8, obs.y - 8);
+            ctx.lineTo(cx + 14, obs.y);
+            ctx.moveTo(cx, obs.y - 8);
+            ctx.lineTo(cx, obs.y);
             ctx.stroke();
-          } else {
-            // Solar-Forschungskapsel
-            ctx.fillStyle = "#1d4ed8";
-            ctx.fillRect(obs.x + 2, obs.y - 21, 13, 8);
-            ctx.fillRect(obs.x + 31, obs.y - 21, 13, 8);
-            ctx.strokeRect(obs.x + 2, obs.y - 21, 13, 8);
-            ctx.strokeRect(obs.x + 31, obs.y - 21, 13, 8);
 
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.75)";
+            ctx.lineWidth = 1.3;
             ctx.fillStyle = "#e2e8f0";
             ctx.beginPath();
-            ctx.roundRect(cx - 9, obs.y - 27, 18, 25, 6);
+            ctx.roundRect(cx - 12, obs.y - 26, 24, 20, 5);
             ctx.fill(); ctx.stroke();
+
+            // Dunkles Front-Panel & leuchtende Sensor-Linse
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath();
+            ctx.roundRect(cx - 9, obs.y - 23.5, 18, 14, 3);
+            ctx.fill();
+
+            ctx.fillStyle = blinkOn ? "rgba(45, 212, 191, 0.34)" : "rgba(56, 189, 248, 0.25)";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 16.5, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = blinkOn ? "#2dd4bf" : "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 16.5, 4.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(cx - 1.5, obs.y - 18, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Drehender Schalen-Windmesser oben auf dem Mast
+            const spin = Math.sin(now * 0.016 + seed) * 7.5;
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(cx, obs.y - 26);
+            ctx.lineTo(cx, obs.y - 34);
+            ctx.moveTo(cx - spin, obs.y - 33);
+            ctx.lineTo(cx + spin, obs.y - 33);
+            ctx.stroke();
+
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(cx - spin, obs.y - 33, 2.3, 0, Math.PI * 2);
+            ctx.arc(cx + spin, obs.y - 33, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Solar-Forschungskapsel (Solar-Paneele mit Raster, Goldfolie & Status-LED)
+            // Zwei tiefblaue Solar-Flügel mit Zellen-Raster
+            [obs.x + 1, obs.x + 31].forEach((sx) => {
+              ctx.fillStyle = "#1d4ed8";
+              ctx.beginPath();
+              ctx.roundRect(sx, obs.y - 22, 14, 10, 2);
+              ctx.fill(); ctx.stroke();
+              ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
+              ctx.lineWidth = 0.9;
+              ctx.beginPath();
+              ctx.moveTo(sx + 4.7, obs.y - 22);
+              ctx.lineTo(sx + 4.7, obs.y - 12);
+              ctx.moveTo(sx + 9.4, obs.y - 22);
+              ctx.lineTo(sx + 9.4, obs.y - 12);
+              ctx.moveTo(sx, obs.y - 17);
+              ctx.lineTo(sx + 14, obs.y - 17);
+              ctx.stroke();
+              ctx.strokeStyle = "rgba(10, 15, 28, 0.68)";
+              ctx.lineWidth = 1.3;
+            });
+
+            // Stützfüße & goldene Thermofolie unten
+            ctx.fillStyle = "#d97706";
+            ctx.beginPath();
+            ctx.roundRect(cx - 10, obs.y - 10, 20, 10, [2, 2, 3, 3]);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#facc15";
+            ctx.fillRect(cx - 7, obs.y - 8, 5, 6);
+
+            // Weiß-silberne Kapsel-Kuppel
+            ctx.fillStyle = "#f1f5f9";
+            ctx.beginPath();
+            ctx.roundRect(cx - 9.5, obs.y - 29, 19, 20, [7, 7, 2, 2]);
+            ctx.fill(); ctx.stroke();
+
+            // Bullauge / Sensor + Antenne oben
+            ctx.fillStyle = "#0f172a";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 19, 4.8, 0, Math.PI * 2);
+            ctx.fill();
             ctx.fillStyle = blinkOn ? "#ffd166" : "#38bdf8";
             ctx.beginPath();
-            ctx.arc(cx, obs.y - 16, 3.8, 0, Math.PI * 2);
+            ctx.arc(cx, obs.y - 19, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(cx, obs.y - 29);
+            ctx.lineTo(cx, obs.y - 34.5);
+            ctx.stroke();
+            ctx.fillStyle = "#2dd4bf";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 35, 2, 0, Math.PI * 2);
             ctx.fill();
           }
         } else {
           const cx = obs.x + 23;
           if (obs.variant === 2) {
-            // Mond-Rover
-            ctx.fillStyle = "#cbd5e1";
-            ctx.beginPath();
-            ctx.roundRect(obs.x + 7, obs.y - 21, 32, 13, 4);
-            ctx.fill(); ctx.stroke();
-
-            ctx.fillStyle = "#38bdf8";
-            ctx.fillRect(obs.x + 11, obs.y - 18, 12, 6);
-
-            ctx.strokeStyle = "#ffd166";
+            // Mond-Rover (Goldfolien-Akzent, Cockpit, Parabolantenne & 3 Profilräder mit Aufhängung)
+            // Rad-Aufhängungs-Streben
+            ctx.strokeStyle = "#94a3b8";
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(obs.x + 31, obs.y - 21);
-            ctx.lineTo(obs.x + 31, obs.y - 28);
-            ctx.arc(obs.x + 31, obs.y - 29, 5, Math.PI * 0.15, Math.PI * 0.85);
+            ctx.moveTo(obs.x + 11, obs.y - 5.5);
+            ctx.lineTo(obs.x + 15, obs.y - 11);
+            ctx.lineTo(obs.x + 31, obs.y - 11);
+            ctx.lineTo(obs.x + 35, obs.y - 5.5);
+            ctx.moveTo(obs.x + 23, obs.y - 11);
+            ctx.lineTo(obs.x + 23, obs.y - 5.5);
             ctx.stroke();
 
-            ctx.fillStyle = "#334155";
-            [12, 23, 34].forEach((wx) => {
+            // Haupt-Chassis (Weiß-Silber + Goldfolien-Heck)
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.3;
+            ctx.fillStyle = "#e2e8f0";
+            ctx.beginPath();
+            ctx.roundRect(obs.x + 5, obs.y - 23.5, 35, 13.5, 4);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#f59e0b";
+            ctx.fillRect(obs.x + 27, obs.y - 22.5, 11.5, 11.5);
+            ctx.strokeRect(obs.x + 27, obs.y - 22.5, 11.5, 11.5);
+
+            // Schräges Cockpit-Visier vorne links + Scheinwerfer
+            ctx.fillStyle = "#0ea5e9";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 8, obs.y - 21);
+            ctx.lineTo(obs.x + 23, obs.y - 21);
+            ctx.lineTo(obs.x + 23, obs.y - 13.5);
+            ctx.lineTo(obs.x + 11, obs.y - 13.5);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+            ctx.fillRect(obs.x + 11.5, obs.y - 19.8, 7, 2);
+
+            ctx.fillStyle = "#fef08a";
+            ctx.beginPath();
+            ctx.arc(obs.x + 5.5, obs.y - 15.5, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Parabol-Antenne & Kamera-Mast oben
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 32, obs.y - 23.5);
+            ctx.lineTo(obs.x + 32, obs.y - 31);
+            ctx.stroke();
+            ctx.fillStyle = "#ffd166";
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.7)";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(obs.x + 31, obs.y - 31, 6.2, Math.PI * 0.15, Math.PI * 0.95);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // 3 kräftige Mond-Profilräder mit hellen Felgen
+            [11, 23, 35].forEach((wx) => {
+              ctx.fillStyle = "#1e293b";
               ctx.beginPath();
-              ctx.arc(obs.x + wx, obs.y - 4.5, 4.5, 0, Math.PI * 2);
+              ctx.arc(obs.x + wx, obs.y - 5.2, 5.2, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+              ctx.fillStyle = "#cbd5e1";
+              ctx.beginPath();
+              ctx.arc(obs.x + wx, obs.y - 5.2, 2.2, 0, Math.PI * 2);
               ctx.fill();
             });
           } else {
-            ctx.fillStyle = obs.variant === 0 ? "#38bdf8" : "#c084fc";
+            // Kosmos-Kristallcluster (3 Spitzen auf Mondgestein mit Facetten & leisem Glühen)
+            const isCyan = obs.variant === 0;
+            const mainCol = isCyan ? "#38bdf8" : "#c084fc";
+            const darkCol = isCyan ? "#0284c7" : "#9333ea";
+            const hiCol = isCyan ? "#e0f2fe" : "#f3e8ff";
+            const haloCol = isCyan ? "rgba(56, 189, 248, 0.22)" : "rgba(192, 132, 252, 0.22)";
+
+            // Weicher Hintergrund-Schimmer (ohne shadowBlur)
+            ctx.fillStyle = haloCol;
             ctx.beginPath();
-            ctx.moveTo(cx - 12, obs.y);
-            ctx.lineTo(cx - 7, obs.y - 22);
-            ctx.lineTo(cx, obs.y - 31);
-            ctx.lineTo(cx + 9, obs.y - 20);
-            ctx.lineTo(cx + 12, obs.y);
+            ctx.arc(cx, obs.y - 16, 19, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Linke & rechte Nebenkristalle
+            ctx.fillStyle = darkCol;
+            ctx.beginPath();
+            ctx.moveTo(cx - 16, obs.y - 2);
+            ctx.lineTo(cx - 18, obs.y - 19);
+            ctx.lineTo(cx - 11, obs.y - 24);
+            ctx.lineTo(cx - 5, obs.y - 2);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "rgba(255,255,255,0.45)";
+
             ctx.beginPath();
-            ctx.moveTo(cx - 2, obs.y - 29);
-            ctx.lineTo(cx - 6, obs.y - 12);
-            ctx.lineTo(cx + 1, obs.y - 8);
+            ctx.moveTo(cx + 5, obs.y - 2);
+            ctx.lineTo(cx + 12, obs.y - 23);
+            ctx.lineTo(cx + 18, obs.y - 16);
+            ctx.lineTo(cx + 16, obs.y - 2);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // Hoher Hauptkristall in der Mitte
+            ctx.fillStyle = mainCol;
+            ctx.beginPath();
+            ctx.moveTo(cx - 9, obs.y - 2);
+            ctx.lineTo(cx - 6.5, obs.y - 25);
+            ctx.lineTo(cx, obs.y - 34);
+            ctx.lineTo(cx + 7.5, obs.y - 24);
+            ctx.lineTo(cx + 9.5, obs.y - 2);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // Helle Licht-Facette
+            ctx.fillStyle = hiCol;
+            ctx.beginPath();
+            ctx.moveTo(cx, obs.y - 33);
+            ctx.lineTo(cx - 5.5, obs.y - 24);
+            ctx.lineTo(cx - 2, obs.y - 6);
+            ctx.lineTo(cx + 1, obs.y - 18);
             ctx.closePath();
             ctx.fill();
+
+            // Dunkler Mondgesteins-Sockel
+            ctx.fillStyle = "#334155";
+            ctx.beginPath();
+            ctx.moveTo(obs.x + 5, obs.y);
+            ctx.lineTo(obs.x + 11, obs.y - 6);
+            ctx.lineTo(obs.x + 35, obs.y - 6);
+            ctx.lineTo(obs.x + 41, obs.y);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
           }
         }
       } else if (obs.type === "bird") {
@@ -7153,39 +7323,109 @@
           ctx.arc(cx + 16, cy - 1, 2, 0, Math.PI * 2);
           ctx.fill();
         } else if (b === "stratosphere") {
-          ctx.strokeStyle = "#334155";
-          ctx.lineWidth = 2.4;
+          // Stratosphären-Höhengleiter (schnittiger Flügel, Cockpit-Kuppel & Ionen-Strahl)
+          const pulse = Math.sin(now * 0.02 + seed) * 4;
+
+          // Leuchtender Ionen-Antriebsstrahl hinten rechts
+          ctx.fillStyle = "rgba(45, 212, 191, 0.45)";
           ctx.beginPath();
-          ctx.moveTo(cx - 17, cy - 3);
-          ctx.lineTo(cx + 17, cy - 3);
-          ctx.stroke();
-          ctx.fillStyle = "#38bdf8";
-          ctx.beginPath();
-          ctx.roundRect(cx - 10, cy - 6, 20, 9, 3);
-          ctx.fill(); ctx.stroke();
-          ctx.fillStyle = blinkOn ? "#ef4444" : "#4ade80";
-          ctx.beginPath();
-          ctx.arc(cx - 5, cy - 1.5, 2.2, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (b === "space") {
-          const tail = ctx.createLinearGradient(cx - 14, cy, cx + 32, cy);
-          tail.addColorStop(0, "rgba(255, 209, 102, 0.85)");
-          tail.addColorStop(1, "rgba(56, 189, 248, 0)");
-          ctx.fillStyle = tail;
-          ctx.beginPath();
-          ctx.moveTo(cx - 10, cy - 9);
-          ctx.lineTo(cx + 34, cy);
-          ctx.lineTo(cx - 10, cy + 9);
+          ctx.moveTo(cx + 14, cy - 3.5);
+          ctx.lineTo(cx + 28 + pulse, cy);
+          ctx.lineTo(cx + 14, cy + 3.5);
           ctx.closePath();
           ctx.fill();
 
-          ctx.fillStyle = "#fb923c";
+          // Heck-Leitwerk oben
+          ctx.fillStyle = "#0284c7";
           ctx.beginPath();
-          ctx.arc(cx - 8, cy, 10.5, 0, Math.PI * 2);
+          ctx.moveTo(cx + 7, cy - 2);
+          ctx.lineTo(cx + 18, cy - 11);
+          ctx.lineTo(cx + 15, cy - 1);
+          ctx.closePath();
           ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#fef08a";
+
+          // Schnittiger Gleiter-Rumpf (fliegt nach links)
+          ctx.fillStyle = "#e2e8f0";
           ctx.beginPath();
-          ctx.arc(cx - 11, cy - 2, 4.5, 0, Math.PI * 2);
+          ctx.moveTo(cx - 21, cy + 1);
+          ctx.quadraticCurveTo(cx - 6, cy - 8, cx + 16, cy - 4);
+          ctx.lineTo(cx + 14, cy + 4.5);
+          ctx.quadraticCurveTo(cx - 6, cy + 6.5, cx - 21, cy + 1);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          // Solar-Tragfläche & türkise Cockpit-Kanzel
+          ctx.fillStyle = "#1d4ed8";
+          ctx.beginPath();
+          ctx.moveTo(cx - 4, cy + 2);
+          ctx.lineTo(cx + 10, cy + 10);
+          ctx.lineTo(cx + 14, cy + 7.5);
+          ctx.lineTo(cx + 4, cy + 1);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.ellipse(cx - 7.5, cy - 1.5, 6.2, 2.8, -0.08, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.ellipse(cx - 9.5, cy - 2.3, 2.2, 0.9, -0.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Blinkende Positionsleuchte
+          ctx.fillStyle = blinkOn ? "#2dd4bf" : "#0f766e";
+          ctx.beginPath();
+          ctx.arc(cx + 16.5, cy - 9.5, 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (b === "space") {
+          // Glühender Kosmos-Komet (zweischichtiger Plasma-Schweif & Krater-Kern)
+          const flicker = Math.sin(now * 0.025 + seed) * 4;
+
+          // Äußerer Plasma-Schweif (Gold → Eisblau transparent)
+          const tail = ctx.createLinearGradient(cx - 12, cy, cx + 36, cy);
+          tail.addColorStop(0, "rgba(251, 146, 60, 0.9)");
+          tail.addColorStop(0.55, "rgba(56, 189, 248, 0.45)");
+          tail.addColorStop(1, "rgba(56, 189, 248, 0)");
+          ctx.fillStyle = tail;
+          ctx.beginPath();
+          ctx.moveTo(cx - 10, cy - 11);
+          ctx.lineTo(cx + 38 + flicker, cy - 2);
+          ctx.lineTo(cx + 32, cy + 3);
+          ctx.lineTo(cx - 10, cy + 11);
+          ctx.closePath();
+          ctx.fill();
+
+          // Heller innerer Kern-Schweif
+          ctx.fillStyle = "rgba(254, 240, 138, 0.78)";
+          ctx.beginPath();
+          ctx.moveTo(cx - 8, cy - 5.5);
+          ctx.lineTo(cx + 22 + flicker * 0.5, cy);
+          ctx.lineTo(cx - 8, cy + 5.5);
+          ctx.closePath();
+          ctx.fill();
+
+          // Glühende Vorderkante links
+          ctx.fillStyle = "rgba(254, 240, 138, 0.42)";
+          ctx.beginPath();
+          ctx.arc(cx - 10, cy, 13.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Meteoriten-Kern mit Kratern
+          ctx.fillStyle = "#ea580c";
+          ctx.beginPath();
+          ctx.arc(cx - 8.5, cy, 10.8, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = "#fdba74";
+          ctx.beginPath();
+          ctx.arc(cx - 11.5, cy - 2, 5.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#9a3412";
+          ctx.beginPath();
+          ctx.arc(cx - 4.5, cy + 3.2, 2.5, 0, Math.PI * 2);
+          ctx.arc(cx - 6.5, cy - 4.8, 1.8, 0, Math.PI * 2);
           ctx.fill();
         } else {
           // Steinadler (im selben Stil wie die Möwe: Schwanzfächer, geschwungener Flügel & Hakenschnabel)
@@ -8064,147 +8304,333 @@
           }
         } else if (b === "stratosphere") {
           if (obs.variant === 0) {
+            // Stratosphären-Sendemast (Stahl-Gitterturm, Basisbox & pulsierende Funkwellen)
             ctx.fillStyle = "#1e293b";
             ctx.beginPath();
-            ctx.moveTo(cx - 13, obs.y);
-            ctx.lineTo(cx - 6, obs.y - h + 10);
-            ctx.lineTo(cx + 6, obs.y - h + 10);
-            ctx.lineTo(cx + 13, obs.y);
-            ctx.closePath();
+            ctx.roundRect(cx - 13, obs.y - 11, 26, 11, [3, 3, 1, 1]);
             ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#2dd4bf";
+            ctx.fillRect(cx - 8, obs.y - 7, 16, 2.5);
 
+            // Gitter-Stahlmast mit Kreuzstreben
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 10, obs.y - 11);
+            ctx.lineTo(cx - 3.5, obs.y - 51);
+            ctx.moveTo(cx + 10, obs.y - 11);
+            ctx.lineTo(cx + 3.5, obs.y - 51);
+            ctx.stroke();
+
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(cx - 8.5, obs.y - 21);
+            ctx.lineTo(cx + 6.5, obs.y - 33);
+            ctx.moveTo(cx + 8.5, obs.y - 21);
+            ctx.lineTo(cx - 6.5, obs.y - 33);
+            ctx.moveTo(cx - 6.5, obs.y - 33);
+            ctx.lineTo(cx + 4.5, obs.y - 45);
+            ctx.moveTo(cx + 6.5, obs.y - 33);
+            ctx.lineTo(cx - 4.5, obs.y - 45);
+            ctx.stroke();
+
+            // Sende-Kopf & pulsierende Funk-Ringe
+            const wavePhase = ((now * 0.0022 + seed) % 1);
+            ctx.strokeStyle = `rgba(45, 212, 191, ${(1 - wavePhase) * 0.65})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 55, 6 + wavePhase * 11, Math.PI * 1.1, Math.PI * 1.9);
+            ctx.stroke();
+
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.2;
             ctx.fillStyle = blinkOn ? "#38bdf8" : "#2dd4bf";
             ctx.beginPath();
-            ctx.arc(cx, obs.y - h + 8, 5.5, 0, Math.PI * 2);
+            ctx.arc(cx, obs.y - 55, 5.2, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(cx - 1.5, obs.y - 56.5, 1.5, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillRect(cx - 7, obs.y - 28, 14, 4);
           } else if (obs.variant === 1) {
-            // Stratosphären-Wetterballon
+            // Stratosphären-Wetterballon (Messbox, Doppelleinen & praller gestreifter Ballon)
+            // Detaillierte Mess-Gondel am Boden
             ctx.fillStyle = "#334155";
             ctx.beginPath();
-            ctx.roundRect(cx - 8, obs.y - 14, 16, 14, 3);
+            ctx.roundRect(cx - 10, obs.y - 15, 20, 15, 3);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#e2e8f0";
+            ctx.fillRect(cx - 7, obs.y - 12.5, 14, 6);
+            ctx.fillStyle = blinkOn ? "#2dd4bf" : "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(cx + 4, obs.y - 9.5, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Zwei gespannte Halteleinen
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - 6, obs.y - 15);
+            ctx.lineTo(cx - 2, obs.y - 29);
+            ctx.moveTo(cx + 6, obs.y - 15);
+            ctx.lineTo(cx + 2, obs.y - 29);
+            ctx.stroke();
+
+            // Ballon-Hals
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.3;
+            ctx.fillStyle = "#cbd5e1";
+            ctx.beginPath();
+            ctx.roundRect(cx - 3.5, obs.y - 32, 7, 4, 1.5);
+            ctx.fill(); ctx.stroke();
+
+            // Praller Wetterballon mit Türkis-Segment & 3D-Glanz
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 47, 16.2, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#14b8a6";
+            ctx.beginPath();
+            ctx.ellipse(cx, obs.y - 47, 6.2, 15.8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.55)";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 47, 16.2, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+            ctx.beginPath();
+            ctx.ellipse(cx - 6.5, obs.y - 53, 3.6, 2, -0.6, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Radar-Turm (Stahl-Sockel, Gittermast, tiefe Parabolschüssel & Empfänger-Arm)
+            ctx.fillStyle = "#334155";
+            ctx.beginPath();
+            ctx.roundRect(cx - 13, obs.y - 5, 26, 5, [2, 2, 0, 0]);
             ctx.fill(); ctx.stroke();
 
             ctx.strokeStyle = "#cbd5e1";
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(cx, obs.y - 14);
-            ctx.lineTo(cx, obs.y - 30);
-            ctx.stroke();
-
-            ctx.strokeStyle = "rgba(10, 15, 28, 0.68)";
-            ctx.lineWidth = 1.3;
-            ctx.fillStyle = "#f8fafc";
-            ctx.beginPath();
-            ctx.arc(cx, obs.y - 46, 16, 0, Math.PI * 2);
-            ctx.fill(); ctx.stroke();
-
-            ctx.fillStyle = "#2dd4bf";
-            ctx.beginPath();
-            ctx.ellipse(cx, obs.y - 46, 6, 15.5, 0, 0, Math.PI * 2);
-            ctx.fill();
-          } else {
-            // Radar-Turm
-            ctx.strokeStyle = "#94a3b8";
             ctx.lineWidth = 2.4;
             ctx.beginPath();
-            ctx.moveTo(cx - 11, obs.y);
-            ctx.lineTo(cx - 3, obs.y - 44);
-            ctx.moveTo(cx + 11, obs.y);
-            ctx.lineTo(cx + 3, obs.y - 44);
-            ctx.moveTo(cx - 8, obs.y - 16);
-            ctx.lineTo(cx + 8, obs.y - 16);
-            ctx.moveTo(cx - 5, obs.y - 30);
-            ctx.lineTo(cx + 5, obs.y - 30);
+            ctx.moveTo(cx - 10, obs.y - 5);
+            ctx.lineTo(cx - 3.5, obs.y - 42);
+            ctx.moveTo(cx + 10, obs.y - 5);
+            ctx.lineTo(cx + 3.5, obs.y - 42);
+            ctx.moveTo(cx - 8, obs.y - 17);
+            ctx.lineTo(cx + 8, obs.y - 17);
+            ctx.moveTo(cx - 5.5, obs.y - 30);
+            ctx.lineTo(cx + 5.5, obs.y - 30);
             ctx.stroke();
 
-            ctx.fillStyle = "#38bdf8";
+            // Dreh-Gelenk & Parabolschüssel (weiß außen, tiefes Cyan innen)
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.3;
+            ctx.fillStyle = "#e2e8f0";
             ctx.beginPath();
-            ctx.arc(cx, obs.y - 50, 12, Math.PI * 0.75, Math.PI * 1.75);
+            ctx.arc(cx + 3, obs.y - 48, 14.5, Math.PI * 0.65, Math.PI * 1.65);
             ctx.closePath();
-            ctx.fill();
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#0ea5e9";
+            ctx.beginPath();
+            ctx.ellipse(cx - 2.5, obs.y - 51.5, 4.5, 13.5, -0.45, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            // Empfänger-Arm + blinkende Radar-Spitze
+            ctx.strokeStyle = "#f8fafc";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 2, obs.y - 51);
+            ctx.lineTo(cx - 12, obs.y - 59);
+            ctx.stroke();
+
             ctx.fillStyle = blinkOn ? "#2dd4bf" : "#ffd166";
             ctx.beginPath();
-            ctx.arc(cx - 4, obs.y - 52, 3.2, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.arc(cx - 12.5, obs.y - 59.5, 3.2, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
           }
         } else {
           // Kosmos & Horizont
           if (obs.variant === 0) {
+            // Sci-Fi Orbital-Bake (geteilter Titan-Monolith mit schwebendem Energiekern)
+            const coreFloat = Math.sin(now * 0.008 + seed) * 2;
+
+            // Schwerer Sockel
             ctx.fillStyle = "#1e293b";
             ctx.beginPath();
-            ctx.moveTo(cx - 13, obs.y);
-            ctx.lineTo(cx - 6, obs.y - h + 10);
-            ctx.lineTo(cx + 6, obs.y - h + 10);
-            ctx.lineTo(cx + 13, obs.y);
+            ctx.roundRect(cx - 15, obs.y - 8, 30, 8, [3, 3, 1, 1]);
+            ctx.fill(); ctx.stroke();
+
+            // Zwei schlanke Außen-Pylonen (links & rechts)
+            ctx.fillStyle = "#334155";
+            ctx.beginPath();
+            ctx.moveTo(cx - 13, obs.y - 8);
+            ctx.lineTo(cx - 9, obs.y - 58);
+            ctx.lineTo(cx - 4.5, obs.y - 62);
+            ctx.lineTo(cx - 4.5, obs.y - 8);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
 
-            ctx.fillStyle = blinkOn ? "#38bdf8" : "#2dd4bf";
             ctx.beginPath();
-            ctx.arc(cx, obs.y - h + 8, 5.5, 0, Math.PI * 2);
+            ctx.moveTo(cx + 13, obs.y - 8);
+            ctx.lineTo(cx + 9, obs.y - 58);
+            ctx.lineTo(cx + 4.5, obs.y - 62);
+            ctx.lineTo(cx + 4.5, obs.y - 8);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // Leuchtender Energie-Kanal in der Mitte
+            ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
+            ctx.fillRect(cx - 4.2, obs.y - 54, 8.4, 44);
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillRect(cx - 1.4, obs.y - 50, 2.8, 38);
+
+            // Schwebender Energiekern + weicher Halo
+            ctx.fillStyle = blinkOn ? "rgba(255, 209, 102, 0.32)" : "rgba(45, 212, 191, 0.28)";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 36 + coreFloat, 11.5, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillRect(cx - 7, obs.y - 28, 14, 4);
-          } else if (obs.variant === 1) {
-            // Start-Rakete
-            ctx.fillStyle = blinkOn ? "#ffd166" : "#fb923c";
+
+            ctx.fillStyle = blinkOn ? "#ffd166" : "#2dd4bf";
             ctx.beginPath();
-            ctx.moveTo(cx - 5, obs.y - 8);
-            ctx.lineTo(cx, obs.y);
-            ctx.lineTo(cx + 5, obs.y - 8);
+            ctx.arc(cx, obs.y - 36 + coreFloat, 5.2, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+          } else if (obs.variant === 1) {
+            // Mehrstufige Start-Rakete (Startrampe, 2-Farb-Flamme, Stufenring & Bullauge)
+            const flameH = 7 + (blinkOn ? 3 : 0);
+
+            // Zweifarbige Triebwerksflamme
+            ctx.fillStyle = "#f97316";
+            ctx.beginPath();
+            ctx.moveTo(cx - 6.5, obs.y - 10);
+            ctx.lineTo(cx, obs.y - 10 + flameH);
+            ctx.lineTo(cx + 6.5, obs.y - 10);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#fef08a";
+            ctx.beginPath();
+            ctx.moveTo(cx - 3.5, obs.y - 10);
+            ctx.lineTo(cx, obs.y - 10 + flameH * 0.65);
+            ctx.lineTo(cx + 3.5, obs.y - 10);
             ctx.closePath();
             ctx.fill();
 
+            // Rote Seitenflossen links & rechts
             ctx.fillStyle = "#ef4444";
             ctx.beginPath();
-            ctx.moveTo(cx - 9, obs.y - 18);
-            ctx.lineTo(cx - 16, obs.y - 5);
-            ctx.lineTo(cx - 8, obs.y - 8);
+            ctx.moveTo(cx - 9, obs.y - 22);
+            ctx.lineTo(cx - 17, obs.y - 5);
+            ctx.lineTo(cx - 8, obs.y - 9);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
             ctx.beginPath();
-            ctx.moveTo(cx + 9, obs.y - 18);
-            ctx.lineTo(cx + 16, obs.y - 5);
-            ctx.lineTo(cx + 8, obs.y - 8);
+            ctx.moveTo(cx + 9, obs.y - 22);
+            ctx.lineTo(cx + 17, obs.y - 5);
+            ctx.lineTo(cx + 8, obs.y - 9);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
 
+            // Triebwerks-Düse
+            ctx.fillStyle = "#334155";
+            ctx.beginPath();
+            ctx.roundRect(cx - 6.5, obs.y - 12, 13, 4.5, 1.5);
+            ctx.fill(); ctx.stroke();
+
+            // Weißer Raketenrumpf
             ctx.fillStyle = "#f8fafc";
             ctx.beginPath();
             ctx.moveTo(cx, obs.y - 63);
-            ctx.quadraticCurveTo(cx + 11, obs.y - 46, cx + 9, obs.y - 8);
-            ctx.lineTo(cx - 9, obs.y - 8);
-            ctx.quadraticCurveTo(cx - 11, obs.y - 46, cx, obs.y - 63);
+            ctx.quadraticCurveTo(cx + 12, obs.y - 45, cx + 9.5, obs.y - 10);
+            ctx.lineTo(cx - 9.5, obs.y - 10);
+            ctx.quadraticCurveTo(cx - 12, obs.y - 45, cx, obs.y - 63);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
 
-            ctx.fillStyle = "#0284c7";
+            // Rote Raketenspitze & schwarzer Stufenring
+            ctx.fillStyle = "#ef4444";
             ctx.beginPath();
-            ctx.arc(cx, obs.y - 36, 4.5, 0, Math.PI * 2);
+            ctx.moveTo(cx, obs.y - 63);
+            ctx.quadraticCurveTo(cx + 6.5, obs.y - 54, cx + 8.2, obs.y - 47);
+            ctx.lineTo(cx - 8.2, obs.y - 47);
+            ctx.quadraticCurveTo(cx - 6.5, obs.y - 54, cx, obs.y - 63);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(cx - 9.2, obs.y - 21, 18.4, 3.2);
+
+            // Bullauge mit Metallrahmen & Glasreflex
+            ctx.fillStyle = "#94a3b8";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 34, 6.2, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#0ea5e9";
+            ctx.beginPath();
+            ctx.arc(cx, obs.y - 34, 4.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#e0f2fe";
+            ctx.beginPath();
+            ctx.arc(cx - 1.5, obs.y - 35.5, 1.4, 0, Math.PI * 2);
             ctx.fill();
           } else {
-            // Satelliten-Teleskop
-            ctx.fillStyle = "#334155";
-            ctx.fillRect(cx - 4, obs.y - 38, 8, 38);
-            ctx.strokeRect(cx - 4, obs.y - 38, 8, 38);
-            ctx.fillRect(cx - 12, obs.y - 5, 24, 5);
+            // Weltraum-Teleskop (Standfuß, seitlicher Solarflügel, Gold-Spiegel & Telemetrie-LED)
+            // Kleiner blauer Solar-Ausleger rechts am Mast
+            ctx.fillStyle = "#1d4ed8";
+            ctx.beginPath();
+            ctx.roundRect(cx + 4, obs.y - 27, 13, 8.5, 2);
+            ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.moveTo(cx + 8.5, obs.y - 27);
+            ctx.lineTo(cx + 8.5, obs.y - 18.5);
+            ctx.moveTo(cx + 13, obs.y - 27);
+            ctx.lineTo(cx + 13, obs.y - 18.5);
+            ctx.stroke();
 
+            // Stabiler Standfuß & Träger-Säule
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.3;
+            ctx.fillStyle = "#475569";
+            ctx.beginPath();
+            ctx.roundRect(cx - 13, obs.y - 6, 26, 6, [2.5, 2.5, 1, 1]);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#64748b";
+            ctx.fillRect(cx - 4.2, obs.y - 37, 8.4, 31.5);
+            ctx.strokeRect(cx - 4.2, obs.y - 37, 8.4, 31.5);
+
+            // Große Teleskop-Schüssel (weißer Rücken + goldene Spiegelfläche)
             ctx.fillStyle = "#e2e8f0";
             ctx.beginPath();
-            ctx.arc(cx + 2, obs.y - 46, 15, Math.PI * 0.65, Math.PI * 1.65);
+            ctx.arc(cx + 3, obs.y - 46, 15.8, Math.PI * 0.62, Math.PI * 1.62);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
 
-            ctx.strokeStyle = "#38bdf8";
-            ctx.lineWidth = 2;
+            ctx.fillStyle = "#facc15";
             ctx.beginPath();
-            ctx.moveTo(cx - 2, obs.y - 46);
-            ctx.lineTo(cx - 12, obs.y - 56);
+            ctx.ellipse(cx - 3.2, obs.y - 49.5, 4.8, 14.5, -0.45, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            // Sekundär-Spiegel-Streben + leuchtender Empfänger
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(cx - 6, obs.y - 39);
+            ctx.lineTo(cx - 13, obs.y - 58);
+            ctx.moveTo(cx + 4, obs.y - 58);
+            ctx.lineTo(cx - 13, obs.y - 58);
             ctx.stroke();
+
+            ctx.strokeStyle = "rgba(10, 15, 28, 0.72)";
+            ctx.lineWidth = 1.1;
             ctx.fillStyle = blinkOn ? "#38bdf8" : "#ffd166";
             ctx.beginPath();
-            ctx.arc(cx - 12, obs.y - 56, 3.2, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.arc(cx - 13, obs.y - 58, 3.3, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
           }
         }
       }
