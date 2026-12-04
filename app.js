@@ -2,7 +2,7 @@
   "use strict";
 
   const canvas = document.getElementById("game");
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: false }) || canvas.getContext("2d");
 
   if (!CanvasRenderingContext2D.prototype.roundRect) {
     CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
@@ -1428,7 +1428,7 @@
   }
 
   async function checkRealConnection() {
-    if (document.hidden || connectionProbeInFlight) return;
+    if (document.hidden || connectionProbeInFlight || gameState === STATE.PLAYING) return;
     connectionProbeInFlight = true;
     try {
       const reachable = await probeInternetConnection(2200);
@@ -2424,6 +2424,13 @@
   let dpr = 1;
   let groundY = 0;
   let isPortraitBlocked = false;
+  let cachedTopBarLeft = 0;
+
+  function updateTopBarBounds() {
+    if (!topBarEl) return;
+    const rect = topBarEl.getBoundingClientRect();
+    cachedTopBarLeft = rect && rect.width > 0 ? rect.left : 0;
+  }
 
   const STATE = { START: 0, PLAYING: 1, GAMEOVER: 2 };
   let gameState = STATE.START;
@@ -2643,7 +2650,8 @@
     updateMusicVolume();
     readSafeInsets();
 
-    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const maxDpr = isCoarseMobile() ? 1.75 : 2;
+    dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     viewWidth = vw;
     viewHeight = vh;
     worldScale = vw < 1120 ? Math.max(0.76, vw / 1120) : 1;
@@ -2652,6 +2660,7 @@
     canvas.width = Math.round(viewWidth * dpr);
     canvas.height = Math.round(viewHeight * dpr);
     ctx.setTransform(dpr * worldScale, 0, 0, dpr * worldScale, 0, 0);
+    updateTopBarBounds();
 
     groundY = Math.round(height * 0.78);
     const leftSafeWorld = safeInsets.left / worldScale;
@@ -2785,6 +2794,7 @@
 
     gameState = STATE.PLAYING;
     document.body.classList.add("is-playing");
+    updateTopBarBounds();
     setHidden(overlay, true);
     setHidden(rewardModal, true);
     setHidden(leaderboardModal, true);
@@ -9389,11 +9399,8 @@
 
     const leftHudRight = leftPad + 165;
     let rightSafeEdge = viewWidth - Math.max(20, safeInsets.right + 16);
-    if (topBarEl) {
-      const rect = topBarEl.getBoundingClientRect();
-      if (rect && rect.width > 0) {
-        rightSafeEdge = Math.min(rightSafeEdge, rect.left - 14);
-      }
+    if (cachedTopBarLeft > 0) {
+      rightSafeEdge = Math.min(rightSafeEdge, cachedTopBarLeft - 14);
     }
 
     const freeWidth = Math.max(110, rightSafeEdge - leftHudRight);
@@ -9412,66 +9419,64 @@
     ctx.roundRect(barX, barY, barW * milestoneProgress, 6.5, 3.25);
     ctx.fill();
 
-    ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = "rgba(0, 0, 0, 0.48)";
-    ctx.shadowBlur = 4;
+    const drawHudText = (txt, x, y, color) => {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.fillText(txt, x, y + 1.2);
+      ctx.fillStyle = color;
+      ctx.fillText(txt, x, y);
+    };
+
     ctx.font = "800 10px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.textAlign = "center";
 
     const fullStageLabel = `${env.biomeName.toUpperCase()} · ETAPPE ${formatMeters(nextMilestone)} m`;
     const shortStageLabel = `ETAPPE ${formatMeters(nextMilestone)} m`;
     const stageLabel = ctx.measureText(fullStageLabel).width <= freeWidth - 6 ? fullStageLabel : shortStageLabel;
-    ctx.fillText(stageLabel, centerX, barY + 20);
+    drawHudText(stageLabel, centerX, barY + 20, "#ffffff");
 
     if (stageCents > 0) {
-      ctx.fillStyle = "#ffd166";
       ctx.font = "800 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
       const fullLoot = `ETAPPEN-BEUTE: +${formatEuro(stageCents)} (UNGESICHERT)`;
       const shortLoot = `BEUTE: +${formatEuro(stageCents)}`;
-      ctx.fillText(ctx.measureText(fullLoot).width <= freeWidth - 6 ? fullLoot : shortLoot, centerX, barY + 35);
+      const lootText = ctx.measureText(fullLoot).width <= freeWidth - 6 ? fullLoot : shortLoot;
+      drawHudText(lootText, centerX, barY + 35, "#ffd166");
     } else if (meters >= BUBBLE_UNLOCK_METERS) {
-      ctx.fillStyle = "#2dd4bf";
       ctx.font = "800 10px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText(`${formatMeters(BUBBLE_UNLOCK_METERS)} m+ · 2×-BLASE BEREIT`, centerX, barY + 35);
+      drawHudText(`${formatMeters(BUBBLE_UNLOCK_METERS)} m+ · 2×-BLASE BEREIT`, centerX, barY + 35, "#2dd4bf");
     }
 
     ctx.textAlign = "left";
-    ctx.fillStyle = "#ffffff";
     ctx.font = "800 26px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText(`${formatMeters(currentMeters)} m`, leftPad, topSafe + 22);
+    drawHudText(`${formatMeters(currentMeters)} m`, leftPad, topSafe + 22, "#ffffff");
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
     ctx.font = "700 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
     if (runIsOnline) {
       const hudBestM = isCampaignCurrentlyActive() ? saveData.eventBestMeters : saveData.bestMeters;
       const hudBestC = getActivePiggyCents();
-      ctx.fillText(`BEST-RUN ${formatMeters(hudBestM)} m · ${formatEuro(hudBestC)}`, leftPad, topSafe + 40);
+      drawHudText(`BEST-RUN ${formatMeters(hudBestM)} m · ${formatEuro(hudBestC)}`, leftPad, topSafe + 40, "rgba(255, 255, 255, 0.9)");
     } else {
-      ctx.fillText(`LOKALER REKORD ${formatMeters(saveData.stats.longestMeters)} m`, leftPad, topSafe + 40);
+      drawHudText(`LOKALER REKORD ${formatMeters(saveData.stats.longestMeters)} m`, leftPad, topSafe + 40, "rgba(255, 255, 255, 0.9)");
     }
 
     if (!runIsOnline) {
-      ctx.fillStyle = "#fb7185";
       ctx.font = "800 11px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText("● OFFLINE · LOKALE STATISTIK", leftPad, topSafe + 56);
+      drawHudText("● OFFLINE · LOKALE STATISTIK", leftPad, topSafe + 56, "#fb7185");
     } else {
       const nextRival = runRivalMarkers.find((r) => !r.passed);
       if (nextRival) {
         const gapM = Math.max(1, Math.ceil(nextRival.meters - meters));
-        ctx.fillStyle = nextRival.isFriend ? "#38bdf8" : "#ffd166";
         ctx.font = "800 11px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.fillText(`ZIEL: ${nextRival.name.toUpperCase()} (${formatMeters(gapM)} m)`, leftPad, topSafe + 56);
+        drawHudText(`ZIEL: ${nextRival.name.toUpperCase()} (${formatMeters(gapM)} m)`, leftPad, topSafe + 56, nextRival.isFriend ? "#38bdf8" : "#ffd166");
       } else {
-        ctx.fillStyle = "#4ade80";
         ctx.font = "800 11px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.fillText(
+        drawHudText(
           runRivalMarkers.length > 0 ? "★ PLATZ 1 · UNANGEFOCHTEN" : "★ PLATZ 1 · FÜHREND",
           leftPad,
-          topSafe + 56
+          topSafe + 56,
+          "#4ade80"
         );
       }
     }
-    ctx.shadowBlur = 0;
 
     let puY = topSafe + 74;
     const drawPowerBar = (label, ratio, color) => {
@@ -9594,36 +9599,84 @@
         ctx.fill();
       }
 
-      for (const s of stars) {
-        if (s.tier === 0 && env.spaceFactor < 0.08 && env.stars < 0.55) continue;
-        const layerVis = s.tier === 0 ? Math.max(env.spaceFactor, env.stars * 0.45) : env.stars;
-        const twinkle = 0.42 + 0.58 * Math.sin(nowStar * s.twinkleSpeed + s.twinkle);
-        const alpha = layerVis * twinkle;
-        if (alpha <= 0.03) continue;
+      const driftScale = env.spaceFactor > 0.05 ? (worldOffset * env.spaceFactor) / width : 0;
+      const showTiny = env.spaceFactor >= 0.08 || env.stars >= 0.55;
+      const tinyVis = Math.max(env.spaceFactor, env.stars * 0.45);
 
-        const drift = env.spaceFactor > 0.05 ? ((worldOffset * s.parallax * env.spaceFactor) / width) % 1 : 0;
-        let sx = (s.x - drift) * width;
-        if (sx < 0) sx += width;
-        const sy = s.y * groundY;
-
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (s.sparkle && env.spaceFactor > 0.25 && twinkle > 0.72) {
-          const arm = s.r * (2.2 + env.spaceFactor * 1.4);
-          ctx.globalAlpha = alpha * 0.58;
-          ctx.strokeStyle = s.color;
-          ctx.lineWidth = 0.9;
+      // Batch 1 & 2: Feine Hintergrundsterne (Tier 0) in nur 2 Sammel-Pfaden
+      if (showTiny && tinyVis > 0.04) {
+        const d0 = (driftScale * 0.008) % 1;
+        ctx.fillStyle = "#e0f2fe";
+        for (let pass = 0; pass < 2; pass++) {
+          ctx.globalAlpha = tinyVis * (pass === 0 ? 0.44 : 0.82);
           ctx.beginPath();
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            if (s.tier !== 0) continue;
+            const isBright = Math.sin(nowStar * s.twinkleSpeed + s.twinkle) > 0;
+            if ((pass === 1) !== isBright) continue;
+            let sx = (s.x - d0) * width;
+            if (sx < 0) sx += width;
+            const d = s.r * 1.9;
+            ctx.rect(sx, s.y * groundY, d, d);
+          }
+          ctx.fill();
+        }
+      }
+
+      // Batch 3–5: Hauptsterne (Tier 1 & 2) gebündelt nach Helligkeit & Gold-Akzent
+      const d1 = (driftScale * 0.018) % 1;
+      const d2 = (driftScale * 0.032) % 1;
+      const mainPasses = [
+        { color: "#e0f2fe", alpha: env.stars * 0.52, gold: false, bright: false },
+        { color: "#ffffff", alpha: env.stars * 0.95, gold: false, bright: true },
+        { color: "#fef3c7", alpha: env.stars * 0.88, gold: true, bright: null }
+      ];
+      for (const mp of mainPasses) {
+        if (mp.alpha <= 0.03) continue;
+        ctx.globalAlpha = mp.alpha;
+        ctx.fillStyle = mp.color;
+        ctx.beginPath();
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          if (s.tier === 0) continue;
+          const isGold = s.color === "#fef3c7";
+          if (isGold !== mp.gold) continue;
+          if (mp.bright !== null) {
+            const isBright = Math.sin(nowStar * s.twinkleSpeed + s.twinkle) > 0.1;
+            if (isBright !== mp.bright) continue;
+          }
+          const dr = s.tier === 1 ? d1 : d2;
+          let sx = (s.x - dr) * width;
+          if (sx < 0) sx += width;
+          const sy = s.y * groundY;
+          ctx.moveTo(sx + s.r, sy);
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
+
+      // Batch 6: Alle Glitzerkreuze im All in einem einzigen stroke()
+      if (env.spaceFactor > 0.25) {
+        ctx.globalAlpha = env.stars * 0.55;
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        const armMul = 2.2 + env.spaceFactor * 1.4;
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          if (!s.sparkle) continue;
+          if (Math.sin(nowStar * s.twinkleSpeed + s.twinkle) <= 0.45) continue;
+          let sx = (s.x - d2) * width;
+          if (sx < 0) sx += width;
+          const sy = s.y * groundY;
+          const arm = s.r * armMul;
           ctx.moveTo(sx - arm, sy);
           ctx.lineTo(sx + arm, sy);
           ctx.moveTo(sx, sy - arm);
           ctx.lineTo(sx, sy + arm);
-          ctx.stroke();
         }
+        ctx.stroke();
       }
 
       if (env.stars > 0.40 && env.spaceFactor < 0.65) {
@@ -9775,10 +9828,16 @@
   // ==========================================
   let lastTime = performance.now();
   function loop(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    const dt = Math.min(0.04, Math.max(0, (now - lastTime) / 1000));
     lastTime = now;
 
-    update(dt);
+    if (dt > 0.02) {
+      update(dt * 0.5);
+      update(dt * 0.5);
+    } else if (dt > 0) {
+      update(dt);
+    }
+
     render();
     requestAnimationFrame(loop);
   }
