@@ -1,4 +1,4 @@
-const CACHE_VERSION = "horizon-v3.6";
+const CACHE_VERSION = "horizon-v1.4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const CORE_ASSETS = [
   "./manifest.json",
   "./impressum.html",
   "./datenschutz.html",
+  "./img/splash.png",
   "./img/favicon.ico",
   "./img/favicon-16x16.png",
   "./img/favicon-32x32.png",
