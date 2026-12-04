@@ -1045,7 +1045,7 @@
   }
 
   async function loadCloudSocial() {
-    if (!sb || !navigator.onLine) return;
+    if (!sb || !navigator.onLine || isDefaultName(saveData.playerName)) return;
     try {
       const { data: rows, error } = await sb
         .from("friendships")
@@ -1213,7 +1213,7 @@
   }
 
   function updateOnlinePresence(isPlaying = false) {
-    if (!presenceChannel || !sb || !navigator.onLine || !cloudConnected) return;
+    if (!presenceChannel || !sb || !navigator.onLine || !cloudConnected || isDefaultName(saveData.playerName)) return;
     try {
       presenceChannel.track({
         player_id: saveData.playerId,
@@ -1413,6 +1413,67 @@
     showToast("Offline – Läufe zählen nur für deine lokalen Statistiken.");
   }
 
+  function startPersonalRealtimeChannels() {
+    if (!sb || !navigator.onLine || !cloudConnected || isDefaultName(saveData.playerName)) return;
+
+    if (!presenceChannel) {
+      presenceChannel = sb.channel("horizon_presence", {
+        config: { presence: { key: saveData.playerId } }
+      });
+      presenceChannel.on("presence", { event: "sync" }, () => {
+        const state = presenceChannel.presenceState();
+        const nextMap = new Map();
+        Object.values(state).forEach((entries) => {
+          entries.forEach((item) => {
+            if (item.player_id) nextMap.set(item.player_id, item);
+          });
+        });
+        presenceMap = nextMap;
+        if (!isHidden(friendsModal)) renderFriendsModal();
+      });
+      presenceChannel.subscribe((status) => {
+        if (status === "SUBSCRIBED") updateOnlinePresence(gameState === STATE.PLAYING && runIsOnline);
+      });
+    }
+
+    if (!socialSubChannel) {
+      socialSubChannel = sb
+        .channel(`social:${saveData.playerId}`)
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "friendships",
+          filter: `addressee_id=eq.${saveData.playerId}`
+        }, async (payload) => {
+          await loadCloudSocial();
+          const req = pendingRequests.find((p) => p.friendshipId === payload.new.id);
+          if (req) {
+            SFX.overtake();
+            showSocialPopup(`👋 ${req.username} möchte dein Freund sein`, [
+              { label: "✓", cls: "accept", onClick: () => respondFriendRequest(req.friendshipId, true) },
+              { label: "✕", cls: "danger", onClick: () => respondFriendRequest(req.friendshipId, false) }
+            ]);
+          }
+        })
+        .on("postgres_changes", {
+          event: "UPDATE",
+          schema: "public",
+          table: "friendships",
+          filter: `requester_id=eq.${saveData.playerId}`
+        }, async (payload) => {
+          if (payload.new && payload.new.status === "accepted") {
+            await loadCloudSocial();
+            const f = cloudFriends.find((c) => c.player_id === payload.new.addressee_id);
+            if (f) {
+              SFX.newZone();
+              showSocialPopup(`🤝 ${f.username} hat deine Anfrage angenommen!`);
+            }
+          }
+        })
+        .subscribe();
+    }
+  }
+
   async function initOnline(suppressConflictToast = false) {
     cloudFailed = false;
     updateNetworkStatusUI();
@@ -1429,19 +1490,21 @@
     }
 
     await loadActiveCampaignFromCloud();
-    await ensureCloudControlId();
 
     let nameReassignedFrom = null;
-    const nameSyncRes = await syncProfileToCloud();
-    if (nameSyncRes && nameSyncRes.taken && !isDefaultName(saveData.playerName)) {
-      nameReassignedFrom = saveData.playerName;
-      saveData.playerName = "Spieler";
-      syncNameInputs("Spieler");
-      persistSave();
+    if (!isDefaultName(saveData.playerName)) {
+      await ensureCloudControlId();
+      const nameSyncRes = await syncProfileToCloud();
+      if (nameSyncRes && nameSyncRes.taken) {
+        nameReassignedFrom = saveData.playerName;
+        saveData.playerName = "Spieler";
+        syncNameInputs("Spieler");
+        persistSave();
+      }
     }
 
     await Promise.all([
-      loadCloudSocial(),
+      !isDefaultName(saveData.playerName) ? loadCloudSocial() : Promise.resolve(),
       loadCloudLeaderboard()
     ]);
 
@@ -1458,58 +1521,9 @@
       }
     }
 
-    presenceChannel = sb.channel("horizon_presence", {
-      config: { presence: { key: saveData.playerId } }
-    });
-    presenceChannel.on("presence", { event: "sync" }, () => {
-      const state = presenceChannel.presenceState();
-      const nextMap = new Map();
-      Object.values(state).forEach((entries) => {
-        entries.forEach((item) => {
-          if (item.player_id) nextMap.set(item.player_id, item);
-        });
-      });
-      presenceMap = nextMap;
-      if (!isHidden(friendsModal)) renderFriendsModal();
-    });
-    presenceChannel.subscribe((status) => {
-      if (status === "SUBSCRIBED") updateOnlinePresence(gameState === STATE.PLAYING && runIsOnline);
-    });
-
-    socialSubChannel = sb
-      .channel(`social:${saveData.playerId}`)
-      .on("postgres_changes", {
-        event: "INSERT",
-        schema: "public",
-        table: "friendships",
-        filter: `addressee_id=eq.${saveData.playerId}`
-      }, async (payload) => {
-        await loadCloudSocial();
-        const req = pendingRequests.find((p) => p.friendshipId === payload.new.id);
-        if (req) {
-          SFX.overtake();
-          showSocialPopup(`👋 ${req.username} möchte dein Freund sein`, [
-            { label: "✓", cls: "accept", onClick: () => respondFriendRequest(req.friendshipId, true) },
-            { label: "✕", cls: "danger", onClick: () => respondFriendRequest(req.friendshipId, false) }
-          ]);
-        }
-      })
-      .on("postgres_changes", {
-        event: "UPDATE",
-        schema: "public",
-        table: "friendships",
-        filter: `requester_id=eq.${saveData.playerId}`
-      }, async (payload) => {
-        if (payload.new && payload.new.status === "accepted") {
-          await loadCloudSocial();
-          const f = cloudFriends.find((c) => c.player_id === payload.new.addressee_id);
-          if (f) {
-            SFX.newZone();
-            showSocialPopup(`🤝 ${f.username} hat deine Anfrage angenommen!`);
-          }
-        }
-      })
-      .subscribe();
+    if (!isDefaultName(saveData.playerName)) {
+      startPersonalRealtimeChannels();
+    }
 
     // Live-Erkennung von Admin-Änderungen (Aktions-Status & Bestenlisten-Resets)
     configSubChannel = sb
@@ -3107,7 +3121,10 @@
       return true;
     }
 
-    await loadCloudLeaderboard();
+    persistSave();
+    startPersonalRealtimeChannels();
+    await Promise.all([loadCloudLeaderboard(), loadCloudSocial()]);
+    updateOnlinePresence(gameState === STATE.PLAYING && runIsOnline);
     if (showFeedback && !isUnchanged) {
       showToast(`Spielername aktualisiert: ${clean}`);
     } else if (showFeedback) {
