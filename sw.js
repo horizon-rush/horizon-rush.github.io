@@ -1,5 +1,4 @@
-const CACHE_VERSION = "horizon-v3.0";
-const NETWORK_TIMEOUT_MS = 2500;
+const CACHE_VERSION = "horizon-v3.1";
 
 const CORE_ASSETS = [
   "./",
@@ -64,82 +63,40 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Supabase-API & Echtzeitverkehr niemals cachen (Online/Offline & Ranglisten bleiben echt)
+  // Supabase-API & Echtzeitverkehr niemals cachen
   if (url.hostname.endsWith("supabase.co")) return;
   if (url.origin !== self.location.origin) return;
 
   const cacheKey = `${url.origin}${url.pathname}`;
 
-  // Icons & Bilder sofort aus dem Cache liefern und im Hintergrund aktualisieren
-  if (url.pathname.includes("/img/")) {
-    event.respondWith(
-      caches.open(CACHE_VERSION).then(async (cache) => {
-        const cached = await cache.match(cacheKey);
-        const networkUpdate = fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
-          .then((res) => {
-            if (res && res.status === 200) {
-              cache.put(cacheKey, res.clone()).catch(() => {});
-            }
-            return res;
-          })
-          .catch(() => cached);
-
-        if (cached) {
-          event.waitUntil(networkUpdate.catch(() => {}));
-          return cached;
-        }
-        return networkUpdate;
-      })
-    );
-    return;
-  }
-
-  // Spiel-Dateien: Frisch vom Server, aber nach max. 2,5 s sofort aus dem Offline-Cache
-  const fetchAndUpdate = fetch(req.url, {
-    cache: "no-cache",
-    credentials: "same-origin"
-  }).then((res) => {
-    if (res && res.status === 200) {
-      const copy = res.clone();
-      caches.open(CACHE_VERSION)
-        .then((cache) => cache.put(cacheKey, copy))
-        .catch(() => {});
-    }
-    return res;
-  });
-
+  // Stale-While-Revalidate: Sofort aus dem Cache starten, im Hintergrund frisch laden
   event.respondWith(
-    (async () => {
+    caches.open(CACHE_VERSION).then(async (cache) => {
       const cached =
-        (await caches.match(cacheKey)) ||
-        (await caches.match(req, { ignoreSearch: true })) ||
-        (req.mode === "navigate" ? await caches.match("./index.html") : null);
+        (await cache.match(cacheKey)) ||
+        (await cache.match(req, { ignoreSearch: true })) ||
+        (req.mode === "navigate" ? await cache.match("./index.html") : null);
 
-      if (!cached) {
-        try {
-          return await fetchAndUpdate;
-        } catch (_) {
-          return new Response("", { status: 503, statusText: "Offline" });
-        }
+      const networkFetch = fetch(req.url, {
+        cache: "no-cache",
+        credentials: "same-origin"
+      })
+        .then((res) => {
+          if (res && res.status === 200) {
+            cache.put(cacheKey, res.clone()).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => null);
+
+      if (cached) {
+        event.waitUntil(networkFetch);
+        return cached;
       }
 
-      event.waitUntil(fetchAndUpdate.catch(() => {}));
-
-      return new Promise((resolve) => {
-        let settled = false;
-        const done = (response) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          resolve(response);
-        };
-
-        const timer = setTimeout(() => done(cached), NETWORK_TIMEOUT_MS);
-
-        fetchAndUpdate
-          .then((res) => done(res && res.ok ? res : cached))
-          .catch(() => done(cached));
-      });
-    })()
+      const fresh = await networkFetch;
+      if (fresh) return fresh;
+      return new Response("", { status: 503, statusText: "Offline" });
+    })
   );
 });
