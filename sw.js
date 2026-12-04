@@ -1,20 +1,16 @@
-const CACHE_VERSION = "horizon-v1.4";
+const CACHE_VERSION = "horizon-v4.0";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./supabase.min.js",
   "./app.js",
-  "./manifest.json",
   "./impressum.html",
   "./datenschutz.html",
-  "./img/splash.png",
   "./img/favicon.ico",
   "./img/favicon-16x16.png",
   "./img/favicon-32x32.png",
-  "./img/apple-touch-icon.png",
-  "./img/android-chrome-192x192.png",
-  "./img/android-chrome-512x512.png"
+  "./img/apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (event) => {
