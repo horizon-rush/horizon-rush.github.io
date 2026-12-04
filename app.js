@@ -1859,6 +1859,7 @@
   let sfxGain = null;
   let musicStep = 0;
   let musicInterval = null;
+  let isAppInBackground = false;
 
   const CHORD_BASS = [110.0, 87.31, 130.81, 98.0];
   const CHORD_ARPS = [
@@ -1889,6 +1890,7 @@
 
   function initAudio() {
     try {
+      isAppInBackground = false;
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
@@ -1913,14 +1915,20 @@
         startMusicLoop();
       }
       if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
+        audioCtx.resume().then(() => {
+          updateMusicVolume();
+          updateSfxVolume();
+        }).catch(() => {});
+      } else {
+        updateMusicVolume();
+        updateSfxVolume();
       }
     } catch (_) {}
   }
 
   function updateMusicVolume() {
     try {
-      if (!audioCtx || !musicGain || !musicFilter) return;
+      if (!audioCtx || !musicGain || !musicFilter || isAppInBackground || document.hidden) return;
       const now = audioCtx.currentTime;
       const ratio = Math.max(0, Math.min(1, getMusicVol() / 100));
       const maxGain = gameState === STATE.PLAYING ? 3.2 : 2.6;
@@ -1933,14 +1941,52 @@
 
   function updateSfxVolume() {
     try {
-      if (!audioCtx || !sfxGain) return;
+      if (!audioCtx || !sfxGain || isAppInBackground || document.hidden) return;
       const ratio = Math.max(0, Math.min(1, getSfxVol() / 100));
       sfxGain.gain.setTargetAtTime(ratio * 0.78, audioCtx.currentTime, 0.04);
     } catch (_) {}
   }
 
+  function pauseAudioForBackground() {
+    isAppInBackground = true;
+    player.holdingJump = false;
+    if (!audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      if (musicGain) {
+        musicGain.gain.cancelScheduledValues(now);
+        musicGain.gain.setValueAtTime(0, now);
+      }
+      if (sfxGain) {
+        sfxGain.gain.cancelScheduledValues(now);
+        sfxGain.gain.setValueAtTime(0, now);
+      }
+      if (audioCtx.state === "running") {
+        audioCtx.suspend().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function resumeAudioFromBackground() {
+    if (document.hidden) return;
+    isAppInBackground = false;
+    if (!audioCtx) return;
+    try {
+      const restoreGains = () => {
+        if (isAppInBackground || document.hidden) return;
+        updateMusicVolume();
+        updateSfxVolume();
+      };
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().then(restoreGains).catch(() => {});
+      } else {
+        restoreGains();
+      }
+    } catch (_) {}
+  }
+
   function playMusicNote(freq, type, duration, vol, delay = 0) {
-    if (!audioCtx || getMusicVol() <= 0 || isPortraitBlocked) return;
+    if (!audioCtx || getMusicVol() <= 0 || isPortraitBlocked || document.hidden || isAppInBackground) return;
     try {
       const now = audioCtx.currentTime + delay;
       const osc = audioCtx.createOscillator();
@@ -1960,7 +2006,7 @@
   }
 
   function playSoftKick() {
-    if (!audioCtx || getMusicVol() <= 0 || isPortraitBlocked) return;
+    if (!audioCtx || getMusicVol() <= 0 || isPortraitBlocked || document.hidden || isAppInBackground) return;
     try {
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -1980,7 +2026,7 @@
   function startMusicLoop() {
     if (musicInterval) return;
     musicInterval = setInterval(() => {
-      if (!audioCtx || audioCtx.state !== "running" || getMusicVol() <= 0 || isPortraitBlocked) return;
+      if (!audioCtx || audioCtx.state !== "running" || getMusicVol() <= 0 || isPortraitBlocked || document.hidden || isAppInBackground) return;
 
       const chordIdx = Math.floor(musicStep / 8) % 4;
       const stepInChord = musicStep % 8;
@@ -2012,7 +2058,7 @@
   }
 
   function playTone({ freq = 440, endFreq = null, type = "sine", duration = 0.12, volume = 0.14, delay = 0 }) {
-    if (getSfxVol() <= 0 || !audioCtx || !sfxGain) return;
+    if (getSfxVol() <= 0 || !audioCtx || !sfxGain || document.hidden || isAppInBackground) return;
     try {
       const now = audioCtx.currentTime + delay;
       const osc = audioCtx.createOscillator();
@@ -3469,6 +3515,14 @@
     });
   }
 
+  function unlockOrientationOnly() {
+    try {
+      if (screen.orientation && typeof screen.orientation.unlock === "function") {
+        screen.orientation.unlock();
+      }
+    } catch (_) {}
+  }
+
   function returnToStartMenuFromGate() {
     initAudio();
     SFX.uiClick();
@@ -3477,6 +3531,7 @@
     if (gameState === STATE.PLAYING) {
       gameState = STATE.START;
       document.body.classList.remove("is-playing");
+      unlockOrientationOnly();
       updateOnlinePresence(false);
       updatePiggyHUD(getActivePiggyCents(), false);
       setHidden(startPanel, false);
@@ -4737,6 +4792,7 @@
   function triggerGameOver(env) {
     gameState = STATE.GAMEOVER;
     document.body.classList.remove("is-playing");
+    unlockOrientationOnly();
     gameOverLockUntil = performance.now() + 300;
     shakeTime = 0.32;
     shakeStrength = 10;
@@ -6579,8 +6635,17 @@
     handleOfflineEvent();
   });
 
+  window.addEventListener("pagehide", pauseAudioForBackground);
+  window.addEventListener("blur", pauseAudioForBackground);
+  window.addEventListener("focus", resumeAudioFromBackground);
+  window.addEventListener("pageshow", resumeAudioFromBackground);
+
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) return;
+    if (document.hidden) {
+      pauseAudioForBackground();
+      return;
+    }
+    resumeAudioFromBackground();
     updateNetworkStatusUI();
     if (!navigator.onLine) return;
     if (!cloudConnected) {
