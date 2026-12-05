@@ -1,0 +1,34 @@
+name: Supabase Keep-Alive & Maintenance
+
+on:
+  schedule:
+    # Läuft automatisch alle 4 Tage um 06:17 UTC (hält Supabase Free Tier wach & räumt Alt-Sessions / 60-Tage-Namen auf)
+    - cron: '17 6 */4 * *'
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping HORIZON Maintenance RPC
+        run: |
+          set -euo pipefail
+          URL="https://zaemooqoutyugaamifoa.supabase.co"
+          KEY="sb_publishable_9L6t5j3KJ60rOwWxUibqRw_KN8JcrON"
+
+          # 1. Ruft die Wartungs-Funktion auf (räumt abgelaufene Sessions & 60-Tage-inaktive Namen auf)
+          STATUS=$(curl -sS -o /tmp/ping_out.json -w "%{http_code}" \
+            -X POST "${URL}/rest/v1/rpc/horizon_maintenance_ping" \
+            -H "apikey: ${KEY}" \
+            -H "Authorization: Bearer ${KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          echo "Maintenance RPC HTTP ${STATUS}: $(cat /tmp/ping_out.json)"
+
+          # 2. Zusätzlicher Read-Check auf campaigns (Fallback, falls RPC noch nicht angelegt ist)
+          CHECK=$(curl -sS -o /dev/null -w "%{http_code}" \
+            "${URL}/rest/v1/campaigns?select=id&limit=1" \
+            -H "apikey: ${KEY}" \
+            -H "Authorization: Bearer ${KEY}")
+          echo "Campaigns Read HTTP ${CHECK}"
+          test "${CHECK}" -eq 200
