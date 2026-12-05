@@ -411,7 +411,8 @@
     musicVolume: 50,
     sfxVolume: 50,
     rivals: [],
-    stats: createDefaultStats()
+    stats: createDefaultStats(),
+    pendingOnlineRun: null
   };
 
   let activeChallenge = null;
@@ -849,12 +850,85 @@
     return runSessionPromise;
   }
 
-  async function submitCloudRunResult(finalMeters, finalSecuredCents) {
-    if (!runIsOnline || !sb || !navigator.onLine) return null;
-    if (isDefaultName(saveData.playerName)) return null;
-    if (finalMeters <= 0) return null;
+  function queuePendingRun(payload) {
+    if (!payload || payload.meters <= 0 || isDefaultName(payload.playerName)) return;
+    const prev = saveData.pendingOnlineRun;
+    if (!prev || payload.meters > prev.meters || (payload.meters === prev.meters && payload.securedCents > prev.securedCents)) {
+      saveData.pendingOnlineRun = payload;
+      persistSave();
+    }
+  }
 
-    // Erst abwarten, bis die beim Start angefragte Session-ID sicher da ist
+  async function flushPendingOnlineRun() {
+    const pending = saveData.pendingOnlineRun;
+    if (!pending || !sb || !navigator.onLine || !cloudConnected) return false;
+    if (pending.playerId !== saveData.playerId || isDefaultName(saveData.playerName)) {
+      saveData.pendingOnlineRun = null;
+      persistSave();
+      return false;
+    }
+
+    try {
+      const { data: startData, error: startErr } = await sb.rpc("start_horizon_run", {
+        p_player_id: saveData.playerId,
+        p_username: saveData.playerName,
+        p_fallback_code: saveData.controlId
+      });
+      if (startErr || !startData || !startData.session_id) return false;
+
+      const { data, error } = await sb.rpc("submit_horizon_run", {
+        p_player_id: saveData.playerId,
+        p_session_id: startData.session_id,
+        p_meters: pending.meters,
+        p_secured_cents: pending.securedCents,
+        p_normal_coins: pending.normalCoins,
+        p_double_coins: pending.doubleCoins,
+        p_duration_ms: pending.durationMs
+      });
+
+      if (error) return false;
+      if (data && data.rejected) {
+        saveData.pendingOnlineRun = null;
+        persistSave();
+        return false;
+      }
+      if (data && data.ok) {
+        saveData.pendingOnlineRun = null;
+        saveData.bestMeters = Math.max(0, Math.floor(Number(data.general_meters) || 0));
+        saveData.bestCents = Math.max(0, Math.floor(Number(data.general_cents) || 0));
+        if (data.counted_for_event) {
+          saveData.eventBestMeters = Math.max(0, Math.floor(Number(data.event_meters) || 0));
+          saveData.eventBestCents = Math.max(0, Math.floor(Number(data.event_cents) || 0));
+        }
+        persistSave();
+        updatePiggyHUD(getActivePiggyCents(), false);
+        await loadCloudLeaderboard();
+        showToast(`Lauf (${formatMeters(pending.meters)} m) nachträglich in die Bestenliste übernommen!`);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  async function submitCloudRunResult(finalMeters, finalSecuredCents, attempt = 0) {
+    if (!runIsOnline || isDefaultName(saveData.playerName) || finalMeters <= 0) return null;
+
+    const durationMs = Math.max(1000, Date.now() - (currentRunSession.startedAtMs || Date.now()));
+    const snapshot = {
+      playerId: saveData.playerId,
+      playerName: saveData.playerName,
+      meters: finalMeters,
+      securedCents: finalSecuredCents,
+      normalCoins: currentRunSession.normalCoins,
+      doubleCoins: currentRunSession.doubleCoins,
+      durationMs
+    };
+
+    if (!sb || !navigator.onLine) {
+      queuePendingRun(snapshot);
+      return null;
+    }
+
     if (runSessionPromise) {
       await runSessionPromise;
     }
@@ -862,11 +936,12 @@
       await startCloudRunSession();
     }
     if (!currentRunSession.id) {
-      showToast("Online-Sitzung konnte nicht gestartet werden.");
+      queuePendingRun(snapshot);
+      if (attempt < 2) {
+        setTimeout(() => submitCloudRunResult(finalMeters, finalSecuredCents, attempt + 1), 1500 * (attempt + 1));
+      }
       return null;
     }
-
-    const durationMs = Math.max(1000, Date.now() - (currentRunSession.startedAtMs || Date.now()));
 
     try {
       const { data, error } = await sb.rpc("submit_horizon_run", {
@@ -880,18 +955,25 @@
       });
 
       if (error) {
-        console.warn("submit_horizon_run error:", error.message);
-        showToast("Ergebnis konnte gerade nicht übermittelt werden.");
+        queuePendingRun(snapshot);
+        if (attempt < 2) {
+          setTimeout(() => submitCloudRunResult(finalMeters, finalSecuredCents, attempt + 1), 1500 * (attempt + 1));
+        } else {
+          showToast("Netz-Wackler – Lauf wird automatisch nachgesendet, sobald Verbindung steht.");
+        }
         return null;
       }
 
       if (data && data.rejected) {
+        saveData.pendingOnlineRun = null;
+        persistSave();
         console.warn("submit_horizon_run rejected:", data.reason);
         showToast(`Lauf nicht gewertet (${data.reason || "unbekannt"}).`);
         return data;
       }
 
       if (data && data.ok) {
+        saveData.pendingOnlineRun = null;
         saveData.bestMeters = Math.max(0, Math.floor(Number(data.general_meters) || 0));
         saveData.bestCents = Math.max(0, Math.floor(Number(data.general_cents) || 0));
         if (data.counted_for_event) {
@@ -905,6 +987,10 @@
       }
     } catch (err) {
       console.warn("submit_horizon_run exception:", err);
+      queuePendingRun(snapshot);
+      if (attempt < 2) {
+        setTimeout(() => submitCloudRunResult(finalMeters, finalSecuredCents, attempt + 1), 1500 * (attempt + 1));
+      }
     }
     return null;
   }
@@ -1592,6 +1678,9 @@
 
     if (!isDefaultName(saveData.playerName)) {
       startPersonalRealtimeChannels();
+      if (saveData.pendingOnlineRun) {
+        await flushPendingOnlineRun();
+      }
     }
 
     // Live-Erkennung von Admin-Änderungen (Aktions-Status & Bestenlisten-Resets)
@@ -5021,12 +5110,13 @@
     if (isNewPersonalAllTime) st.longestMeters = finalMeters;
     saveData.stats = st;
 
-    const canSubmitOnline = Boolean(runIsOnline && navigator.onLine && sb && cloudConnected && !isDefaultName(saveData.playerName));
+    const hasValidOnlinePlayer = Boolean(runIsOnline && !isDefaultName(saveData.playerName));
+    const canSubmitOnline = Boolean(hasValidOnlinePlayer && navigator.onLine && sb && cloudConnected);
     let isNewMeterBest = false;
     let isNewEuroBest = false;
 
-    // 2. Ranglisten & Sparschwein-Bestwert NUR im Online-Modus aktualisieren
-    if (canSubmitOnline) {
+    // 2. Ranglisten & Sparschwein-Bestwert bei Online-Läufen lokal vormerken & serverseitig sichern
+    if (hasValidOnlinePlayer) {
       isNewMeterBest = finalMeters > saveData.bestMeters;
       isNewEuroBest = securedCents > saveData.bestCents;
       if (isNewMeterBest) saveData.bestMeters = finalMeters;
@@ -5040,33 +5130,41 @@
 
     persistSave();
     renderPersonalStats();
-    updatePiggyHUD(getActivePiggyCents(), canSubmitOnline && isNewEuroBest);
+    updatePiggyHUD(getActivePiggyCents(), hasValidOnlinePlayer && isNewEuroBest);
 
-    if (canSubmitOnline) {
-      sendLiveFrame(true);
-      updateOnlinePresence(false);
-      if (finalMeters > 0) {
-        submitCloudRunResult(finalMeters, securedCents).then((res) => {
-          if (!res || !res.ok || gameState !== STATE.GAMEOVER) return;
-          const board = isCampaignCurrentlyActive() ? "event" : "general";
-          const { rank, total } = getPlayerRankInfo(board);
-          if (rank > 0 && goBadge && !goBadge.textContent.includes("RANG #")) {
-            goBadge.textContent = `${goBadge.textContent} · RANG #${rank}/${total}`;
-          }
-        });
+    if (hasValidOnlinePlayer && finalMeters > 0) {
+      if (canSubmitOnline) {
+        sendLiveFrame(true);
+        updateOnlinePresence(false);
       }
+      submitCloudRunResult(finalMeters, securedCents).then((res) => {
+        if (!res || !res.ok || gameState !== STATE.GAMEOVER) return;
+        const board = isCampaignCurrentlyActive() ? "event" : "general";
+        const { rank, total } = getPlayerRankInfo(board);
+        if (rank > 0 && goBadge && !goBadge.textContent.includes("RANG #")) {
+          goBadge.textContent = `${goBadge.textContent} · RANG #${rank}/${total}`;
+        }
+        if (goRecordDiffEl && goRecordDiffEl.textContent.includes("nachgesendet")) {
+          goRecordDiffEl.textContent = "Ergebnis in der Bestenliste gesichert!";
+        }
+      });
     }
 
-    const displayBestMeters = canSubmitOnline
+    const displayBestMeters = hasValidOnlinePlayer
       ? (isCampaignCurrentlyActive() ? saveData.eventBestMeters : saveData.bestMeters)
       : saveData.stats.longestMeters;
 
-    if (!canSubmitOnline) {
+    if (!hasValidOnlinePlayer) {
       goBadge.textContent = `OFFLINE-MODUS · ${env.biomeName.toUpperCase()}`;
       goBadge.classList.toggle("new-record", isNewPersonalAllTime && finalMeters > 0);
       goRecordDiffEl.textContent = isNewPersonalAllTime && finalMeters > 0
         ? "Neuer lokaler Allzeit-Rekord! (Offline – zählt nicht für die Rangliste)"
         : "Offline-Lauf · Nur in deiner lokalen Statistik gespeichert.";
+      shareChallengeBtn.textContent = "Herausfordern";
+    } else if (!canSubmitOnline && finalMeters > 0) {
+      goBadge.textContent = `${env.biomeName.toUpperCase()}`;
+      goBadge.classList.remove("new-record");
+      goRecordDiffEl.textContent = "Verbindung kurz unterbrochen – Lauf wird automatisch nachgesendet.";
       shareChallengeBtn.textContent = "Herausfordern";
     } else {
       const boardForRank = isCampaignCurrentlyActive() ? "event" : "general";
@@ -9738,11 +9836,18 @@
   }
 
   window.addEventListener("online", () => {
-    checkRealConnection();
+    clearTimeout(offlineDebounceTimer);
+    checkRealConnection(true);
   });
 
+  let offlineDebounceTimer = null;
   window.addEventListener("offline", () => {
-    handleOfflineEvent(true);
+    clearTimeout(offlineDebounceTimer);
+    offlineDebounceTimer = setTimeout(() => {
+      if (!navigator.onLine) {
+        handleOfflineEvent(true);
+      }
+    }, 1500);
   });
 
   if (navigator.connection && typeof navigator.connection.addEventListener === "function") {
