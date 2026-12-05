@@ -145,9 +145,9 @@
   <div id="overlay" class="overlay">
     <div class="panel panel-start" id="start-panel">
       <div class="panel-main">
-        <div class="eyebrow">prod. by LP SWIM</div>
+        <div class="eyebrow">LP SWIM PRÄSENTIERT</div>
         <h1 class="title">HORIZON</h1>
-        <p class="subtitle">1 Münze = 1 Cent · Alle 500 m sichern</p>
+        <p class="subtitle">Vom Freibad bis zum Mond · Tippen zum Springen</p>
 
         <div class="start-meta-row">
           <div id="rank-pill" class="rank-pill is-hidden"></div>
@@ -168,7 +168,17 @@
             <input id="start-name-input" class="text-input" type="text" maxlength="14" placeholder="Name eingeben" autocomplete="off" spellcheck="false" />
             <button id="start-save-name-btn" type="button" class="btn btn-secondary btn-save">Speichern</button>
           </div>
-          <button id="start-backup-link" type="button" class="quick-backup-link">Backup-Code? Spielstand wiederherstellen</button>
+        </div>
+
+        <div id="save-banner" class="save-banner">
+          <div class="save-banner-copy">
+            <span id="save-banner-title" class="save-banner-title">Spielstand sichern</span>
+            <span id="save-banner-sub" class="save-banner-sub">Lokal gespeichert · Mit 1 Klick als Backup-Code sichern</span>
+          </div>
+          <div class="save-banner-actions">
+            <button id="start-save-backup-btn" type="button" class="save-chip save-chip-primary">Code kopieren</button>
+            <button id="start-backup-link" type="button" class="save-chip">Laden</button>
+          </div>
         </div>
 
         <div class="actions">
@@ -190,19 +200,20 @@
 
     <div class="panel panel-gameover is-hidden" id="gameover-panel">
       <div class="panel-main">
-        <div class="eyebrow" id="go-badge">FREIBAD &amp; BECKENRAND</div>
+        <div class="eyebrow" id="go-badge">FREIBAD &amp; LIEGEWIESE</div>
         <h2 class="score-big" id="go-score">0 m</h2>
         <p class="score-sub" id="go-record-diff">Noch 0 m bis zum Rekord</p>
 
         <div class="journey-box">
           <div class="journey-labels">
             <span>Freibad</span>
+            <span>Highway</span>
             <span>Küste</span>
             <span>Hafen</span>
-            <span>Berge</span>
-            <span>Horizont</span>
+            <span>Starbase</span>
+            <span>Mond</span>
           </div>
-          <progress id="journey-progress" class="journey-progress" value="0" max="10000"></progress>
+          <progress id="journey-progress" class="journey-progress" value="0" max="12000"></progress>
         </div>
       </div>
 
@@ -233,6 +244,8 @@
             <span class="stat-value" id="stat-obstacles">0</span>
           </div>
         </div>
+
+        <button id="go-backup-btn" type="button" class="go-backup-btn is-hidden">💾 Neuen Rekord als Backup-Code sichern</button>
 
         <div class="actions">
           <button id="restart-btn" type="button" class="btn btn-primary">NOCHMAL SPIELEN</button>
@@ -515,20 +528,20 @@
         <!-- Tab 3: Regeln & Steuerung -->
         <div id="settings-pane-rules" class="settings-list is-hidden">
           <div class="setting-row column rules-box">
-            <div class="setting-title">Steuerung</div>
-            <p class="rule-text">Kurz tippen / Leertaste = <strong>flacher Sprung</strong> · Gedrückt halten = <strong>hoher Sprung</strong> · Flug-Hindernisse (Wasserbälle, Möwen, Drohnen, Kometen) = am Boden bleiben und drunter durchlaufen.</p>
+            <div class="setting-title">Steuerung (Reines Jump &amp; Run)</div>
+            <p class="rule-text">Kurz tippen / Leertaste = <strong>flacher Sprung</strong> · Gedrückt halten = <strong>hoher Sprung</strong> · Flug-Hindernisse (Wasserbälle, Möwen, Drohnen, Meteoriten) = einfach am Boden bleiben und drunter durchlaufen.</p>
           </div>
           <div class="setting-row column rules-box">
             <div class="setting-title">500 m-Etappen, Gebietsbonus &amp; Sparschwein</div>
-            <p class="rule-text">Jede gesammelte Münze entspricht <strong>1 Cent (0,01 €)</strong> und wird alle 500 m gesichert. Zusätzlich gibt es für jedes abgeschlossene Gebiet einen sofort gesicherten <strong>Gebietsbonus</strong> (0,20 € → 0,40 € → 0,60 € → 0,80 € → 1,00 € = <strong>3,00 €</strong> bis zum Horizont). Jeder Lauf startet bei 0,00 € – dein stärkster Online-Einzellauf zählt.</p>
+            <p class="rule-text">Jede gesammelte Münze entspricht <strong>1 Cent (0,01 €)</strong> und wird alle 500 m gesichert. Zusätzlich gibt es für jedes abgeschlossene Gebiet einen sofort gesicherten <strong>Gebietsbonus</strong> (0,20 € → 0,30 € → 0,40 € → 0,50 € → 0,60 € → 1,00 € = <strong>3,00 €</strong> bis zum Mond). Jeder Lauf startet bei 0,00 € – dein stärkster Online-Einzellauf zählt.</p>
           </div>
           <div class="setting-row column rules-box">
             <div class="setting-title">Die 4 Fähigkeiten</div>
             <p class="rule-text">⚡ <strong>Wellen- / Raumgleiter</strong> (immun &amp; zerstört Hindernisse) · 🧲 <strong>Strömungs-Sog</strong> (zieht Cents an) · 🛟 <strong>Rettungsring</strong> (schützt vor 1 Treffer) · 🫧 <strong>2×-Blase</strong> (ab 5.000 m, verdoppelt jede Münze auf 2 Cent).</p>
           </div>
           <div class="setting-row column rules-box">
-            <div class="setting-title">Bestenlisten &amp; Offline-Modus</div>
-            <p class="rule-text">Die allgemeine Bestenliste läuft dauerhaft; während einer Aktion erscheint zusätzlich die separate Aktions-Bestenliste. Offline-Läufe zählen ausschließlich für deine persönliche Statistik.</p>
+            <div class="setting-title">Bestenlisten, Spielstand &amp; Offline-Modus</div>
+            <p class="rule-text">Die allgemeine Bestenliste läuft dauerhaft; während einer Aktion erscheint zusätzlich die separate Aktions-Bestenliste. Deinen lokalen Stand kannst du direkt auf der Startseite per 1-Klick Backup-Code sichern und auf jedes andere Gerät übertragen.</p>
           </div>
         </div>
       </div>
