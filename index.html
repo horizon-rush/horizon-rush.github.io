@@ -40,7 +40,7 @@
       </div>
       <div class="rotate-badge">QUERFORMAT ERFORDERLICH</div>
       <h2>Bitte Gerät drehen</h2>
-      <p>Drehe dein Handy zur Seite, um <strong>HORIZON</strong> in voller Pracht zu spielen.</p>
+      <p>Drehe dein Gerät zur Seite, um <strong>HORIZON</strong> in voller Pracht zu spielen.</p>
       <div class="rotate-tips">
         <span>💡 Dreht sich nichts? Deaktiviere kurz die <strong>Ausrichtungssperre</strong> in den Schnelleinstellungen.</span>
         <span id="ios-pwa-tip" class="is-hidden">✨ <strong>Safari-Vollbild:</strong> Links neben der Suchleiste auf <strong>≡</strong> → <strong>Symbolleiste ausblenden</strong>. Über <strong>Teilen (↑) → Zum Home-Bildschirm</strong> legst du dir eine Offline-Verknüpfung ab.</span>      
@@ -123,7 +123,7 @@
       </svg>
     </button>
 
-    <button id="open-friends-top" type="button" class="icon-btn has-badge-host" aria-label="Freunde &amp; Kontakte" title="Freunde &amp; Live-Ansicht">
+    <button id="open-friends-top" type="button" class="icon-btn has-badge-host" aria-label="Freunde" title="Freunde">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
         <circle cx="9" cy="7" r="4"></circle>
@@ -309,7 +309,7 @@
         </div>
 
         <div id="reward-inactive-box" class="reward-inactive-box is-hidden">
-          Aktuell läuft <strong>keine Aktion</strong>. Startet eine Aktion, zählt allein dein Lauf im Aktionszeitraum – erfasst in einer eigenen Aktions-Rangliste mit deiner persönlichen Kontroll-ID. Diese gibst du bei der Buchung der nächsten Trainerstunde unter „Sonstiges“ an; der erspielte Betrag wird im Nachgang verrechnet.
+          Aktuell läuft <strong>keine Aktion</strong>. Münzen zählen nur während aktiver Aktionen als echtes Guthaben. Sobald eine Aktion startet, erscheint hier deine persönliche Kontroll-ID für die Buchung – dein erspielter Betrag (und ggf. dein Extra-Rabatt) wird im Folgemonat nach Aktionsende manuell erstattet.
         </div>
       </div>
 
@@ -369,8 +369,8 @@
     <div class="panel modal-panel">
       <div class="modal-header">
         <div>
-          <h3 id="friends-modal-title">FREUNDE &amp; LIVE</h3>
-          <p class="modal-sub" id="friends-status-sub">Füge Freunde per Username hinzu und schaue live zu.</p>
+          <h3 id="friends-modal-title">FREUNDE</h3>
+          <p class="modal-sub" id="friends-status-sub">Füge Freunde per Username hinzu und miss dich auf der Strecke.</p>
         </div>
         <button id="close-friends" type="button" class="close-btn" aria-label="Schließen">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -528,23 +528,76 @@
         <!-- Tab 3: Regeln & Steuerung -->
         <div id="settings-pane-rules" class="settings-list is-hidden">
           <div class="setting-row column rules-box">
-            <div class="setting-title">Steuerung (Reines Jump &amp; Run)</div>
-            <p class="rule-text">Kurz tippen / Leertaste = <strong>flacher Sprung</strong> · Gedrückt halten = <strong>hoher Sprung</strong> · Flug-Hindernisse (Wasserbälle, Möwen, Drohnen, Meteoriten) = einfach am Boden bleiben und drunter durchlaufen.</p>
+            <div class="setting-title">1. Steuerung &amp; Spielprinzip</div>
+            <p class="rule-text"><strong>Kurz tippen / Leertaste</strong> = flacher Sprung · <strong>Gedrückt halten</strong> = hoher Sprung. Überspringe die dynamischen Hindernisse am Boden (Wasserfontänen, Dampfwolken, Brandungswellen, Planeten-Geysire) und sammle dabei so viele Münzen und Meter wie möglich.</p>
           </div>
+
           <div class="setting-row column rules-box">
-            <div class="setting-title">500 m-Etappen, Gebietsbonus &amp; Sparschwein</div>
-            <p class="rule-text">Jede gesammelte Münze entspricht <strong>1 Cent (0,01 €)</strong> und wird alle 500 m gesichert. Zusätzlich gibt es für jedes abgeschlossene Gebiet einen sofort gesicherten <strong>Gebietsbonus</strong> (0,20 € → 0,30 € → 0,40 € → 0,50 € → 0,60 € → 1,00 € = <strong>3,00 €</strong> bis zum Mond). Jeder Lauf startet bei 0,00 € – dein stärkster Online-Einzellauf zählt.</p>
+            <div class="setting-title">2. Items &amp; Fähigkeiten</div>
+            <div class="rule-list">
+              <div class="rule-item">
+                <span class="rule-ico" aria-hidden="true">⚡</span>
+                <div><strong>Turbo-Fahrzeug</strong> (Schlauchboot, Cabrio, Buggy, Jet, Bike, Rover/Gleiter): Kurzzeitig schneller, komplett immun und räumt Hindernisse aus dem Weg.</div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-ico" aria-hidden="true">🧲</span>
+                <div><strong>Strömungs-Sog</strong>: Zieht Münzen in deiner Umgebung automatisch zu dir heran.</div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-ico" aria-hidden="true">🛟</span>
+                <div><strong>Rettungsring-Schild</strong> <span class="rule-tag">Nur Erde</span>: Schützt dich vor 1 Treffer. Ab dem Mond (Weltall) erscheint kein Schutzschild mehr.</div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-ico" aria-hidden="true">🫧</span>
+                <div><strong>2×-Blase</strong> <span class="rule-tag">5.000 – 10.000 m · max. 3×</span>: Verdoppelt jede gesammelte Münze auf 2 Cent. Erscheint erst ab 5.000 m, höchstens 3× bis kurz vor dem Mond – im Weltall gibt es keine 2×-Blase mehr.</div>
+              </div>
+            </div>
           </div>
+
           <div class="setting-row column rules-box">
-            <div class="setting-title">Die 4 Fähigkeiten</div>
-            <p class="rule-text">⚡ <strong>Wellen- / Raumgleiter</strong> (immun &amp; zerstört Hindernisse) · 🧲 <strong>Strömungs-Sog</strong> (zieht Cents an) · 🛟 <strong>Rettungsring</strong> (schützt vor 1 Treffer) · 🫧 <strong>2×-Blase</strong> (ab 5.000 m, verdoppelt jede Münze auf 2 Cent).</p>
+            <div class="setting-title">3. Münzen, 500-m-Etappen &amp; Gebietsboni</div>
+            <div class="rule-list">
+              <div class="rule-item">
+                <span class="rule-ico" aria-hidden="true">🪙</span>
+                <div><strong>Münzen &amp; Sicherung:</strong> Jede Münze entspricht <strong>1 Cent (0,01 €)</strong> (mit 2×-Blase 2 Cent). Alle <strong>500 m</strong> wird deine Etappen-Beute fest im Sparschwein gesichert – bei einem Treffer davor verfallen nur ungesicherte Etappen-Münzen.</div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-ico" aria-hidden="true">🌍</span>
+                <div><strong>Erde (0 – 10.000 m):</strong> Reguläre Münzen bis vor dem Raketenstart sind auf maximal <strong>7,00 €</strong> gedeckelt (mit der 2×-Blase ab 5.000 m sind zusätzlich ein paar Cent mehr drin). Für die 5 geschafften Erd-Gebiete gibt es sofort gesicherte <strong>Gebietsboni</strong> (0,40 € → 0,50 € → 0,60 € → 0,70 € → 0,80 € = <strong>3,00 €</strong>).</div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-ico" aria-hidden="true">🪐</span>
+                <div><strong>Weltall (Mond bis Neptun):</strong> Kein Schutzschild und keine 2×-Blase mehr – dafür erhältst du für jeden geschafften Planeten (Mond, Mars, Jupiter, Saturn, Uranus, Neptun) jeweils <strong>+1,00 € Gebietsbonus</strong> direkt ins Sparschwein (bis zu <strong>6,00 €</strong> extra).</div>
+              </div>
+            </div>
           </div>
+
           <div class="setting-row column rules-box">
-            <div class="setting-title">Bestenlisten, Spielstand &amp; Offline-Modus</div>
-            <p class="rule-text">Die allgemeine Bestenliste läuft dauerhaft; während einer Aktion erscheint zusätzlich die separate Aktions-Bestenliste. Deinen lokalen Stand kannst du direkt auf der Startseite per 1-Klick Backup-Code sichern und auf jedes andere Gerät übertragen.</p>
+            <div class="setting-title">4. Aktionen, Guthaben &amp; Extra-Rabatt (LP SWIM)</div>
+            <div class="rule-list">
+              <div class="rule-item">
+                <span class="rule-ico" aria-hidden="true">🎯</span>
+                <div><strong>Nur im Aktionszeitraum:</strong> Gesammelte Münzen zählen <strong>ausschließlich während einer laufenden Aktion</strong> als echtes Guthaben. Außerhalb einer Aktion dient das Sparschwein nur als persönliche Vorschau. Jeder Lauf startet bei 0,00 € – es zählt dein bester Online-Aktionslauf.</div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-ico" aria-hidden="true">💸</span>
+                <div><strong>Anrechnung &amp; manuelle Rückerstattung:</strong> Deine erspielten Münzen gelten auf eine gebuchte Trainerstunde. Trage bei der Buchung einfach deine persönliche Kontroll-ID (<code>Name #XXXX</code>) im Feld „Sonstige Fragen“ ein. Die Auswertung und <strong>manuelle Rückerstattung</strong> erfolgt immer gesammelt <strong>im Folgemonat nach Aktionsende</strong>.</div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-ico" aria-hidden="true">🏷️</span>
+                <div><strong>Distanzziel + Prozent-Rabatt oben drauf:</strong> Erreichst du unabhängig von den Münzen zusätzlich das Aktions-Distanzziel, gibt es den Aktions-Rabatt (z. B. <strong>20 %</strong>) noch einmal extra oben drauf – angewandt auf <strong>alle Trainerstunden</strong>, die im Aktionszeitraum gebucht wurden.</div>
+              </div>
+            </div>
+            <div class="rule-example">
+              <strong>Rechenbeispiel:</strong> Buchst du im Aktionszeitraum z. B. <strong>2× „Fortgeschritten“ à 35,00 €</strong> (= <strong>70,00 €</strong> gesamt) und schaffst im Aktionslauf das Distanzziel (z. B. 20 % Rabatt) plus <strong>6,50 €</strong> an gesicherten Münzen, erhältst du <strong>20 % auf 70,00 € (14,00 €)</strong> zuzüglich <strong>6,50 € Münzen = 20,50 €</strong> im Folgemonat nach Aktionsende manuell zurückerstattet.
+            </div>
           </div>
-        </div>
-      </div>
+
+          <div class="setting-row column rules-box">
+            <div class="setting-title">5. Bestenlisten, Backup-Code &amp; Offline-Modus</div>
+            <p class="rule-text">Die allgemeine Bestenliste läuft dauerhaft; bei Aktionen erscheint zusätzlich die separate Aktions-Bestenliste. <strong>Offline-Läufe</strong> zählen nur für deine lokalen Statistiken. Mit dem <strong>Backup-Code</strong> auf der Startseite nimmst du Profil, Statistiken und Freunde per 1 Klick auf jedes andere Gerät mit.</p>
+          </div>
+        </div>      </div>
 
       <div class="settings-footer">
         <span>HORIZON × LP SWIM</span>
@@ -586,7 +639,7 @@
 
       <!-- Entsperrtes Dashboard mit 2 festen App-Tabs -->
       <div id="admin-dashboard-view" class="admin-dashboard-shell is-hidden">
-        <div class="segmented-tabs" role="tablist" aria-label="Admin-Bereiche">
+        <div id="admin-main-tabs" class="segmented-tabs" role="tablist" aria-label="Admin-Bereiche">
           <button id="admin-main-tab-campaign" type="button" class="seg-tab is-active" role="tab">Aktion</button>
           <button id="admin-main-tab-lists" type="button" class="seg-tab" role="tab">Listen &amp; IDs</button>
         </div>
