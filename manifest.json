@@ -1,0 +1,30 @@
+{
+  "name": "HORIZON | LP-SWIM",
+  "short_name": "HORIZON",
+  "description": "HORIZON von LP SWIM: Online & offline spielbar. Sammle Münzen, stürme die Bestenliste und spare spielend bares Geld.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#070d19",
+  "theme_color": "#16243a",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "img/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "img/favicon-16x16.png",
+      "sizes": "16x16",
+      "type": "image/png"
+    }
+  ]
+}
