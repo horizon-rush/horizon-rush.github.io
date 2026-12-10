@@ -692,7 +692,7 @@
           <h2>Lokale Speicherung &amp; Offline-Betrieb (LocalStorage, IndexedDB &amp; Service Worker)</h2>
         </div>
         <p>
-          Damit deine Einstellungen, persönlichen Statistiken und dein Spielstand erhalten bleiben und HORIZON auch offline spielbar ist, speichert dein Browser Daten lokal in <code>localStorage</code> (Schlüssel <code>horizon_lpswim_save_v1</code>; ggf. einmalige Übernahme älterer Daten aus <code>horizon_runner_save_v4</code>), spiegelnd in <code>IndexedDB</code> (<code>horizon_lpswim_idb_v1</code>) sowie statische Programmdateien über einen <strong>Service Worker</strong> (<code>sw.js</code>) im lokalen Browser-Cache. Optional fragt der Browser über <code>navigator.storage.persist()</code> nach dauerhafter lokaler Speicherung.
+          Damit deine Einstellungen, persönlichen Statistiken und dein Spielstand erhalten bleiben und HORIZON auch offline spielbar ist, speichert dein Browser Daten lokal in <code>localStorage</code> (Schlüssel <code>horizon_lpswim_save_v4</code>; ältere lokale Speicherschlüssel werden beim Start automatisch bereinigt), spiegelnd in <code>IndexedDB</code> (<code>horizon_lpswim_idb_v3</code>) sowie statische Programmdateien über einen <strong>Service Worker</strong> (<code>sw.js</code>) im lokalen Browser-Cache. Optional fragt der Browser über <code>navigator.storage.persist()</code> nach dauerhafter lokaler Speicherung.
         </p>
         <div class="data-table-wrap">
           <table>
@@ -706,8 +706,8 @@
             <tbody>
               <tr>
                 <td><strong>Pseudonyme Kennungen</strong><br /><code>LocalStorage</code> &amp; <code>IndexedDB</code></td>
-                <td>Zufällige <code>playerId</code> (UUID) sowie geheime 4-stellige <code>controlId</code></td>
-                <td>Zuordnung von Profil, Online-Bestwerten, Freunden &amp; optionaler Aktions-Verifizierung</td>
+                <td>Zufällige <code>playerId</code> (UUID), lokaler Authentifizierungsschlüssel (<code>playerSecret</code>) sowie geheime 4-stellige <code>controlId</code></td>
+                <td>Geschützte Zuordnung von Profil, Online-Bestwerten, Freunden &amp; optionaler Aktions-Verifizierung</td>
               </tr>
               <tr>
                 <td><strong>Persönliche Statistiken</strong><br /><code>LocalStorage</code> &amp; <code>IndexedDB</code></td>
@@ -721,7 +721,7 @@
               </tr>
               <tr>
                 <td><strong>Einstellungen</strong><br /><code>LocalStorage</code> &amp; <code>IndexedDB</code></td>
-                <td>Gewählter Spielername (Pseudonym), Lautstärke für Spielmusik &amp; Soundeffekte</td>
+                <td>Gewählter Spielername (Pseudonym), Lautstärke für Spielmusik &amp; Soundeffekte sowie Anzeige der Streckenmarkierungen (<code>markerMode</code>)</td>
                 <td>Dauerhafte Speicherung deiner Komfort- und Audioeinstellungen</td>
               </tr>
               <tr>
@@ -776,8 +776,8 @@
               </tr>
               <tr>
                 <td><strong>Spielerprofil &amp; geheime Kontroll-ID</strong><br /><code>profiles</code> <em>(erst ab eigener Namensvergabe)</em></td>
-                <td><code>player_id</code>, gewählter <code>username</code> (inkl. Kleinschreibung zur Eindeutigkeit) sowie geheime 4-stellige <code>control_id</code></td>
-                <td>Nur <code>username</code> ist zur Namensprüfung und Freundessuche abrufbar. Die Spalte <code>control_id</code> ist durch Datenbank-Spaltenrechte &amp; <code>Row Level Security</code> vollständig vor öffentlichem Auslesen gesperrt und nur auf dem eigenen Gerät sowie für den Betreiber im passwortgeschützten Admin-Bereich einsehbar. Speicherung bis zur Löschung auf Anfrage</td>
+                <td><code>player_id</code>, gewählter <code>username</code> (inkl. Kleinschreibung zur Eindeutigkeit), geheime 4-stellige <code>control_id</code> sowie kryptografischer Hash des lokalen Schlüssels (<code>secret_hash</code>)</td>
+                <td>Nur <code>player_id</code> und <code>username</code> sind zur Namensprüfung und Freundessuche abrufbar. Die Spalten <code>control_id</code> und <code>secret_hash</code> sind durch Datenbank-Spaltenrechte &amp; <code>Row Level Security</code> vollständig vor öffentlichem Auslesen gesperrt; <code>control_id</code> ist nur auf dem eigenen Gerät und im passwortgeschützten Admin-Bereich einsehbar, <code>secret_hash</code> dient ausschließlich der serverseitigen Echtheitsprüfung. Speicherung bis zur Löschung auf Anfrage</td>
               </tr>
               <tr>
                 <td><strong>Allgemeine Bestenliste</strong><br /><code>leaderboard_general</code> <em>(ab erstem Online-Lauf)</em></td>
@@ -800,9 +800,9 @@
                 <td>Nur zwischen den beteiligten Spielern genutzt; Speicherung bis zur Entfernung im Spiel oder Löschung auf Anfrage</td>
               </tr>
               <tr>
-                <td><strong>Online-Status &amp; Freundes-Benachrichtigungen</strong><br /><code>horizon_presence</code> &amp; <code>social:&lt;playerId&gt;</code> <em>(nur mit gespeicherten Freunden/Anfragen)</em></td>
-                <td><code>player_id</code>, <code>username</code>, Spielstatus (online / im Lauf), aktuelle Meterzahl sowie Echtzeit-Hinweis bei neuen Freundschaftsanfragen</td>
-                <td>Rein flüchtige Echtzeit-Übertragung im Arbeitsspeicher (Presence/Realtime); <strong>keine dauerhafte Speicherung</strong></td>
+                <td><strong>Echtzeit-Status, Freundes-Hinweise &amp; Geräte-Sync</strong><br /><code>horizon_presence</code>, <code>social:&lt;playerId&gt;</code>, <code>hz_sync:&lt;playerId&gt;</code> &amp; <code>hz_global_board</code></td>
+                <td><code>player_id</code>, <code>username</code>, Spielstatus (online / im Lauf), aktuelle Meterzahl, Echtzeit-Hinweise bei Freundschaftsanfragen sowie Sync-Signale bei Namens-, Lauf- oder Bestenlisten-Aktualisierungen</td>
+                <td>Rein flüchtige Echtzeit-Übertragung im Arbeitsspeicher (Presence/Broadcast/Realtime); <strong>keine dauerhafte Speicherung</strong></td>
               </tr>
             </tbody>
           </table>
@@ -873,8 +873,8 @@
             <div class="meta-val">Beim freiwilligen Klick auf „Herausfordern“ oder „Revanche senden“ wird ein Link mit deinem Spielernamen und deiner Meterzahl erzeugt und über <code>navigator.share</code> oder <code>navigator.clipboard</code> bereitgestellt. Beim Öffnen liest der Browser des Empfängers die Werte ausschließlich lokal als Strecken-Rivale ein.</div>
           </div>
           <div class="meta-item">
-            <div class="meta-key">Backup-Codes (<code>HZ2-...</code> / <code>HZ1-...</code>)</div>
-            <div class="meta-val">Das Erstellen eines Backup-Codes (enthält <code>playerId</code>, Spielername, <code>controlId</code>, Audio-Einstellungen und deine 8 lokalen Statistiken) erfolgt vollständig lokal im Browser ohne Serverübertragung. Erst beim aktiven Laden auf einem neuen Gerät wird der lokale Stand ersetzt und bei Online-Verbindung mit deinem bestehenden Online-Profil abgeglichen. <em>Bitte bewahre deinen Backup-Code vertraulich auf.</em></div>
+            <div class="meta-key">Backup-Codes (<code>HZ3-...</code>)</div>
+            <div class="meta-val">Das Erstellen eines Backup-Codes (enthält <code>playerId</code>, den lokalen Authentifizierungsschlüssel <code>playerSecret</code>, Spielername, <code>controlId</code>, Audio-Einstellungen und deine lokalen Statistiken) erfolgt vollständig lokal im Browser ohne Serverübertragung. Erst beim aktiven Laden auf einem neuen Gerät wird der lokale Stand ersetzt und bei Online-Verbindung mit deinem bestehenden Online-Profil abgeglichen. <em>Bitte bewahre deinen Backup-Code vertraulich auf und gib ihn nicht an Dritte weiter, da er Zugriff auf dein Spielerprofil gewährt.</em></div>
           </div>
           <div class="meta-item">
             <div class="meta-key">Rechtsgrundlage</div>
