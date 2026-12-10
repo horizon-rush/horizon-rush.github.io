@@ -1,4 +1,4 @@
-const CACHE_VERSION = "horizon-v1.5.3";
+const CACHE_VERSION = "horizon-v3.0";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -11,7 +11,10 @@ const CORE_ASSETS = [
   "./img/favicon.ico",
   "./img/favicon-16x16.png",
   "./img/favicon-32x32.png",
-  "./img/apple-touch-icon.png"
+  "./img/apple-touch-icon.png",
+  "./img/android-chrome-192x192.png",
+  "./img/android-chrome-512x512.png",
+  "./img/android-chrome-512x512-maskable.png"
 ];
 
 self.addEventListener("install", (event) => {
