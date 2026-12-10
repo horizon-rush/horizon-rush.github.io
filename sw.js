@@ -1,10 +1,11 @@
-const CACHE_VERSION = "horizon-v1.3.1";
+const CACHE_VERSION = "horizon-v1.4.0";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./supabase.min.js",
   "./app.js",
+  "./manifest.json",
   "./impressum.html",
   "./datenschutz.html",
   "./img/favicon.ico",
@@ -62,6 +63,7 @@ self.addEventListener("fetch", (event) => {
   // Supabase-API & Echtzeitverkehr niemals cachen
   if (url.hostname.endsWith("supabase.co")) return;
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith("/sw.js")) return;
 
   const cacheKey = `${url.origin}${url.pathname}`;
 
