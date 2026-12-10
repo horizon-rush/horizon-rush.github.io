@@ -4,9 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="google-site-verification" content="YlKI4FssjU6jEQDyOzNbdwcIOhv516qFAF1RUyDOV6I" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' data:; connect-src 'self' https://zaemooqoutyugaamifoa.supabase.co wss://zaemooqoutyugaamifoa.supabase.co; worker-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' data:; connect-src 'self' https://zaemooqoutyugaamifoa.supabase.co wss://zaemooqoutyugaamifoa.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests;" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#16243a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HORIZON" />
+  <link rel="manifest" href="manifest.json" />
   <meta name="description" content="HORIZON von LP SWIM: Online & offline spielbar. Sammle Münzen, stürme die Bestenliste und spare spielend bares Geld." />
   <link rel="icon" href="img/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png" />
@@ -71,17 +76,11 @@
     </div>
   </div>
 
-  <!-- Live-Benachrichtigungen & Zuschauermodus -->
+  <!-- Live-Benachrichtigungen -->
   <div id="social-popup" class="social-popup is-hidden" role="status" aria-live="polite">
     <span class="social-popup-dot"></span>
     <span id="social-popup-text" class="social-popup-text"></span>
     <div id="social-popup-actions" class="social-popup-actions"></div>
-  </div>
-
-  <div id="spectate-bar" class="spectate-bar is-hidden">
-    <span class="live-dot"></span>
-    <span id="spectate-label">LIVE</span>
-    <button id="exit-spectate-btn" type="button" class="spectate-exit-btn">Beenden</button>
   </div>
 
   <!-- Obere Leiste: Admin (versteckt), Sparschwein (€) & Schnellzugriff -->
@@ -204,17 +203,7 @@
         <h2 class="score-big" id="go-score">0 m</h2>
         <p class="score-sub" id="go-record-diff">Noch 0 m bis zum Rekord</p>
 
-        <div class="journey-box">
-          <div class="journey-labels">
-            <span>Freibad</span>
-            <span>Highway</span>
-            <span>Küste</span>
-            <span>Hafen</span>
-            <span>Starbase</span>
-            <span>Mond</span>
-          </div>
-          <progress id="journey-progress" class="journey-progress" value="0" max="12000"></progress>
-        </div>
+        <div id="journey-box" class="journey-box"></div>
       </div>
 
       <div class="panel-side">
@@ -338,8 +327,8 @@
       </div>
 
       <div id="lb-tabs" class="segmented-tabs is-hidden" role="tablist" aria-label="Bestenlisten-Auswahl">
-        <button id="lb-tab-general" type="button" class="seg-tab is-active" role="tab">Allgemein</button>
-        <button id="lb-tab-event" type="button" class="seg-tab" role="tab">Aktion</button>
+        <button id="lb-tab-general" type="button" class="seg-tab is-active" role="tab" aria-selected="true">Allgemein</button>
+        <button id="lb-tab-event" type="button" class="seg-tab" role="tab" aria-selected="false">Aktion</button>
       </div>
 
       <div class="lb-status-bar">
@@ -364,7 +353,7 @@
     </div>
   </div>
 
-  <!-- Modal: Freunde & Live-Zuschauen -->
+  <!-- Modal: Freunde -->
   <div id="friends-modal" class="overlay modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="friends-modal-title">
     <div class="panel modal-panel">
       <div class="modal-header">
@@ -613,7 +602,8 @@
             <div class="setting-title">5. Bestenlisten, Backup-Code &amp; Offline-Modus</div>
             <p class="rule-text">Die allgemeine Bestenliste läuft dauerhaft; bei Aktionen erscheint zusätzlich die separate Aktions-Bestenliste. <strong>Offline-Läufe</strong> zählen nur für deine lokalen Statistiken. Mit dem <strong>Backup-Code</strong> auf der Startseite nimmst du Profil, Statistiken und Freunde per 1 Klick auf jedes andere Gerät mit.</p>
           </div>
-        </div>      </div>
+        </div>
+      </div>
 
       <div class="settings-footer">
         <span>HORIZON × LP SWIM</span>
@@ -656,8 +646,8 @@
       <!-- Entsperrtes Dashboard mit 2 festen App-Tabs -->
       <div id="admin-dashboard-view" class="admin-dashboard-shell is-hidden">
         <div id="admin-main-tabs" class="segmented-tabs" role="tablist" aria-label="Admin-Bereiche">
-          <button id="admin-main-tab-campaign" type="button" class="seg-tab is-active" role="tab">Aktion</button>
-          <button id="admin-main-tab-lists" type="button" class="seg-tab" role="tab">Listen &amp; IDs</button>
+          <button id="admin-main-tab-campaign" type="button" class="seg-tab is-active" role="tab" aria-selected="true">Aktion</button>
+          <button id="admin-main-tab-lists" type="button" class="seg-tab" role="tab" aria-selected="false">Listen &amp; IDs</button>
         </div>
 
         <div id="admin-modal-scroll" class="modal-scroll">
@@ -707,8 +697,8 @@
             <div class="admin-card">
               <div class="section-mini-title">CALENDLY-PRÜFLISTE &amp; EINZEL-LÖSCHUNG</div>
               <div class="segmented-tabs" role="tablist" aria-label="Admin Bestenliste wählen">
-                <button id="admin-list-tab-general" type="button" class="seg-tab is-active" role="tab">Allgemein (0)</button>
-                <button id="admin-list-tab-event" type="button" class="seg-tab" role="tab">Aktion (0)</button>
+                <button id="admin-list-tab-general" type="button" class="seg-tab is-active" role="tab" aria-selected="true">Allgemein (0)</button>
+                <button id="admin-list-tab-event" type="button" class="seg-tab" role="tab" aria-selected="false">Aktion (0)</button>
               </div>
               <div class="friend-add-row">
                 <input id="admin-verify-search" class="text-input" type="text" placeholder="Name oder #XXXX suchen..." autocomplete="off" spellcheck="false" />
