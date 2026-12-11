@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const MAX_PIXELS_DESKTOP = 2600000, MAX_PIXELS_MOBILE = 1600000, FIXED_DT = 1 / 120;
+  const MAX_PIXELS_DESKTOP = 2600000, MAX_PIXELS_MOBILE = 1600000, MAX_SUB_DT = 0.009;
   const DASH_6_5 = Object.freeze([6, 5]), DASH_4_4 = Object.freeze([4, 4]), DASH_NONE = Object.freeze([]);
   const POOL_TREES = [[18,67,.9,0],[36,68,.84,1],[52,79,.75,2],[68,78,.76,3],[90,65,.88,0],[108,76,.78,2],[136,78,.8,1],[165,67,.96,0],[186,77,.82,3],[204,78,.78,1],[226,64,.88,0],[242,76,.78,3],[278,63,.86,2],[310,67,.96,0],[334,78,.8,2],[368,77,.82,3],[394,65,.9,0],[418,75,.82,1],[452,78,.8,2],[490,66,.96,0],[514,76,.82,1],[532,77,.8,3],[564,76,.78,2],[596,65,.88,3],[625,68,.92,0],[650,78,.8,1],[672,77,.82,2],[704,79,.76,1],[732,64,.88,2],[756,68,.96,0],[778,78,.82,1],[795,65,.86,3],[822,78,.8,2],[846,77,.84,0],[872,62,.84,2],[894,78,.82,0],[912,76,.8,1],[948,77,.82,3],[972,64,.88,2],[995,67,.96,0],[1022,78,.8,1],[1046,77,.8,1],[1082,76,.78,2],[1104,64,.88,0],[1124,78,.82,3],[1165,67,.94,0],[1194,78,.8,2],[1222,68,.86,1],[1348,68,.94,0],[1375,77,.82,1],[1414,65,.88,2],[1458,76,.78,3],[1492,78,.8,1],[1525,68,.88,0],[1556,77,.8,2],[1582,77,.8,1],[1628,76,.8,2],[1658,66,.86,3],[1685,68,.86,1],[1712,77,.78,2]];
   const POOL_BG_BATHERS = [[56,70,.78,1,"#0284c7",0,.3,0,0],[74,75,.76,2,"#ec4899",2,1.1,2,1],[110,66,.8,1,"#ef4444",2,.9,1,2],[142,74,.76,1,"#22c55e",1,2,3,0],[188,68,.79,2,"#facc15",0,1.4,4,1],[222,74,.76,1,"#f97316",2,.7,0,3],[258,64,.81,1,"#0ea5e9",3,1.8,1,0],[302,73,.76,2,"#f43f5e",2,2.4,2,1],[334,65,.8,1,"#14b8a6",0,.5,0,2],[372,73,.76,1,"#dc2626",2,1.9,1,0],[418,68,.79,2,"#38bdf8",1,.8,4,1],[458,74,.76,1,"#facc15",3,2.5,0,2],[506,66,.8,2,"#ec4899",0,1.2,2,0],[546,74,.76,1,"#0284c7",2,2.8,1,3],[592,65,.8,1,"#22c55e",1,.9,0,1],[648,73,.76,2,"#f97316",2,3.1,3,0],[686,66,.8,1,"#ef4444",3,.4,1,2],[738,74,.76,1,"#3b82f6",2,1.4,0,1],[786,65,.8,2,"#a855f7",0,2.1,2,0],[826,73,.76,1,"#22c55e",2,.6,1,3],[876,68,.79,1,"#f97316",1,1.7,0,1],[918,74,.76,2,"#ef4444",2,2.2,4,0],[966,64,.81,1,"#0284c7",3,.5,3,2],[1018,74,.76,1,"#14b8a6",2,1.7,1,0],[1068,66,.8,2,"#f472b6",0,2.3,2,1],[1118,73,.76,1,"#ef4444",2,.9,0,2],[1172,65,.8,1,"#f97316",3,2.9,1,0],[1214,74,.76,2,"#38bdf8",2,.4,4,1],[1368,66,.8,1,"#14b8a6",1,1.9,1,3],[1406,74,.76,2,"#ec4899",2,.3,2,0],[1458,68,.79,1,"#ef4444",0,2.6,0,1],[1508,73,.76,1,"#0ea5e9",2,1.1,2,2],[1558,66,.8,2,"#facc15",1,1.7,4,0],[1614,72,.77,1,"#22c55e",2,2.3,1,1],[1662,67,.79,1,"#f97316",0,.8,0,2]];
@@ -151,23 +151,31 @@
   }
   function drawCoastPaving(ctx, groundY, scrollPx, viewW) { const t = getCoastPaveTile(), ox = ((scrollPx % t.w) + t.w) % t.w; for (let x = -ox; x < viewW; x += t.w) ctx.drawImage(t.cv, x, groundY - 7.8, t.w, t.h); }
   function createLoop(hooks) {
-    let lastTs = 0, physAcc = 0, simMs = 0, fpsSum = 0, workSum = 0, fpsCount = 0, slowStreak = 0, fastStreak = 0;
+    let lastTs = 0, simMs = 0, fpsSum = 0, workSum = 0, fpsCount = 0, slowStreak = 0, fastStreak = 0;
     return function frame(ts) {
       requestAnimationFrame(frame);
       const now = ts || performance.now(); hooks.onTick(now);
       if (!lastTs) { lastTs = now; simMs = now; hooks.setClock(now); return; }
       const rawDt = (now - lastTs) / 1000; lastTs = now; if (rawDt <= 0) return;
-      const dt = Math.min(0.05, rawDt), workStart = performance.now();
+      const clampedDt = Math.min(0.05, rawDt);
+      let dt = clampedDt;
+      if (Math.abs(dt - 1 / 60) < 0.0018) dt = 1 / 60;
+      else if (Math.abs(dt - 1 / 120) < 0.0009) dt = 1 / 120;
+      else if (Math.abs(dt - 1 / 90) < 0.0012) dt = 1 / 90;
+      else if (Math.abs(dt - 1 / 144) < 0.0006) dt = 1 / 144;
+      const workStart = performance.now();
       if (!hooks.isPaused()) {
-        const mul = hooks.getSpeedMul();
-        physAcc = Math.min(physAcc + dt * mul, 0.1);
-        while (physAcc >= FIXED_DT) { hooks.stepPhysics(FIXED_DT); physAcc -= FIXED_DT; simMs += FIXED_DT * 1000; }
-        hooks.stepVisuals && hooks.stepVisuals(dt * mul);
+        const stepDt = Math.min(dt * hooks.getSpeedMul(), 0.1);
+        const steps = Math.max(1, Math.min(8, Math.ceil(stepDt / MAX_SUB_DT)));
+        const subDt = stepDt / steps;
+        for (let i = 0; i < steps; i++) hooks.stepPhysics(subDt);
+        simMs += stepDt * 1000;
+        hooks.stepVisuals && hooks.stepVisuals(stepDt);
       }
       hooks.setClock(simMs);
       hooks.render();
-      if (hooks.isPlayingActive()) {
-        fpsSum += dt; workSum += (performance.now() - workStart); fpsCount += 1;
+      if (hooks.isPlayingActive() && rawDt < 0.08) {
+        fpsSum += clampedDt; workSum += (performance.now() - workStart); fpsCount += 1;
         if (fpsCount >= 60) {
           const avgDt = fpsSum / fpsCount, avgWork = workSum / fpsCount;
           hooks.setFps(Math.round(1 / (avgDt || 0.016)));
