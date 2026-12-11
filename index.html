@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="HORIZON" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="description" content="HORIZON von LP-SWIM: Online & offline spielbar. Sammle Münzen, stürme die Bestenliste und spare spielend bares Geld." />
+  <meta name="description" content="HORIZON von LP SWIM: Online & offline spielbar. Sammle Münzen, stürme die Bestenliste und spare spielend bares Geld." />
   <link rel="icon" href="img/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16x16.png" />
@@ -161,13 +161,16 @@
       </div>
 
       <div class="panel-side">
-        <div class="quick-name-box">
-          <label for="start-name-input" class="quick-name-label">SPIELERNAME (FÜR ONLINE-RANGLISTE)</label>
+        <form id="start-account-form" class="quick-name-box" autocomplete="on">
+          <label id="start-name-label" for="start-name-input" class="quick-name-label">KONTO ERSTELLEN (NAME &amp; PASSWORT)</label>
           <div class="name-row">
-            <input id="start-name-input" class="text-input" type="text" minlength="2" maxlength="14" placeholder="Name eingeben" autocomplete="off" spellcheck="false" />
-            <button id="start-save-name-btn" type="button" class="btn btn-secondary btn-save">Speichern</button>
+            <input id="start-name-input" class="text-input" type="text" minlength="2" maxlength="14" placeholder="Name eingeben" autocomplete="username" spellcheck="false" />
+            <button id="start-save-name-btn" type="submit" class="btn btn-secondary btn-save">Speichern</button>
           </div>
-        </div>
+          <div id="start-pw-wrap" class="start-pw-wrap">
+            <input id="start-pw-input" class="text-input" type="password" minlength="6" maxlength="64" placeholder="Passwort festlegen (mind. 6 Zeichen)" autocomplete="new-password" />
+          </div>
+        </form>
 
         <div id="save-banner" class="save-banner">
           <div class="save-banner-copy">
@@ -438,8 +441,11 @@
           <div class="setting-row column">
             <label for="player-name-input" class="setting-title">Spielername (Username)</label>
             <div class="name-row">
-              <input id="player-name-input" class="text-input" type="text" minlength="2" maxlength="14" placeholder="Spielername eingeben" autocomplete="off" spellcheck="false" />
+              <input id="player-name-input" class="text-input" type="text" minlength="2" maxlength="14" placeholder="Spielername eingeben" autocomplete="username" spellcheck="false" />
               <button id="save-name-btn" type="button" class="btn btn-primary btn-save">Speichern</button>
+            </div>
+            <div id="settings-pw-wrap" class="start-pw-wrap">
+              <input id="settings-pw-input" class="text-input" type="password" minlength="6" maxlength="64" placeholder="Passwort festlegen (mind. 6 Zeichen)" autocomplete="new-password" />
             </div>
           </div>
 
@@ -457,46 +463,45 @@
 
           <div id="account-setting-card" class="setting-row column">
             <div>
-              <div class="setting-title">Konto, Passwort &amp; Backup</div>
-              <div class="setting-sub" id="account-status-sub">Optional: Schütze deinen Namen mit einem Passwort für einfachen Login auf jedem Gerät.</div>
+              <div class="setting-title">Konto &amp; Anmeldung</div>
+              <div class="setting-sub" id="account-status-sub">Melde dich mit deinem Spielernamen &amp; Passwort an, um deinen Stand zu laden.</div>
             </div>
-            <div class="segmented-tabs segmented-tabs-3" role="tablist" aria-label="Konto und Backup">
-              <button id="acc-tab-protect" type="button" class="seg-tab is-active" role="tab" aria-selected="true">Passwort</button>
-              <button id="acc-tab-login" type="button" class="seg-tab" role="tab" aria-selected="false">Anmelden</button>
-              <button id="acc-tab-code" type="button" class="seg-tab" role="tab" aria-selected="false">HZ3-Code</button>
-            </div>
-            <div id="acc-pane-protect" class="acc-pane">
-              <form id="pw-set-form" class="acc-form" autocomplete="on">
-                <input id="pw-set-user" class="sr-only" type="text" autocomplete="username" tabindex="-1" aria-hidden="true" />
-                <div class="name-row">
-                  <input id="pw-set-input" class="text-input" type="password" minlength="6" maxlength="64" placeholder="Passwort festlegen (mind. 6 Zeichen)" autocomplete="new-password" />
-                  <button id="pw-set-btn" type="submit" class="btn btn-lp btn-save">Sichern</button>
-                </div>
-              </form>
-              <div class="setting-sub" id="pw-set-hint">Ohne E-Mail · Tipp: Im Browser / FaceID speichern. Bestehende HZ3-Codes bleiben gültig.</div>
-            </div>
-            <div id="acc-pane-login" class="acc-pane is-hidden">
-              <form id="pw-login-form" class="acc-form" autocomplete="on">
-                <input id="login-name-input" class="text-input" type="text" maxlength="14" placeholder="Dein Spielername" autocomplete="username" spellcheck="false" />
-                <div class="name-row">
-                  <input id="login-pw-input" class="text-input" type="password" minlength="6" maxlength="64" placeholder="Dein Passwort" autocomplete="current-password" />
-                  <button id="pw-login-btn" type="submit" class="btn btn-accent btn-save">Anmelden</button>
-                </div>
-              </form>
-              <div class="setting-sub">Lädt dein Profil, Bestenlisten-Werte, Freunde, Kontroll-ID &amp; persönliche Statistik.</div>
-            </div>
-            <div id="acc-pane-code" class="acc-pane is-hidden">
-              <button id="create-backup-btn" type="button" class="btn btn-secondary btn-compact">Backup-Code erstellen &amp; kopieren</button>
+            <form id="pw-login-form" class="acc-form" autocomplete="on">
+              <input id="login-name-input" class="text-input" type="text" maxlength="14" placeholder="Spielername" autocomplete="username" spellcheck="false" />
+              <div class="name-row">
+                <input id="login-pw-input" class="text-input" type="password" minlength="6" maxlength="64" placeholder="Passwort" autocomplete="current-password" />
+                <button id="pw-login-btn" type="submit" class="btn btn-accent btn-save">Anmelden</button>
+              </div>
+            </form>
+            <details id="pw-change-details" class="acc-details is-hidden">
+              <summary>🔑 Passwort ändern</summary>
+              <div class="acc-details-body">
+                <form id="pw-set-form" class="acc-form" autocomplete="on">
+                  <input id="pw-set-user" class="sr-only" type="text" autocomplete="username" tabindex="-1" aria-hidden="true" />
+                  <div class="name-row">
+                    <input id="pw-set-input" class="text-input" type="password" minlength="6" maxlength="64" placeholder="Neues Passwort (mind. 6 Zeichen)" autocomplete="new-password" />
+                    <button id="pw-set-btn" type="submit" class="btn btn-lp btn-save">Ändern</button>
+                  </div>
+                </form>
+              </div>
+            </details>
+          </div>
+
+          <details id="emergency-backup-details" class="setting-row acc-details acc-details-card">
+            <summary>🛟 Notfall-Backup-Code</summary>
+            <div class="acc-details-body">
+              <div class="setting-sub">Dein Spielstand wird mit deinem Passwort automatisch gespeichert. Sollte dir Name oder Passwort jemals verloren gehen, stellt dieser Notfall-Code dein komplettes Konto wieder her.</div>
+              <button id="create-backup-btn" type="button" class="btn btn-secondary btn-compact">Notfall-Code anzeigen &amp; kopieren</button>
               <div id="backup-code-box" class="backup-code-box is-hidden">
                 <code id="backup-code-output" class="backup-code-output"></code>
                 <button id="copy-backup-btn" type="button" class="btn btn-secondary btn-compact">Kopieren</button>
               </div>
               <div class="name-row">
-                <input id="backup-code-input" class="text-input" type="text" placeholder="Backup-Code einfügen (HZ3-...)" autocomplete="off" spellcheck="false" />
-                <button id="restore-backup-btn" type="button" class="btn btn-accent btn-save">Laden</button>
+                <input id="backup-code-input" class="text-input" type="text" placeholder="Notfall-Code einfügen (HZ3-...)" autocomplete="off" spellcheck="false" />
+                <button id="restore-backup-btn" type="button" class="btn btn-accent btn-save">Wiederherstellen</button>
               </div>
             </div>
-          </div>
+          </details>
         </div>
 
         <!-- Tab 2: Persönliche Statistik -->
@@ -627,7 +632,7 @@
 
           <div class="setting-row column rules-box">
             <div class="setting-title">5. Bestenlisten, Backup-Code &amp; Offline-Modus</div>
-            <p class="rule-text">Die allgemeine Bestenliste läuft dauerhaft; bei Aktionen erscheint zusätzlich die separate Aktions-Bestenliste. <strong>Offline-Läufe</strong> zählen nur für deine lokalen Statistiken. Mit einem optionalen <strong>Passwort</strong> (oder dem <strong>HZ3-Backup-Code</strong>) nimmst du Profil, Statistiken und Freunde jederzeit auf jedes andere Gerät mit.</p>
+            <p class="rule-text">Die allgemeine Bestenliste läuft dauerhaft; bei Aktionen erscheint zusätzlich die separate Aktions-Bestenliste. <strong>Offline-Läufe</strong> zählen nur für deine lokalen Statistiken. Mit deinem <strong>Namen &amp; Passwort</strong> werden Rekord, Freunde und Statistiken automatisch gesichert – für den Notfall (verlorene Zugangsdaten) findest du in den Einstellungen zusätzlich deinen <strong>Notfall-Backup-Code</strong>.</p>
           </div>
         </div>
       </div>
