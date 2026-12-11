@@ -642,8 +642,8 @@
             <p>Es werden ausschließlich lokal auf deinem Gerät vorhandene Systemschriften genutzt (keine Google Fonts). Sämtliche Skripte (inkl. <code>supabase.min.js</code>) liegen lokal auf unserem eigenen Host.</p>
           </div>
           <div class="point-item">
-            <div class="point-title">Spielen ohne Benutzerkonto</div>
-            <p>Es ist keine Registrierung mit Klarnamen, E-Mail-Adresse oder Passwort nötig. Im Offline-Modus ist HORIZON vollständig ohne Spielernamen spielbar.</p>
+            <div class="point-title">Keine E-Mail &amp; kein Klarname</div>
+            <p>Im Offline-Modus ist HORIZON vollständig ohne Angaben spielbar. Für Online-Funktionen genügt ein frei wählbares Pseudonym mit selbst gewähltem Passwort – ohne Klarnamen und ohne E-Mail-Adresse.</p>
           </div>
           <div class="point-item">
             <div class="point-title">TLS/HTTPS, strenge CSP &amp; RLS</div>
@@ -712,7 +712,7 @@
               <tr>
                 <td><strong>Persönliche Statistiken</strong><br /><code>LocalStorage</code> &amp; <code>IndexedDB</code></td>
                 <td>Rundenanzahl, längste Strecke, Gesamtstrecke, Spielzeit, Münzen, Hindernisse, 500 m-Etappen, letzte Etappe &amp; optionales eigenes Meter-Ziel</td>
-                <td>Rein lokale Langzeit-Statistik (Online &amp; Offline), unberührt von Bestenlisten-Resets</td>
+                <td>Langzeit-Statistik (Online &amp; Offline), lokal gespeichert und bei Online-Konto automatisch synchronisiert; unberührt von Bestenlisten-Resets</td>
               </tr>
               <tr>
                 <td><strong>Bestwerte &amp; Rivalen</strong><br /><code>LocalStorage</code> &amp; <code>IndexedDB</code></td>
@@ -720,13 +720,13 @@
                 <td>Anzeige im Sparschwein, Startmenü und als Streckenmarkierung</td>
               </tr>
               <tr>
-                <td><strong>Einstellungen</strong><br /><code>LocalStorage</code> &amp; <code>IndexedDB</code></td>
-                <td>Gewählter Spielername (Pseudonym), Lautstärke für Spielmusik &amp; Soundeffekte sowie Anzeige der Streckenmarkierungen (<code>markerMode</code>)</td>
-                <td>Dauerhafte Speicherung deiner Komfort- und Audioeinstellungen</td>
+                <td><strong>Einstellungen &amp; Status</strong><br /><code>LocalStorage</code> &amp; <code>IndexedDB</code></td>
+                <td>Gewählter Spielername (Pseudonym), Passwort-Status-Flag (kein Klartext-Passwort), Lautstärke für Spielmusik &amp; Soundeffekte sowie Anzeige der Streckenmarkierungen (<code>markerMode</code>)</td>
+                <td>Dauerhafte Speicherung deiner Komfort-, Konto- und Audioeinstellungen</td>
               </tr>
               <tr>
                 <td><strong>Offline-App-Cache</strong><br /><code>Service Worker (sw.js)</code></td>
-                <td>Ausschließlich statische Spiel-Dateien (<code>index.html</code>, <code>style.css</code>, <code>supabase.min.js</code>, <code>app.js</code>, Rechtstexte und App-Icons) – <em>keine</em> persönlichen Supabase-Daten</td>
+                <td>Ausschließlich statische Spiel-Dateien (<code>index.html</code>, <code>style.css</code>, <code>supabase.min.js</code>, <code>js/security.js</code>, <code>js/perf.js</code>, <code>app.js</code>, Rechtstexte und App-Icons) – <em>keine</em> persönlichen Supabase-Daten</td>
                 <td>Schnelle Ladezeiten, automatische Updates &amp; vollständige Offline-Spielbarkeit</td>
               </tr>
             </tbody>
@@ -755,7 +755,7 @@
           <h2>Online-Funktionen, Bestenlisten, Anti-Cheat &amp; Freunde (Supabase)</h2>
         </div>
         <p>
-          Bei bestehender Internetverbindung nutzt HORIZON die Backend- und Echtzeit-Plattform <strong>Supabase</strong>. Solange du keinen eigenen Spielernamen speicherst, erfolgen ausschließlich anonyme Leseabrufe für den aktuellen Aktionsstatus und die öffentlichen Bestenlisten – es werden weder Profile noch Kontroll-IDs gespeichert und kein Online-Status übertragen. Erst ab der freiwilligen Vergabe eines Spielernamens werden die nachfolgenden Online-Funktionen aktiv.
+          Bei bestehender Internetverbindung nutzt HORIZON die Backend- und Echtzeit-Plattform <strong>Supabase</strong>. Solange du kein Online-Konto (Pseudonym &amp; Passwort) anlegst, erfolgen ausschließlich anonyme Leseabrufe für den aktuellen Aktionsstatus und die öffentlichen Bestenlisten – es werden weder Profile noch Kontroll-IDs gespeichert und kein Online-Status übertragen. Erst ab der freiwilligen Anlage eines Online-Kontos werden die nachfolgenden Online-Funktionen aktiv.
         </p>
 
         <h3>Welche Daten werden in Supabase verarbeitet?</h3>
@@ -775,9 +775,9 @@
                 <td>Verbindungsdaten flüchtig / gemäß System-Log-Richtlinie; keine personenbezogenen Spielerdaten in <code>campaigns</code></td>
               </tr>
               <tr>
-                <td><strong>Spielerprofil &amp; geheime Kontroll-ID</strong><br /><code>profiles</code> <em>(erst ab eigener Namensvergabe)</em></td>
-                <td><code>player_id</code>, gewählter <code>username</code> (inkl. Kleinschreibung zur Eindeutigkeit), geheime 4-stellige <code>control_id</code> sowie kryptografischer Hash des lokalen Schlüssels (<code>secret_hash</code>)</td>
-                <td>Nur <code>player_id</code> und <code>username</code> sind zur Namensprüfung und Freundessuche abrufbar. Die Spalten <code>control_id</code> und <code>secret_hash</code> sind durch Datenbank-Spaltenrechte &amp; <code>Row Level Security</code> vollständig vor öffentlichem Auslesen gesperrt; <code>control_id</code> ist nur auf dem eigenen Gerät und im passwortgeschützten Admin-Bereich einsehbar, <code>secret_hash</code> dient ausschließlich der serverseitigen Echtheitsprüfung. Speicherung bis zur Löschung auf Anfrage</td>
+                <td><strong>Spielerprofil, Login, Statistik &amp; Kontroll-ID</strong><br /><code>profiles</code> <em>(erst ab Kontoanlage)</em></td>
+                <td><code>player_id</code>, gewählter <code>username</code> (inkl. Kleinschreibung), geheime 4-stellige <code>control_id</code>, kryptografischer Schlüssel-Hash (<code>secret_hash</code>), gesalzener Passwort-Hash (<code>password_hash</code>, bcrypt), mit dem Passwort AES-256-verschlüsselter Zugangsschlüssel (<code>encrypted_secret</code>) sowie synchronisierte Spielstatistiken (<code>stats_json</code>)</td>
+                <td>Nur <code>player_id</code> und <code>username</code> sind zur Namensprüfung und Freundessuche abrufbar. Sämtliche sensiblen Spalten (<code>control_id</code>, <code>secret_hash</code>, <code>password_hash</code>, <code>encrypted_secret</code>, <code>stats_json</code>) sind durch Spaltenrechte &amp; <code>Row Level Security</code> vollständig vor öffentlichem Auslesen gesperrt; Klartext-Passwörter werden niemals gespeichert. Speicherung bis zur Löschung auf Anfrage (inaktive Konten ohne Bestenlisteneintrag geben ihren Namen nach 180 Tagen frei)</td>
               </tr>
               <tr>
                 <td><strong>Allgemeine Bestenliste</strong><br /><code>leaderboard_general</code> <em>(ab erstem Online-Lauf)</em></td>
@@ -792,7 +792,12 @@
               <tr>
                 <td><strong>Anti-Cheat-Laufprüfung</strong><br /><code>run_sessions</code> <em>(nur bei Online-Läufen)</em></td>
                 <td><code>session_id</code>, <code>player_id</code>, Bildschirm-Geräteklasse (<code>device_tier</code>), Start-/Abschlusszeitpunkt, Laufzeit (<code>duration_ms</code>), Meterzahl, gesicherte Cents &amp; Münzanzahlen (normal / 2×-Blase)</td>
-                <td>Rein interne serverseitige Einmal-Sitzung zur Plausibilitätsprüfung gegen Manipulation; vollständig vor öffentlichem Zugriff gesperrt; Sitzungen älter als 24 Stunden werden automatisch gelöscht</td>
+                <td>Rein interne serverseitige Einmal-Sitzung zur Plausibilitätsprüfung gegen Manipulation; vollständig vor öffentlichem Zugriff gesperrt; Sitzungen älter als 6 Stunden werden automatisch gelöscht</td>
+              </tr>
+              <tr>
+                <td><strong>Missbrauchs- &amp; Brute-Force-Schutz</strong><br /><code>hz_rate_limits</code></td>
+                <td><code>player_id</code> bzw. normalisierter Login-Name, Aktionstyp (z. B. Anmeldung, Namenswechsel, Freundesanfrage, Laufstart), Zeitfenster &amp; Versuchszähler</td>
+                <td>Rein interne Schutzmaßnahme gegen Passwort-Durchprobieren und Spam; vollständig vor öffentlichem Zugriff gesperrt; Einträge älter als 24 Stunden werden automatisch gelöscht</td>
               </tr>
               <tr>
                 <td><strong>Freundschaften</strong><br /><code>friendships</code> <em>(nur bei aktiver Nutzung)</em></td>
@@ -865,16 +870,20 @@
       <section id="teilen" class="legal-sec">
         <div class="sec-head">
           <span class="sec-num">07</span>
-          <h2>Herausforderungs-Links &amp; Backup-Codes</h2>
+          <h2>Anmeldung, Herausforderungs-Links &amp; Notfall-Backup-Code</h2>
         </div>
         <div class="meta-list">
+          <div class="meta-item">
+            <div class="meta-key">Konto-Login (Name &amp; Passwort)</div>
+            <div class="meta-val">Mit deinem gewählten Pseudonym und Passwort kannst du deinen Spielstand, deine Bestwerte, deine Freunde, deine Kontroll-ID und deine persönlichen Statistiken auf jedem Gerät laden. Dein Passwort wird auf dem Server ausschließlich als kryptografischer Hash (bcrypt) gespeichert und entschlüsselt beim Login den verschlüsselt hinterlegten Zugangsschlüssel. Dein Browser kann die Zugangsdaten auf Wunsch lokal im eigenen Passwortmanager (z. B. FaceID / Chrome) speichern.</div>
+          </div>
           <div class="meta-item">
             <div class="meta-key">Duell-Links (<code>?rival=</code>)</div>
             <div class="meta-val">Beim freiwilligen Klick auf „Herausfordern“ oder „Revanche senden“ wird ein Link mit deinem Spielernamen und deiner Meterzahl erzeugt und über <code>navigator.share</code> oder <code>navigator.clipboard</code> bereitgestellt. Beim Öffnen liest der Browser des Empfängers die Werte ausschließlich lokal als Strecken-Rivale ein.</div>
           </div>
           <div class="meta-item">
-            <div class="meta-key">Backup-Codes (<code>HZ3-...</code>)</div>
-            <div class="meta-val">Das Erstellen eines Backup-Codes (enthält <code>playerId</code>, den lokalen Authentifizierungsschlüssel <code>playerSecret</code>, Spielername, <code>controlId</code>, Audio-Einstellungen und deine lokalen Statistiken) erfolgt vollständig lokal im Browser ohne Serverübertragung. Erst beim aktiven Laden auf einem neuen Gerät wird der lokale Stand ersetzt und bei Online-Verbindung mit deinem bestehenden Online-Profil abgeglichen. <em>Bitte bewahre deinen Backup-Code vertraulich auf und gib ihn nicht an Dritte weiter, da er Zugriff auf dein Spielerprofil gewährt.</em></div>
+            <div class="meta-key">Notfall-Backup-Code (<code>HZ3-...</code>)</div>
+            <div class="meta-val">In den Einstellungen kannst du für den Fall verlorener Zugangsdaten einen Notfall-Backup-Code erstellen. Dieser enthält <code>playerId</code>, den lokalen Authentifizierungsschlüssel <code>playerSecret</code>, Spielername, <code>controlId</code>, Audio-Einstellungen sowie lokale Statistiken und wird vollständig lokal im Browser ohne Serverübertragung erzeugt. Erst beim aktiven Wiederherstellen auf einem Gerät wird der lokale Stand ersetzt und online abgeglichen. <em>Bitte bewahre den Notfall-Code vertraulich auf, da er Zugriff auf dein Spielerprofil gewährt.</em></div>
           </div>
           <div class="meta-item">
             <div class="meta-key">Rechtsgrundlage</div>
@@ -948,7 +957,7 @@
           </div>
           <div class="meta-item">
             <div class="meta-key">Keine Bereitstellungspflicht</div>
-            <div class="meta-val">Es besteht weder eine gesetzliche noch eine vertragliche Pflicht zur Bereitstellung personenbezogener Daten (Art. 13 Abs. 2 lit. e DSGVO). Ohne Namensangabe erfolgt keine Speicherung in der Online-Datenbank; im Offline-Modus ist HORIZON vollständig ohne Datenübermittlung spielbar.</div>
+            <div class="meta-val">Es besteht weder eine gesetzliche noch eine vertragliche Pflicht zur Bereitstellung personenbezogener Daten (Art. 13 Abs. 2 lit. e DSGVO). Ohne Anlage eines Online-Kontos (Pseudonym &amp; Passwort) erfolgt keine Speicherung in der Online-Datenbank; im Offline-Modus ist HORIZON vollständig ohne Datenübermittlung spielbar.</div>
           </div>
         </div>
       </section>
