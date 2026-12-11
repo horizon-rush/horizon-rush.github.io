@@ -1,4 +1,4 @@
-const CACHE_VERSION = "horizon-v1.7.6";
+const CACHE_VERSION = "horizon-v1.7.7";
 const CORE_ASSETS = ["./","./index.html","./style.css","./supabase.min.js","./js/security.js","./js/perf.js","./app.js","./manifest.json","./impressum.html","./datenschutz.html","./img/favicon.ico","./img/favicon-16x16.png","./img/favicon-32x32.png","./img/apple-touch-icon.png","./img/android-chrome-192x192.png","./img/android-chrome-512x512.png","./img/android-chrome-512x512-maskable.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_VERSION).then((c) => Promise.all(CORE_ASSETS.map((a) => fetch(a, { cache: "no-cache", credentials: "same-origin" }).then((r) => { if (r && r.status === 200 && r.type === "basic") return c.put(a, r); }).catch(() => {})))).then(() => self.skipWaiting()));
