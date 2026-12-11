@@ -13,8 +13,9 @@
   const BAD_SUBSTRINGS = ["hurensohn","hurens","hurre","nutte","fotze","fick","fck","wichser","wixxer","arschloch","arschl","missgeburt","bastard","spast","spasti","behindert","schwuchtel","kanake","neger","nigger","nigga","nazi","hitler","holocaust","siegheil","vergewaltig","paedophil","pedophil","kinderfick","penis","vagina","pimmel","schwanz","titten","porno","porn","blowjob","handjob","faggot","bitch","cunt","whore","slut","fuck","motherfuck","shithead","retard","suizid","selbstmord"];
 
   function normalizeText(raw) {
-    return String(raw || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    return String(raw || "").toLowerCase()
       .replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
+      .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
       .replace(/0/g, "o").replace(/1/g, "i").replace(/2/g, "z").replace(/3/g, "e")
       .replace(/4/g, "a").replace(/5/g, "s").replace(/6/g, "g").replace(/7/g, "t").replace(/8/g, "b")
       .replace(/[^a-z0-9]/g, "").replace(/(.)\1{2,}/g, "$1$1");
