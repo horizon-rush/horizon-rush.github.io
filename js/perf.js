@@ -179,9 +179,8 @@
         if (fpsCount >= 60) {
           const avgDt = fpsSum / fpsCount, avgWork = workSum / fpsCount;
           hooks.setFps(Math.round(1 / (avgDt || 0.016)));
-          if (avgDt > 0.0185) { fastStreak = 0; if (++slowStreak >= 2) { slowStreak = 0; hooks.stepDownQuality(); } }
-          else if (avgDt < 0.0172 && avgWork < 9.5) { slowStreak = 0; if (++fastStreak >= 4) { fastStreak = 0; hooks.stepUpQuality(); } }
-          else { slowStreak = 0; fastStreak = 0; }
+          if (avgDt > 0.022 && avgWork > 12.5) { fastStreak = 0; if (++slowStreak >= 3) { slowStreak = 0; hooks.stepDownQuality(); } }          
+          else { slowStreak = 0; }          
           fpsSum = 0; workSum = 0; fpsCount = 0;
         }
       }
