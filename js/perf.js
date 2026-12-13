@@ -8,40 +8,23 @@
   const POOL_FG_BATHERS = [[122,42,.9,1,"#0284c7",2,.4,0,1],[146,40,.9,2,"#f43f5e",1,1.1,4,0],[208,42,.9,1,"#22c55e",0,2.2,1,2],[258,39,.91,2,"#facc15",2,.8,2,0],[324,34,.93,1,"#ef4444",1,1.6,3,1],[412,42,.9,2,"#38bdf8",2,.5,4,1],[472,42,.9,1,"#f97316",0,2.1,2,2],[574,42,.9,1,"#0284c7",1,1.4,0,0],[628,24,.97,1,"#f97316",0,.8,0,0],[712,24,.97,2,"#ec4899",0,1.2,1,2],[742,38,.91,1,"#0ea5e9",2,1.7,3,1],[920,32,.94,2,"#38bdf8",1,2.5,2,1],[996,24,.97,1,"#dc2626",0,2.6,1,0],[1088,42,.9,2,"#a855f7",2,.9,4,1],[1140,42,.9,1,"#22c55e",0,.7,0,0],[1222,41,.9,1,"#f97316",2,1.8,1,3],[1352,26,.96,1,"#0284c7",0,1.9,3,1],[1446,42,.9,2,"#f472b6",1,.6,2,0],[1518,41,.9,1,"#facc15",2,2,0,1],[1642,38,.91,2,"#f43f5e",1,.5,1,0]];
   const UMBRELLA_COLORS = ["#f97316","#14b8a6","#ef4444","#38bdf8","#facc15","#ec4899","#0284c7","#0ea5e9"];
   const BATHER_SKIN = ["#f8d5b8","#dfa87e"], BATHER_HAIR = ["#4a2e1b","#1e293b","#d97706"];
-  let spriteScale = 2, lowPower = false, poolPaveCache = null, coastPaveCache = null, sunDayCv = null, sunSetCv = null, warmStarted = false;
+  let spriteScale = 2, lowPower = false, mobileMode = false, poolPaveCache = null, coastPaveCache = null, sunDayCv = null, sunSetCv = null, warmStarted = false;
   const treeCache = Object.create(null), umbrellaCache = Object.create(null), batherCache = new Map(), gradCache = new Map(), bakedCache = new Map(), cloudSlots = Object.create(null);
   function hash01(seed) { const v = 43758.5453123 * Math.sin(127.1 * seed + 311.7); return v - Math.floor(v); }
-  const PERF_KEY = "horizon_perf_v4";
   function getInitialQuality(isMobile) {
-    const maxCap = isMobile ? 1.85 : 2.0;
-    try { window.localStorage.removeItem("horizon_perf_v1"); window.localStorage.removeItem("horizon_perf_v2"); window.localStorage.removeItem("horizon_perf_v3"); } catch (e) {}
-    if (isMobile) return { p: 1.85, g: false, lp: false };
+    mobileMode = Boolean(isMobile);
     try {
-      const raw = window.localStorage.getItem(PERF_KEY);
-      if (raw) {
-        const q = JSON.parse(raw);
-        if (q && typeof q.p === "number" && q.p >= 0.85 && q.p <= maxCap) {
-          return { p: q.p, g: Boolean(q.g && !isMobile), lp: Boolean(q.lp) };
-        }
-      }
+      window.localStorage.removeItem("horizon_perf_v1");
+      window.localStorage.removeItem("horizon_perf_v2");
+      window.localStorage.removeItem("horizon_perf_v3");
+      window.localStorage.removeItem("horizon_perf_v4");
     } catch (e) {}
-    const cores = navigator.hardwareConcurrency || 4;
-    const mem = navigator.deviceMemory || 0;
-    if (cores <= 2 || (mem > 0 && mem <= 2)) {
-      return { p: 1.25, g: false, lp: false };
-    }
+    if (isMobile) return { p: 1.85, g: false, lp: false };
     return { p: 2.0, g: true, lp: false };
   }
-  function saveQuality(p, g, lp) {
-    try {
-      window.localStorage.setItem(PERF_KEY, JSON.stringify({
-        p: Math.max(0.85, Math.min(2.0, Number(p) || 1.25)),
-        g: Boolean(g),
-        lp: Boolean(lp)
-      }));
-    } catch (e) {}
-  }
+  function saveQuality() {}
   function computeEffectiveDpr(cssW, cssH, isMobile, currentCap) {
+    mobileMode = Boolean(isMobile);
     const nativeDpr = Math.max(1, window.devicePixelRatio || 1);
     const maxCap = isMobile ? Math.min(1.85, currentCap) : Math.min(2.0, currentCap);
     const minFloor = Math.max(0.85, Math.min(1.0, currentCap));
@@ -53,7 +36,8 @@
   function clearCaches() {
     for (const k in treeCache) delete treeCache[k];
     for (const k in umbrellaCache) delete umbrellaCache[k];
-    batherCache.clear(); gradCache.clear(); bakedCache.clear(); for (const k in cloudSlots) delete cloudSlots[k];
+    batherCache.clear(); gradCache.clear(); bakedCache.clear();
+    for (const k in cloudSlots) delete cloudSlots[k];
     poolPaveCache = null; coastPaveCache = null; warmStarted = false;
   }
   function setSpriteScale(scale) { const next = Math.max(2, Math.min(3, Math.ceil(scale || 2))); if (next !== spriteScale) { spriteScale = next; clearCaches(); } }
@@ -61,8 +45,18 @@
   function getCachedGrad(key, factory) { let g = gradCache.get(key); if (!g) { if (gradCache.size > 64) gradCache.clear(); g = factory(); gradCache.set(key, g); } return g; }
   function isLowPower() { return lowPower; }
   function setLowPower(v) { lowPower = Boolean(v); }
+  function isDesktopOnlyBaked(key) {
+    return key.startsWith("ptow_") || key.startsWith("pfam_") || key.startsWith("ppic_") ||
+      key === "p_bbq" || key === "p_play" || key === "p_mush" || key === "p_mslide" || key.startsWith("p_lng_");
+  }
   function drawBaked(ctx, key, x, y, w, h, ox, oy, viewW, drawFn) {
     if (x + w - ox < -30 || x - ox > viewW + 30) return;
+    if (mobileMode && isDesktopOnlyBaked(key)) {
+      ctx.save();
+      drawFn(ctx, x, y);
+      ctx.restore();
+      return;
+    }
     let sp = bakedCache.get(key);
     if (!sp) {
       if (bakedCache.size > 140) bakedCache.clear();
@@ -124,6 +118,27 @@
     return (umbrellaCache[color] = { cv, w, h, ox, oy });
   }
   function drawUmbrella(ctx, x, y, color, scale, viewW) { if (x < -30 || x > viewW + 30) return; const sp = getUmbrellaSprite(color); ctx.drawImage(sp.cv, x - sp.ox * scale, y - sp.oy * scale, sp.w * scale, sp.h * scale); }
+  function paintStandingBather(ctx, ox, oy, pose, gender, color, skin, hair) {
+    const ol = "rgba(10, 16, 30, 0.72)";
+    const st = (c, lw) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.stroke(); };
+    const sr = (x, y, rw, rh, c, lw) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.strokeRect(x, y, rw, rh); };
+    ctx.fillStyle = "rgba(15, 23, 42, 0.22)"; ctx.beginPath(); ctx.ellipse(ox + 0.9, oy + 1, 4.2, 1.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(ox, oy - 14.6, 2.6, 0, Math.PI * 2); ctx.fill(); st(ol, 0.75);
+    ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(ox, oy - 15.6, 2.5, Math.PI, 0); ctx.fill();
+    if (gender === 2) { ctx.beginPath(); ctx.arc(ox - 2.5, oy - 15, 1.5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.lineCap = "round";
+    if (gender === 1 || gender === 2) {
+      ctx.fillStyle = skin; ctx.beginPath(); ctx.roundRect(ox - 2.7, oy - 11.8, 5.4, 5, 1.3); ctx.fill(); st(ol, 0.75);
+      if (gender === 2) { ctx.fillStyle = color; ctx.fillRect(ox - 2.6, oy - 10.3, 5.2, 1.9); }
+      ctx.fillStyle = color; ctx.fillRect(ox - 2.7, oy - 7.1, 5.4, 3.3); sr(ox - 2.7, oy - 7.1, 5.4, 3.3, ol, 0.7);
+      ctx.strokeStyle = ol; ctx.lineWidth = 2.3; ctx.beginPath(); ctx.moveTo(ox - 1.1, oy - 3.8); ctx.lineTo(ox - 1.3, oy); ctx.moveTo(ox + 1.1, oy - 3.8); ctx.lineTo(ox + 1.3, oy); ctx.stroke();
+      ctx.strokeStyle = skin; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(ox - 1.1, oy - 3.8); ctx.lineTo(ox - 1.3, oy); ctx.moveTo(ox + 1.1, oy - 3.8); ctx.lineTo(ox + 1.3, oy); ctx.stroke();
+      ctx.strokeStyle = skin; ctx.lineWidth = 1.35; ctx.beginPath(); ctx.moveTo(ox - 2.5, oy - 10.8); ctx.lineTo(ox - 4.1, oy - 6.6); ctx.moveTo(ox + 2.5, oy - 10.8); ctx.lineTo(ox + 4.2, oy - (pose === 4 ? 13.2 : 6.6)); ctx.stroke();
+    } else {
+      ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(ox - 2.6, oy - 11.8, 5.2, 6.6, 1.3); ctx.fill(); st(ol, 0.75);
+      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(ox - 1, oy - 5.2); ctx.lineTo(ox - 1.2, oy); ctx.moveTo(ox + 1, oy - 5.2); ctx.lineTo(ox + 1.2, oy); ctx.stroke();
+    }
+  }
   function getBatherSprite(pose, gender, color, hairIdx, skinIdx) {
     const hi = ((hairIdx | 0) % 3 + 3) % 3, si = ((skinIdx | 0) % 2 + 2) % 2;
     const key = pose + "|" + gender + "|" + color + "|" + hi + "|" + si;
@@ -158,22 +173,7 @@
         ctx.fillStyle = skin; ctx.fillRect(ox + 4.6, oy - 6.7, 5.8, 2.1);
       }
     } else if (isStand) {
-      ctx.fillStyle = "rgba(15, 23, 42, 0.22)"; ctx.beginPath(); ctx.ellipse(ox + 0.9, oy + 1, 4.2, 1.2, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(ox, oy - 14.6, 2.6, 0, Math.PI * 2); ctx.fill(); st(ol, 0.75);
-      ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(ox, oy - 15.6, 2.5, Math.PI, 0); ctx.fill();
-      if (gender === 2) { ctx.beginPath(); ctx.arc(ox - 2.5, oy - 15, 1.5, 0, Math.PI * 2); ctx.fill(); }
-      ctx.lineCap = "round";
-      if (gender === 1 || gender === 2) {
-        ctx.fillStyle = skin; ctx.beginPath(); ctx.roundRect(ox - 2.7, oy - 11.8, 5.4, 5, 1.3); ctx.fill(); st(ol, 0.75);
-        if (gender === 2) { ctx.fillStyle = color; ctx.fillRect(ox - 2.6, oy - 10.3, 5.2, 1.9); }
-        ctx.fillStyle = color; ctx.fillRect(ox - 2.7, oy - 7.1, 5.4, 3.3); sr(ox - 2.7, oy - 7.1, 5.4, 3.3, ol, 0.7);
-        ctx.strokeStyle = ol; ctx.lineWidth = 2.3; ctx.beginPath(); ctx.moveTo(ox - 1.1, oy - 3.8); ctx.lineTo(ox - 1.3, oy); ctx.moveTo(ox + 1.1, oy - 3.8); ctx.lineTo(ox + 1.3, oy); ctx.stroke();
-        ctx.strokeStyle = skin; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(ox - 1.1, oy - 3.8); ctx.lineTo(ox - 1.3, oy); ctx.moveTo(ox + 1.1, oy - 3.8); ctx.lineTo(ox + 1.3, oy); ctx.stroke();
-        ctx.strokeStyle = skin; ctx.lineWidth = 1.35; ctx.beginPath(); ctx.moveTo(ox - 2.5, oy - 10.8); ctx.lineTo(ox - 4.1, oy - 6.6); ctx.moveTo(ox + 2.5, oy - 10.8); ctx.lineTo(ox + 4.2, oy - (pose === 4 ? 13.2 : 6.6)); ctx.stroke();
-      } else {
-        ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(ox - 2.6, oy - 11.8, 5.2, 6.6, 1.3); ctx.fill(); st(ol, 0.75);
-        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(ox - 1, oy - 5.2); ctx.lineTo(ox - 1.2, oy); ctx.moveTo(ox + 1, oy - 5.2); ctx.lineTo(ox + 1.2, oy); ctx.stroke();
-      }
+      paintStandingBather(ctx, ox, oy, pose, gender, color, skin, hair);
     } else {
       ctx.fillStyle = "rgba(15, 23, 42, 0.22)"; ctx.beginPath(); ctx.ellipse(ox + 0.9, oy + 1, 4.2, 1.2, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(ox, oy - 12, 2.5, 0, Math.PI * 2); ctx.fill(); st(ol, 0.75);
@@ -194,6 +194,15 @@
   }
   function drawBatherStatic(ctx, x, y, scale, gender, color, pose, hairIdx, skinIdx, viewW) {
     if (x < -34 || x > viewW + 34) return;
+    if (mobileMode && (pose === 0 || pose === 4)) {
+      const hi = ((hairIdx | 0) % 3 + 3) % 3, si = ((skinIdx | 0) % 2 + 2) % 2;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      paintStandingBather(ctx, 0, 0, pose, gender, color, BATHER_SKIN[si], BATHER_HAIR[hi]);
+      ctx.restore();
+      return;
+    }
     const sp = getBatherSprite(pose, gender, color, hairIdx, skinIdx);
     ctx.drawImage(sp.cv, x - sp.ox * scale, y - sp.oy * scale, sp.w * scale, sp.h * scale);
   }
@@ -229,10 +238,59 @@
     [116, 20, 32, 10],
     [76, 44, 18, 26]
   ];
+  function paintCloudShape(c, ox, oy, type, nf, nd, olAlpha, lw) {
+    if (type === 3) {
+      c.fillStyle = nf; c.beginPath();
+      c.ellipse(ox + 18, oy, 46, 4.6, -0.03, 0, Math.PI * 2);
+      c.ellipse(ox + 48, oy - 2.2, 30, 3.4, 0.03, 0, Math.PI * 2);
+      c.fill();
+      return;
+    }
+    const sw = type === 2 ? 48 : type === 1 ? 36 : type === 4 ? 30 : 22;
+    c.fillStyle = nd; c.beginPath();
+    c.ellipse(ox + 18, oy + 6, sw, type === 2 ? 9 : 6.4, 0, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = nf; c.beginPath();
+    if (type === 0) {
+      c.arc(ox, oy, 10, 0, Math.PI * 2); c.arc(ox + 12, oy - 4.5, 14, 0, Math.PI * 2); c.arc(ox + 26, oy - 0.5, 9.5, 0, Math.PI * 2);
+    } else if (type === 1) {
+      c.arc(ox - 2, oy + 1.5, 12, 0, Math.PI * 2); c.arc(ox + 13, oy - 6.5, 18, 0, Math.PI * 2); c.arc(ox + 32, oy - 3, 15, 0, Math.PI * 2); c.arc(ox + 46, oy + 2, 10.5, 0, Math.PI * 2);
+    } else if (type === 4) {
+      c.arc(ox + 4, oy + 0.5, 12.5, 0, Math.PI * 2); c.arc(ox + 20, oy - 3.5, 15.5, 0, Math.PI * 2); c.arc(ox + 37, oy - 1, 12, 0, Math.PI * 2);
+    } else {
+      c.arc(ox - 8, oy + 2, 16, 0, Math.PI * 2); c.arc(ox + 12, oy - 8, 24, 0, Math.PI * 2); c.arc(ox + 36, oy - 5.5, 21, 0, Math.PI * 2); c.arc(ox + 58, oy + 0.5, 15, 0, Math.PI * 2);
+    }
+    c.fill();
+    if (olAlpha > 0.05) {
+      c.strokeStyle = "rgba(15, 28, 48, " + olAlpha.toFixed(2) + ")";
+      c.lineWidth = lw; c.beginPath();
+      if (type === 0) {
+        c.arc(ox, oy, 10, 0.85 * Math.PI, 1.68 * Math.PI); c.arc(ox + 12, oy - 4.5, 14, 1.12 * Math.PI, 1.9 * Math.PI); c.arc(ox + 26, oy - 0.5, 9.5, 1.4 * Math.PI, 2.12 * Math.PI);
+      } else if (type === 1) {
+        c.arc(ox - 2, oy + 1.5, 12, 0.9 * Math.PI, 1.65 * Math.PI); c.arc(ox + 13, oy - 6.5, 18, 1.1 * Math.PI, 1.88 * Math.PI); c.arc(ox + 32, oy - 3, 15, 1.25 * Math.PI, 1.95 * Math.PI); c.arc(ox + 46, oy + 2, 10.5, 1.45 * Math.PI, 2.1 * Math.PI);
+      } else if (type === 4) {
+        c.arc(ox + 4, oy + 0.5, 12.5, 0.9 * Math.PI, 1.68 * Math.PI); c.arc(ox + 20, oy - 3.5, 15.5, 1.12 * Math.PI, 1.9 * Math.PI); c.arc(ox + 37, oy - 1, 12, 1.35 * Math.PI, 2.1 * Math.PI);
+      } else {
+        c.arc(ox - 8, oy + 2, 16, 0.9 * Math.PI, 1.65 * Math.PI); c.arc(ox + 12, oy - 8, 24, 1.1 * Math.PI, 1.88 * Math.PI); c.arc(ox + 36, oy - 5.5, 21, 1.22 * Math.PI, 1.92 * Math.PI); c.arc(ox + 58, oy + 0.5, 15, 1.45 * Math.PI, 2.1 * Math.PI);
+      }
+      c.stroke();
+    }
+  }
   function drawCloud(ctx, x, y, sc, type, rgbF, rgbD, alpha, olAlpha, viewW, slotKind) {
     const dim = CLOUD_DIMS[type] || CLOUD_DIMS[0];
     const w = dim[0], h = dim[1], ox = dim[2], oy = dim[3];
     if (x + (w - ox) * sc < -24 || x - ox * sc > viewW + 24) return;
+    if (mobileMode) {
+      const nf = "rgb(" + rgbF[0] + "," + rgbF[1] + "," + rgbF[2] + ")";
+      const nd = "rgb(" + rgbD[0] + "," + rgbD[1] + "," + rgbD[2] + ")";
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.scale(sc, sc);
+      paintCloudShape(ctx, 0, 0, type, nf, nd, olAlpha, 1.25 / (sc || 1));
+      ctx.restore();
+      return;
+    }
     const f0 = Math.min(15, (rgbF[0] + 8) >> 4), f1 = Math.min(15, (rgbF[1] + 8) >> 4), f2 = Math.min(15, (rgbF[2] + 8) >> 4);
     const d0 = Math.min(15, (rgbD[0] + 8) >> 4), d1 = Math.min(15, (rgbD[1] + 8) >> 4), d2 = Math.min(15, (rgbD[2] + 8) >> 4);
     const olQ = olAlpha > 0.05 ? Math.max(1, Math.round(olAlpha * 6)) : 0;
@@ -250,46 +308,10 @@
     }
     if (sp.ck !== colorKey) {
       sp.ck = colorKey;
-      const c = sp.c;
-      c.clearRect(0, 0, w, h);
+      sp.c.clearRect(0, 0, w, h);
       const nf = "rgb(" + Math.min(255, f0 << 4) + "," + Math.min(255, f1 << 4) + "," + Math.min(255, f2 << 4) + ")";
       const nd = "rgb(" + Math.min(255, d0 << 4) + "," + Math.min(255, d1 << 4) + "," + Math.min(255, d2 << 4) + ")";
-      if (type === 3) {
-        c.fillStyle = nf; c.beginPath();
-        c.ellipse(ox + 18, oy, 46, 4.6, -0.03, 0, Math.PI * 2);
-        c.ellipse(ox + 48, oy - 2.2, 30, 3.4, 0.03, 0, Math.PI * 2);
-        c.fill();
-      } else {
-        const sw = type === 2 ? 48 : type === 1 ? 36 : type === 4 ? 30 : 22;
-        c.fillStyle = nd; c.beginPath();
-        c.ellipse(ox + 18, oy + 6, sw, type === 2 ? 9 : 6.4, 0, 0, Math.PI * 2);
-        c.fill();
-        c.fillStyle = nf; c.beginPath();
-        if (type === 0) {
-          c.arc(ox, oy, 10, 0, Math.PI * 2); c.arc(ox + 12, oy - 4.5, 14, 0, Math.PI * 2); c.arc(ox + 26, oy - 0.5, 9.5, 0, Math.PI * 2);
-        } else if (type === 1) {
-          c.arc(ox - 2, oy + 1.5, 12, 0, Math.PI * 2); c.arc(ox + 13, oy - 6.5, 18, 0, Math.PI * 2); c.arc(ox + 32, oy - 3, 15, 0, Math.PI * 2); c.arc(ox + 46, oy + 2, 10.5, 0, Math.PI * 2);
-        } else if (type === 4) {
-          c.arc(ox + 4, oy + 0.5, 12.5, 0, Math.PI * 2); c.arc(ox + 20, oy - 3.5, 15.5, 0, Math.PI * 2); c.arc(ox + 37, oy - 1, 12, 0, Math.PI * 2);
-        } else {
-          c.arc(ox - 8, oy + 2, 16, 0, Math.PI * 2); c.arc(ox + 12, oy - 8, 24, 0, Math.PI * 2); c.arc(ox + 36, oy - 5.5, 21, 0, Math.PI * 2); c.arc(ox + 58, oy + 0.5, 15, 0, Math.PI * 2);
-        }
-        c.fill();
-        if (olQ > 0) {
-          c.strokeStyle = "rgba(15, 28, 48, " + (olQ / 6).toFixed(2) + ")";
-          c.lineWidth = 1.25; c.beginPath();
-          if (type === 0) {
-            c.arc(ox, oy, 10, 0.85 * Math.PI, 1.68 * Math.PI); c.arc(ox + 12, oy - 4.5, 14, 1.12 * Math.PI, 1.9 * Math.PI); c.arc(ox + 26, oy - 0.5, 9.5, 1.4 * Math.PI, 2.12 * Math.PI);
-          } else if (type === 1) {
-            c.arc(ox - 2, oy + 1.5, 12, 0.9 * Math.PI, 1.65 * Math.PI); c.arc(ox + 13, oy - 6.5, 18, 1.1 * Math.PI, 1.88 * Math.PI); c.arc(ox + 32, oy - 3, 15, 1.25 * Math.PI, 1.95 * Math.PI); c.arc(ox + 46, oy + 2, 10.5, 1.45 * Math.PI, 2.1 * Math.PI);
-          } else if (type === 4) {
-            c.arc(ox + 4, oy + 0.5, 12.5, 0.9 * Math.PI, 1.68 * Math.PI); c.arc(ox + 20, oy - 3.5, 15.5, 1.12 * Math.PI, 1.9 * Math.PI); c.arc(ox + 37, oy - 1, 12, 1.35 * Math.PI, 2.1 * Math.PI);
-          } else {
-            c.arc(ox - 8, oy + 2, 16, 0.9 * Math.PI, 1.65 * Math.PI); c.arc(ox + 12, oy - 8, 24, 1.1 * Math.PI, 1.88 * Math.PI); c.arc(ox + 36, oy - 5.5, 21, 1.22 * Math.PI, 1.92 * Math.PI); c.arc(ox + 58, oy + 0.5, 15, 1.45 * Math.PI, 2.1 * Math.PI);
-          }
-          c.stroke();
-        }
-      }
+      paintCloudShape(sp.c, ox, oy, type, nf, nd, olQ > 0 ? olQ / 6 : 0, 1.25);
     }
     ctx.globalAlpha = alpha;
     ctx.drawImage(sp.cv, x - ox * sc, y - oy * sc, w * sc, h * sc);
@@ -327,28 +349,28 @@
     for (let t = 0; t < 4; t++) tasks.push(() => getTreeSprite(t));
     for (let i = 0; i < UMBRELLA_COLORS.length; i++) { const col = UMBRELLA_COLORS[i]; tasks.push(() => getUmbrellaSprite(col)); }
     tasks.push(() => getPoolPaveTile(), () => getCoastPaveTile(), () => { const c = document.createElement("canvas").getContext("2d"); drawSunGlow(c, false, 1); drawSunGlow(c, true, 1); });
-    const addB = (arr) => {
+    const addB = (arr, includeStanding) => {
       if (!arr) return;
       for (let i = 0; i < arr.length; i++) {
         const b = arr[i], p = b[5];
-        if (p === 0 || p === 1 || p === 2) {
+        if (p === 1 || p === 2 || (includeStanding && p === 0)) {
           tasks.push(() => getBatherSprite(p, b[3], b[4], b[7], b[8]));
-          if (p === 0 && (b[3] === 1 || b[3] === 2)) tasks.push(() => getBatherSprite(4, b[3], b[4], b[7], b[8]));
+          if (includeStanding && p === 0 && (b[3] === 1 || b[3] === 2)) tasks.push(() => getBatherSprite(4, b[3], b[4], b[7], b[8]));
         }
       }
     };
-    addB(POOL_BG_BATHERS);
-    addB(POOL_FG_BATHERS);
-    addB(extraBathers);
+    addB(POOL_BG_BATHERS, !mobileMode);
+    addB(POOL_FG_BATHERS, !mobileMode);
+    if (!mobileMode) addB(extraBathers, true);
     let idx = 0;
     const step = () => {
       if (idx >= tasks.length) return;
       if (isPlayingFn && isPlayingFn()) { setTimeout(step, 500); return; }
-      const end = Math.min(tasks.length, idx + 6);
+      const end = Math.min(tasks.length, idx + (mobileMode ? 3 : 6));
       for (; idx < end; idx++) tasks[idx]();
-      if (idx < tasks.length) setTimeout(step, 22);
+      if (idx < tasks.length) setTimeout(step, mobileMode ? 40 : 22);
     };
-    setTimeout(step, 50);
+    setTimeout(step, mobileMode ? 160 : 50);
   }
   const VSYNC_RATES = [
     [1 / 60,  0.0018, 0.00060],
@@ -365,9 +387,9 @@
   function consumeStepUp() { if (!_wantStepUp) return false; _wantStepUp = false; return true; }
   function createLoop(hooks) {
     const dtRing = new Float64Array(7), dtSort = new Float64Array(7);
-    let lastTs = 0, simMs = 0, dtIdx = 0, dtCnt = 0, fpsSum = 0, workSum = 0, fpsCount = 0, slowStreak = 0, fastStreak = 0, totalActiveFrames = 0, pendingStepDown = false, warmupFrames = 0;
+    let lastTs = 0, simMs = 0, dtIdx = 0, dtCnt = 0, fpsSum = 0, workSum = 0, fpsCount = 0, stutterFrames = 0, slowStreak = 0, fastStreak = 0, totalActiveFrames = 0, pendingStepDown = false, warmupFrames = 0;
     _resetLoopTiming = () => {
-      lastTs = 0; dtIdx = 0; dtCnt = 0; fpsSum = 0; workSum = 0; fpsCount = 0; slowStreak = 0; fastStreak = 0; pendingStepDown = false; warmupFrames = 45;
+      lastTs = 0; dtIdx = 0; dtCnt = 0; fpsSum = 0; workSum = 0; fpsCount = 0; stutterFrames = 0; slowStreak = 0; fastStreak = 0; pendingStepDown = false; warmupFrames = 45;
     };
     function getMedianDt() {
       for (let i = 0; i < dtCnt; i++) {
@@ -419,25 +441,30 @@
           warmupFrames -= 1;
         } else {
           fpsSum += clampedDt; workSum += (performance.now() - workStart); fpsCount += 1; totalActiveFrames += 1;
+          if (clampedDt > 0.022) stutterFrames += 1;
           const win = totalActiveFrames < 150 ? 35 : 45;
           if (fpsCount >= win) {
             const avgDt = fpsSum / fpsCount, avgWork = workSum / fpsCount;
             hooks.setFps(Math.round(1 / (avgDt || 0.016)));
-            const mobHi = Boolean(hooks.isMobile && hooks.isMobile() && hooks.getDprCap && hooks.getDprCap() > 1.6);
-            if ((mobHi && avgDt > 0.0178 && avgWork > 1.8) || (avgDt > 0.0205 && avgWork > 3.8) || (avgDt > 0.026 && avgWork > 2.2) || avgWork > 12.0) {
+            const isMob = Boolean(hooks.isMobile && hooks.isMobile());
+            const mobHi = Boolean(isMob && hooks.getDprCap && hooks.getDprCap() > 1.6);
+            const isSlow = (mobHi && (avgDt > 0.0178 || stutterFrames >= 4)) ||
+              (isMob && (avgDt > 0.0205 || stutterFrames >= 8)) ||
+              (!isMob && ((avgDt > 0.0205 && avgWork > 3.5) || avgDt > 0.0235 || avgWork > 12.0));
+            if (isSlow) {
               fastStreak = 0;
               if (++slowStreak >= 2) { slowStreak = 0; pendingStepDown = true; }
             } else {
-              slowStreak = 0;
-              if (avgDt < 0.0175 && avgWork < 5.5) {
+              if (avgDt < 0.0171 && stutterFrames <= 1) slowStreak = Math.max(0, slowStreak - 1);
+              if (avgDt < 0.0175 && avgWork < 11.5 && stutterFrames <= 1) {
                 if (++fastStreak >= 3) { fastStreak = 3; _wantStepUp = true; }
               } else { fastStreak = 0; }
             }
-            fpsSum = 0; workSum = 0; fpsCount = 0;
+            fpsSum = 0; workSum = 0; fpsCount = 0; stutterFrames = 0;
           }
         }
       } else if (!active) {
-        fpsSum = 0; workSum = 0; fpsCount = 0; slowStreak = 0; fastStreak = 0; pendingStepDown = false;
+        fpsSum = 0; workSum = 0; fpsCount = 0; stutterFrames = 0; slowStreak = 0; fastStreak = 0; pendingStepDown = false;
       }
     };
   }
