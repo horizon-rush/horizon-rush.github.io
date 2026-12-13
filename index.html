@@ -174,12 +174,11 @@
 
         <div id="save-banner" class="save-banner">
           <div class="save-banner-copy">
-            <span id="save-banner-title" class="save-banner-title">Spielstand sichern</span>
-            <span id="save-banner-sub" class="save-banner-sub">Lokal gespeichert · Mit 1 Klick als Backup-Code sichern</span>
+            <span id="save-banner-title" class="save-banner-title">Schon ein Konto?</span>
+            <span id="save-banner-sub" class="save-banner-sub">Melde dich mit deinem Spielernamen &amp; Passwort an.</span>
           </div>
           <div class="save-banner-actions">
-            <button id="start-save-backup-btn" type="button" class="save-chip save-chip-primary">Code kopieren</button>
-            <button id="start-backup-link" type="button" class="save-chip">Laden</button>
+            <button id="start-backup-link" type="button" class="save-chip">Anmelden</button>
           </div>
         </div>
 
@@ -236,8 +235,6 @@
             <span class="stat-value" id="stat-obstacles">0</span>
           </div>
         </div>
-
-        <button id="go-backup-btn" type="button" class="go-backup-btn is-hidden">💾 Neuen Rekord als Backup-Code sichern</button>
 
         <div class="actions">
           <button id="restart-btn" type="button" class="btn btn-primary">NOCHMAL SPIELEN</button>
@@ -627,8 +624,8 @@
           </div>
 
           <div class="setting-row column rules-box">
-            <div class="setting-title">5. Bestenlisten, Backup-Code &amp; Offline-Modus</div>
-            <p class="rule-text">Die allgemeine Bestenliste läuft dauerhaft; bei Aktionen erscheint zusätzlich die separate Aktions-Bestenliste. <strong>Offline-Läufe</strong> zählen nur für deine lokalen Statistiken. Mit deinem <strong>Namen &amp; Passwort</strong> werden Rekord, Freunde und Statistiken automatisch gesichert – für den Notfall (verlorene Zugangsdaten) findest du in den Einstellungen zusätzlich deinen <strong>Notfall-Backup-Code</strong>.</p>
+            <div class="setting-title">5. Bestenlisten, Pause &amp; Offline-Modus</div>
+            <p class="rule-text">Die allgemeine Bestenliste läuft dauerhaft; bei Aktionen erscheint zusätzlich die separate Aktions-Bestenliste. Über die <strong>Einstellungen</strong> kannst du einen Online-Lauf bis zu <strong>15 Minuten</strong> (max. 20 Min. gesamt, 5 Pausen) sicher pausieren. Sobald die <strong>App oder der Tab verlassen</strong> wird (Hintergrund, App-Wechsel, Anruf), wechselt der Lauf zum Schutz vor Manipulationen sofort in den <strong>Offline-Modus</strong> und zählt nur noch für deine lokalen Statistiken. Mit deinem <strong>Namen &amp; Passwort</strong> werden Rekord, Freunde und Statistiken automatisch gesichert – für den Notfall findest du in den Einstellungen zusätzlich deinen <strong>Notfall-Backup-Code</strong>.</p>
           </div>
         </div>
       </div>
@@ -673,7 +670,7 @@
 
       <!-- Entsperrtes Dashboard mit 2 festen App-Tabs -->
       <div id="admin-dashboard-view" class="admin-dashboard-shell is-hidden">
-        <div id="admin-main-tabs" class="segmented-tabs" role="tablist" aria-label="Admin-Bereiche">
+        <div class="segmented-tabs" role="tablist" aria-label="Admin-Bereiche">
           <button id="admin-main-tab-campaign" type="button" class="seg-tab is-active" role="tab" aria-selected="true" aria-controls="admin-pane-campaign">Aktion</button>
           <button id="admin-main-tab-lists" type="button" class="seg-tab" role="tab" aria-selected="false" aria-controls="admin-pane-lists">Listen &amp; IDs</button>
         </div>
