@@ -92,14 +92,8 @@
     try { const p = new URL(String(url || "").trim()); return p.protocol === "https:" ? p.href : fallback; } catch { return fallback; }
   }
 
-  function safeVibrate(pattern) {
-    if (document.hidden || !navigator.vibrate) return;
-    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
-    try { navigator.vibrate(pattern); } catch {}
-  }
-
   Object.defineProperty(window, "HZSecurity", {
-    value: Object.freeze({ cleanUsername, validateUsername, isDefaultOrInvalidName, checkRateLimit, allowBoardRefresh, safeHttpsUrl, safeVibrate, MAX_LOCAL_RIVALS: 50 }),
+    value: Object.freeze({ cleanUsername, validateUsername, isDefaultOrInvalidName, checkRateLimit, allowBoardRefresh, safeHttpsUrl, MAX_LOCAL_RIVALS: 50 }),
     writable: false,
     configurable: false
   });
