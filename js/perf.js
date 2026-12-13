@@ -6,8 +6,10 @@
   const POOL_BG_BATHERS = [[56,70,.78,1,"#0284c7",0,.3,0,0],[74,75,.76,2,"#ec4899",2,1.1,2,1],[110,66,.8,1,"#ef4444",2,.9,1,2],[142,74,.76,1,"#22c55e",1,2,3,0],[188,68,.79,2,"#facc15",0,1.4,4,1],[222,74,.76,1,"#f97316",2,.7,0,3],[258,64,.81,1,"#0ea5e9",3,1.8,1,0],[302,73,.76,2,"#f43f5e",2,2.4,2,1],[334,65,.8,1,"#14b8a6",0,.5,0,2],[372,73,.76,1,"#dc2626",2,1.9,1,0],[418,68,.79,2,"#38bdf8",1,.8,4,1],[458,74,.76,1,"#facc15",3,2.5,0,2],[506,66,.8,2,"#ec4899",0,1.2,2,0],[546,74,.76,1,"#0284c7",2,2.8,1,3],[592,65,.8,1,"#22c55e",1,.9,0,1],[648,73,.76,2,"#f97316",2,3.1,3,0],[686,66,.8,1,"#ef4444",3,.4,1,2],[738,74,.76,1,"#3b82f6",2,1.4,0,1],[786,65,.8,2,"#a855f7",0,2.1,2,0],[826,73,.76,1,"#22c55e",2,.6,1,3],[876,68,.79,1,"#f97316",1,1.7,0,1],[918,74,.76,2,"#ef4444",2,2.2,4,0],[966,64,.81,1,"#0284c7",3,.5,3,2],[1018,74,.76,1,"#14b8a6",2,1.7,1,0],[1068,66,.8,2,"#f472b6",0,2.3,2,1],[1118,73,.76,1,"#ef4444",2,.9,0,2],[1172,65,.8,1,"#f97316",3,2.9,1,0],[1214,74,.76,2,"#38bdf8",2,.4,4,1],[1368,66,.8,1,"#14b8a6",1,1.9,1,3],[1406,74,.76,2,"#ec4899",2,.3,2,0],[1458,68,.79,1,"#ef4444",0,2.6,0,1],[1508,73,.76,1,"#0ea5e9",2,1.1,2,2],[1558,66,.8,2,"#facc15",1,1.7,4,0],[1614,72,.77,1,"#22c55e",2,2.3,1,1],[1662,67,.79,1,"#f97316",0,.8,0,2]];
   const POOL_SWIMMERS = [[58,25,4,"#0284c7",.2,1,0],[72,17,0,"#ef4444",.4,1,1],[98,13,2,"#facc15",1.3,1,2],[126,12,0,"#38bdf8",1.9,-1,0],[152,25,4,"#ef4444",1.5,1,2],[172,17,0,"#facc15",3.1,1,1],[204,12,0,"#4ade80",.8,-1,0],[232,17,0,"#f472b6",2.4,1,2],[252,12,0,"#38bdf8",1.1,-1,1],[266,25,4,"#22c55e",2.8,1,0],[348,25,4,"#facc15",.4,1,1],[358,15,1,"#38bdf8",.5,1,0],[438,12,2,"#facc15",1.2,1,2],[456,17,1,"#ef4444",2.1,-1,1],[474,13,2,"#22c55e",.9,1,0],[492,16,1,"#f97316",3,1,2],[510,12,2,"#ec4899",1.7,1,1],[522,25,4,"#ef4444",1.8,1,0],[584,15,1,"#0ea5e9",2.5,-1,2],[608,25,4,"#14b8a6",2.9,1,1],[1032,25,4,"#0284c7",1.1,1,1],[1044,14,1,"#38bdf8",.6,1,0],[1126,13,3,"#f97316",1.4,1,2],[1150,17,1,"#facc15",2.3,-1,1],[1172,12,2,"#f472b6",.9,1,0],[1204,14,3,"#4ade80",1.9,1,2],[1228,16,1,"#ef4444",2.8,1,1],[1246,25,4,"#f43f5e",2.4,1,0],[1382,14,1,"#facc15",.7,1,0],[1428,13,2,"#ef4444",1.6,1,1],[1448,16,1,"#38bdf8",2.2,-1,2],[1462,14,1,"#22c55e",.4,1,0],[1522,13,2,"#a855f7",1.8,1,1],[1546,15,1,"#f97316",2.7,1,0],[1564,13,2,"#14b8a6",1.1,1,2]];
   const POOL_FG_BATHERS = [[122,42,.9,1,"#0284c7",2,.4,0,1],[146,40,.9,2,"#f43f5e",1,1.1,4,0],[208,42,.9,1,"#22c55e",0,2.2,1,2],[258,39,.91,2,"#facc15",2,.8,2,0],[324,34,.93,1,"#ef4444",1,1.6,3,1],[412,42,.9,2,"#38bdf8",2,.5,4,1],[472,42,.9,1,"#f97316",0,2.1,2,2],[574,42,.9,1,"#0284c7",1,1.4,0,0],[628,24,.97,1,"#f97316",0,.8,0,0],[712,24,.97,2,"#ec4899",0,1.2,1,2],[742,38,.91,1,"#0ea5e9",2,1.7,3,1],[920,32,.94,2,"#38bdf8",1,2.5,2,1],[996,24,.97,1,"#dc2626",0,2.6,1,0],[1088,42,.9,2,"#a855f7",2,.9,4,1],[1140,42,.9,1,"#22c55e",0,.7,0,0],[1222,41,.9,1,"#f97316",2,1.8,1,3],[1352,26,.96,1,"#0284c7",0,1.9,3,1],[1446,42,.9,2,"#f472b6",1,.6,2,0],[1518,41,.9,1,"#facc15",2,2,0,1],[1642,38,.91,2,"#f43f5e",1,.5,1,0]];
-  let spriteScale = 2, poolPaveCache = null, coastPaveCache = null;
-  const treeCache = Object.create(null), umbrellaCache = Object.create(null), batherCache = new Map(), gradCache = new Map();
+  const UMBRELLA_COLORS = ["#f97316","#14b8a6","#ef4444","#38bdf8","#facc15","#ec4899","#0284c7","#0ea5e9"];
+  const BATHER_SKIN = ["#f8d5b8","#dfa87e"], BATHER_HAIR = ["#4a2e1b","#1e293b","#d97706"];
+  let spriteScale = 2, lowPower = false, poolPaveCache = null, coastPaveCache = null, warmStarted = false;
+  const treeCache = Object.create(null), umbrellaCache = Object.create(null), batherCache = new Map(), gradCache = new Map(), bakedCache = new Map();
   function hash01(seed) { const v = 43758.5453123 * Math.sin(127.1 * seed + 311.7); return v - Math.floor(v); }
   function computeEffectiveDpr(cssW, cssH, isMobile, currentCap) {
     const nativeDpr = Math.max(1, window.devicePixelRatio || 1);
@@ -18,10 +20,33 @@
     if (cssW > 0 && cssH > 0 && cssW * cssH * target * target > maxPx) target = Math.max(minFloor, Math.sqrt(maxPx / (cssW * cssH)));
     return Math.max(minFloor, target);
   }
-  function clearCaches() { for (const k in treeCache) delete treeCache[k]; for (const k in umbrellaCache) delete umbrellaCache[k]; batherCache.clear(); gradCache.clear(); poolPaveCache = null; coastPaveCache = null; }
+  function clearCaches() {
+    for (const k in treeCache) delete treeCache[k];
+    for (const k in umbrellaCache) delete umbrellaCache[k];
+    batherCache.clear(); gradCache.clear(); bakedCache.clear();
+    poolPaveCache = null; coastPaveCache = null; warmStarted = false;
+  }
   function setSpriteScale(scale) { const next = Math.max(2, Math.min(3, Math.ceil(scale || 2))); if (next !== spriteScale) { spriteScale = next; clearCaches(); } }
   function clearGradCache() { gradCache.clear(); }
-  function getCachedGrad(key, factory) { let g = gradCache.get(key); if (!g) { if (gradCache.size > 48) gradCache.clear(); g = factory(); gradCache.set(key, g); } return g; }
+  function getCachedGrad(key, factory) { let g = gradCache.get(key); if (!g) { if (gradCache.size > 64) gradCache.clear(); g = factory(); gradCache.set(key, g); } return g; }
+  function isLowPower() { return lowPower; }
+  function setLowPower(v) { lowPower = Boolean(v); }
+  function drawBaked(ctx, key, x, y, w, h, ox, oy, viewW, drawFn) {
+    if (x + w - ox < -30 || x - ox > viewW + 30) return;
+    let sp = bakedCache.get(key);
+    if (!sp) {
+      if (bakedCache.size > 64) bakedCache.clear();
+      const cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(w * spriteScale));
+      cv.height = Math.max(1, Math.round(h * spriteScale));
+      const bctx = cv.getContext("2d");
+      bctx.scale(spriteScale, spriteScale);
+      drawFn(bctx, ox, oy);
+      sp = { cv, w, h, ox, oy };
+      bakedCache.set(key, sp);
+    }
+    ctx.drawImage(sp.cv, x - sp.ox, y - sp.oy, sp.w, sp.h);
+  }
   function getTreeSprite(type) {
     const key = type | 0; if (treeCache[key]) return treeCache[key];
     const w = 64, h = 56, ox = 32, oy = 48, cv = document.createElement("canvas");
@@ -69,13 +94,12 @@
     return (umbrellaCache[color] = { cv, w, h, ox, oy });
   }
   function drawUmbrella(ctx, x, y, color, scale, viewW) { if (x < -30 || x > viewW + 30) return; const sp = getUmbrellaSprite(color); ctx.drawImage(sp.cv, x - sp.ox * scale, y - sp.oy * scale, sp.w * scale, sp.h * scale); }
-  const BATHER_SKIN = ["#f8d5b8","#ecc29c","#dfa87e","#c98f65"], BATHER_HAIR = ["#4a2e1b","#1e293b","#b45309","#d97706","#f59e0b"];
   function getBatherSprite(pose, gender, color, hairIdx, skinIdx) {
-    const hi = ((hairIdx | 0) % 5 + 5) % 5, si = ((skinIdx | 0) % 4 + 4) % 4;
+    const hi = ((hairIdx | 0) % 3 + 3) % 3, si = ((skinIdx | 0) % 2 + 2) % 2;
     const key = pose + "|" + gender + "|" + color + "|" + hi + "|" + si;
     let sp = batherCache.get(key);
     if (sp) return sp;
-    if (batherCache.size > 180) batherCache.clear();
+    if (batherCache.size > 140) batherCache.clear();
     const isLying = pose === 2, w = isLying ? 34 : 22, h = isLying ? 18 : 24, ox = isLying ? 16 : 9, oy = isLying ? 13 : 20;
     const cv = document.createElement("canvas");
     cv.width = Math.round(w * spriteScale); cv.height = Math.round(h * spriteScale);
@@ -150,8 +174,33 @@
     return (coastPaveCache = { cv, w, h });
   }
   function drawCoastPaving(ctx, groundY, scrollPx, viewW) { const t = getCoastPaveTile(), ox = ((scrollPx % t.w) + t.w) % t.w; for (let x = -ox; x < viewW; x += t.w) ctx.drawImage(t.cv, x, groundY - 7.8, t.w, t.h); }
+  function warmSprites(isPlayingFn) {
+    if (warmStarted) return;
+    warmStarted = true;
+    const tasks = [];
+    for (let t = 0; t < 4; t++) tasks.push(() => getTreeSprite(t));
+    for (let i = 0; i < UMBRELLA_COLORS.length; i++) { const col = UMBRELLA_COLORS[i]; tasks.push(() => getUmbrellaSprite(col)); }
+    tasks.push(() => getPoolPaveTile(), () => getCoastPaveTile());
+    for (let i = 0; i < POOL_BG_BATHERS.length; i++) {
+      const b = POOL_BG_BATHERS[i];
+      if (b[5] === 1 || b[5] === 2) tasks.push(() => getBatherSprite(b[5], b[3], b[4], b[7], b[8]));
+    }
+    for (let i = 0; i < POOL_FG_BATHERS.length; i++) {
+      const b = POOL_FG_BATHERS[i];
+      if (b[5] === 1 || b[5] === 2) tasks.push(() => getBatherSprite(b[5], b[3], b[4], b[7], b[8]));
+    }
+    let idx = 0;
+    const step = () => {
+      if (idx >= tasks.length) return;
+      if (isPlayingFn && isPlayingFn()) { setTimeout(step, 500); return; }
+      const end = Math.min(tasks.length, idx + 3);
+      for (; idx < end; idx++) tasks[idx]();
+      if (idx < tasks.length) setTimeout(step, 45);
+    };
+    setTimeout(step, 180);
+  }
   function createLoop(hooks) {
-    let lastTs = 0, simMs = 0, fpsSum = 0, workSum = 0, fpsCount = 0, slowStreak = 0, fastStreak = 0;
+    let lastTs = 0, simMs = 0, fpsSum = 0, workSum = 0, fpsCount = 0, slowStreak = 0;
     return function frame(ts) {
       requestAnimationFrame(frame);
       const now = ts || performance.now(); hooks.onTick(now);
@@ -162,7 +211,9 @@
       if (Math.abs(dt - 1 / 60) < 0.0018) dt = 1 / 60;
       else if (Math.abs(dt - 1 / 120) < 0.0009) dt = 1 / 120;
       else if (Math.abs(dt - 1 / 90) < 0.0012) dt = 1 / 90;
-      else if (Math.abs(dt - 1 / 144) < 0.0006) dt = 1 / 144;
+      else if (Math.abs(dt - 1 / 144) < 0.0007) dt = 1 / 144;
+      else if (Math.abs(dt - 1 / 165) < 0.0005) dt = 1 / 165;
+      else if (Math.abs(dt - 1 / 240) < 0.0004) dt = 1 / 240;
       const workStart = performance.now();
       if (!hooks.isPaused()) {
         const stepDt = Math.min(dt * hooks.getSpeedMul(), 0.1);
@@ -176,18 +227,19 @@
       hooks.render();
       if (hooks.isPlayingActive() && rawDt < 0.08) {
         fpsSum += clampedDt; workSum += (performance.now() - workStart); fpsCount += 1;
-        if (fpsCount >= 60) {
+        if (fpsCount >= 45) {
           const avgDt = fpsSum / fpsCount, avgWork = workSum / fpsCount;
           hooks.setFps(Math.round(1 / (avgDt || 0.016)));
-          if (avgDt > 0.022 && avgWork > 12.5) { fastStreak = 0; if (++slowStreak >= 3) { slowStreak = 0; hooks.stepDownQuality(); } }          
-          else { slowStreak = 0; }          
+          if ((avgDt > 0.0205 && avgWork > 4.2) || avgWork > 12.0) {
+            if (++slowStreak >= 2) { slowStreak = 0; hooks.stepDownQuality(); }
+          } else { slowStreak = 0; }
           fpsSum = 0; workSum = 0; fpsCount = 0;
         }
       }
     };
   }
   Object.defineProperty(window, "HZPerf", {
-    value: Object.freeze({ DASH_6_5, DASH_4_4, DASH_NONE, POOL_TREES, POOL_BG_BATHERS, POOL_SWIMMERS, POOL_FG_BATHERS, computeEffectiveDpr, setSpriteScale, clearCaches, clearGradCache, getCachedGrad, drawTree, drawUmbrella, drawBatherStatic, drawPoolPaving, drawCoastPaving, createLoop }),
+    value: Object.freeze({ DASH_6_5, DASH_4_4, DASH_NONE, POOL_TREES, POOL_BG_BATHERS, POOL_SWIMMERS, POOL_FG_BATHERS, computeEffectiveDpr, setSpriteScale, clearCaches, clearGradCache, getCachedGrad, isLowPower, setLowPower, drawBaked, drawTree, drawUmbrella, drawBatherStatic, drawPoolPaving, drawCoastPaving, warmSprites, createLoop }),
     writable: false, configurable: false
   });
 })();
