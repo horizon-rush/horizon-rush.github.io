@@ -40,7 +40,7 @@
     for (const k in cloudSlots) delete cloudSlots[k];
     poolPaveCache = null; coastPaveCache = null; warmStarted = false;
   }
-  function setSpriteScale(scale) { const next = Math.max(2, Math.min(3, Math.ceil(scale || 2))); if (next !== spriteScale) { spriteScale = next; clearCaches(); } }
+  function setSpriteScale() {}
   function clearGradCache() { gradCache.clear(); }
   function getCachedGrad(key, factory) { let g = gradCache.get(key); if (!g) { if (gradCache.size > 64) gradCache.clear(); g = factory(); gradCache.set(key, g); } return g; }
   function isLowPower() { return lowPower; }
@@ -52,6 +52,7 @@
   function drawBaked(ctx, key, x, y, w, h, ox, oy, viewW, drawFn) {
     if (x + w - ox < -30 || x - ox > viewW + 30) return;
     if (mobileMode && isDesktopOnlyBaked(key)) {
+      if (ctx.globalAlpha <= 0) return;
       ctx.save();
       drawFn(ctx, x, y);
       ctx.restore();
@@ -69,6 +70,7 @@
       sp = { cv, w, h, ox, oy };
       bakedCache.set(key, sp);
     }
+    if (ctx.globalAlpha <= 0) return;
     ctx.drawImage(sp.cv, x - sp.ox, y - sp.oy, sp.w, sp.h);
   }
   function getTreeSprite(type) {
@@ -104,7 +106,7 @@
     }
     return (treeCache[key] = { cv, w, h, ox, oy });
   }
-  function drawTree(ctx, x, y, scale, type, viewW) { if (x < -50 || x > viewW + 50) return; const sp = getTreeSprite(type); ctx.drawImage(sp.cv, x - sp.ox * scale, y - sp.oy * scale, sp.w * scale, sp.h * scale); }
+  function drawTree(ctx, x, y, scale, type, viewW) { if (x < -50 || x > viewW + 50) return; const sp = getTreeSprite(type); if (ctx.globalAlpha <= 0) return; ctx.drawImage(sp.cv, x - sp.ox * scale, y - sp.oy * scale, sp.w * scale, sp.h * scale); }
   function getUmbrellaSprite(color) {
     if (umbrellaCache[color]) return umbrellaCache[color];
     const w = 40, h = 50, ox = 20, oy = 44, cv = document.createElement("canvas");
@@ -117,7 +119,7 @@
     ctx.strokeStyle = "rgba(15, 23, 42, 0.54)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ox, oy - 26, 16, Math.PI, 0); ctx.closePath(); ctx.stroke();
     return (umbrellaCache[color] = { cv, w, h, ox, oy });
   }
-  function drawUmbrella(ctx, x, y, color, scale, viewW) { if (x < -30 || x > viewW + 30) return; const sp = getUmbrellaSprite(color); ctx.drawImage(sp.cv, x - sp.ox * scale, y - sp.oy * scale, sp.w * scale, sp.h * scale); }
+  function drawUmbrella(ctx, x, y, color, scale, viewW) { if (x < -30 || x > viewW + 30) return; const sp = getUmbrellaSprite(color); if (ctx.globalAlpha <= 0) return; ctx.drawImage(sp.cv, x - sp.ox * scale, y - sp.oy * scale, sp.w * scale, sp.h * scale); }
   function paintStandingBather(ctx, ox, oy, pose, gender, color, skin, hair) {
     const ol = "rgba(10, 16, 30, 0.72)";
     const st = (c, lw) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.stroke(); };
@@ -144,7 +146,7 @@
     const key = pose + "|" + gender + "|" + color + "|" + hi + "|" + si;
     let sp = batherCache.get(key);
     if (sp) return sp;
-    if (batherCache.size > 280) batherCache.clear();
+    if (batherCache.size > 320) batherCache.clear();
     const isLying = pose === 2, isStand = pose === 0 || pose === 4;
     const w = isLying ? 34 : isStand ? 18 : 22, h = isLying ? 18 : 24, ox = isLying ? 16 : 9, oy = isLying ? 13 : 20;
     const cv = document.createElement("canvas");
@@ -195,6 +197,7 @@
   function drawBatherStatic(ctx, x, y, scale, gender, color, pose, hairIdx, skinIdx, viewW) {
     if (x < -34 || x > viewW + 34) return;
     if (mobileMode && (pose === 0 || pose === 4)) {
+      if (ctx.globalAlpha <= 0) return;
       const hi = ((hairIdx | 0) % 3 + 3) % 3, si = ((skinIdx | 0) % 2 + 2) % 2;
       ctx.save();
       ctx.translate(x, y);
@@ -204,6 +207,7 @@
       return;
     }
     const sp = getBatherSprite(pose, gender, color, hairIdx, skinIdx);
+    if (ctx.globalAlpha <= 0) return;
     ctx.drawImage(sp.cv, x - sp.ox * scale, y - sp.oy * scale, sp.w * scale, sp.h * scale);
   }
   function getPoolPaveTile() {
@@ -281,6 +285,7 @@
     const w = dim[0], h = dim[1], ox = dim[2], oy = dim[3];
     if (x + (w - ox) * sc < -24 || x - ox * sc > viewW + 24) return;
     if (mobileMode) {
+      if (alpha <= 0) return;
       const nf = "rgb(" + rgbF[0] + "," + rgbF[1] + "," + rgbF[2] + ")";
       const nd = "rgb(" + rgbD[0] + "," + rgbD[1] + "," + rgbD[2] + ")";
       ctx.save();
@@ -313,6 +318,7 @@
       const nd = "rgb(" + Math.min(255, d0 << 4) + "," + Math.min(255, d1 << 4) + "," + Math.min(255, d2 << 4) + ")";
       paintCloudShape(sp.c, ox, oy, type, nf, nd, olQ > 0 ? olQ / 6 : 0, 1.25);
     }
+    if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
     ctx.drawImage(sp.cv, x - ox * sc, y - oy * sc, w * sc, h * sc);
   }
@@ -361,16 +367,25 @@
     };
     addB(POOL_BG_BATHERS, !mobileMode);
     addB(POOL_FG_BATHERS, !mobileMode);
-    if (!mobileMode) addB(extraBathers, true);
+    if (!mobileMode) {
+      addB(extraBathers, true);
+      const dummy = document.createElement("canvas").getContext("2d");
+      const defF = [255, 255, 255], defD = [194, 220, 242];
+      for (let t = 0; t < 5; t++) {
+        tasks.push(() => drawCloud(dummy, 0, 0, 1, t, defF, defD, 0, 0, 100, 0));
+        tasks.push(() => drawCloud(dummy, 0, 0, 1, t, defF, defD, 0, 0.16, 100, 0));
+        tasks.push(() => drawCloud(dummy, 0, 0, 1, t, defF, defD, 0, 0.34, 100, 0));
+      }
+    }
     let idx = 0;
     const step = () => {
       if (idx >= tasks.length) return;
       if (isPlayingFn && isPlayingFn()) { setTimeout(step, 500); return; }
-      const end = Math.min(tasks.length, idx + (mobileMode ? 3 : 6));
+      const end = Math.min(tasks.length, idx + (mobileMode ? 3 : 8));
       for (; idx < end; idx++) tasks[idx]();
-      if (idx < tasks.length) setTimeout(step, mobileMode ? 40 : 22);
+      if (idx < tasks.length) setTimeout(step, mobileMode ? 40 : 16);
     };
-    setTimeout(step, mobileMode ? 160 : 50);
+    setTimeout(step, mobileMode ? 160 : 30);
   }
   const VSYNC_RATES = [
     [1 / 60,  0.0018, 0.00060],
@@ -389,7 +404,7 @@
     const dtRing = new Float64Array(7), dtSort = new Float64Array(7);
     let lastTs = 0, simMs = 0, dtIdx = 0, dtCnt = 0, fpsSum = 0, workSum = 0, fpsCount = 0, stutterFrames = 0, slowStreak = 0, fastStreak = 0, totalActiveFrames = 0, pendingStepDown = false, warmupFrames = 0;
     _resetLoopTiming = () => {
-      lastTs = 0; dtIdx = 0; dtCnt = 0; fpsSum = 0; workSum = 0; fpsCount = 0; stutterFrames = 0; slowStreak = 0; fastStreak = 0; pendingStepDown = false; warmupFrames = 45;
+      lastTs = 0; dtIdx = 0; dtCnt = 0; fpsSum = 0; workSum = 0; fpsCount = 0; stutterFrames = 0; slowStreak = 0; fastStreak = 0; pendingStepDown = false; warmupFrames = 30;
     };
     function getMedianDt() {
       for (let i = 0; i < dtCnt; i++) {
@@ -450,7 +465,7 @@
             const mobHi = Boolean(isMob && hooks.getDprCap && hooks.getDprCap() > 1.6);
             const isSlow = (mobHi && (avgDt > 0.0178 || stutterFrames >= 4)) ||
               (isMob && (avgDt > 0.0205 || stutterFrames >= 8)) ||
-              (!isMob && ((avgDt > 0.0205 && avgWork > 3.5) || avgDt > 0.0235 || avgWork > 12.0));
+              (!isMob && (avgDt > 0.0188 || stutterFrames >= 5 || avgWork > 12.0));
             if (isSlow) {
               fastStreak = 0;
               if (++slowStreak >= 2) { slowStreak = 0; pendingStepDown = true; }
