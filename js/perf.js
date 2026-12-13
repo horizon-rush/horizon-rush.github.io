@@ -11,10 +11,10 @@
   let spriteScale = 2, lowPower = false, poolPaveCache = null, coastPaveCache = null, warmStarted = false;
   const treeCache = Object.create(null), umbrellaCache = Object.create(null), batherCache = new Map(), gradCache = new Map(), bakedCache = new Map();
   function hash01(seed) { const v = 43758.5453123 * Math.sin(127.1 * seed + 311.7); return v - Math.floor(v); }
-  const PERF_KEY = "horizon_perf_v2";
+  const PERF_KEY = "horizon_perf_v3";
   function getInitialQuality(isMobile) {
     const maxCap = isMobile ? 1.85 : 2.0;
-    try { window.localStorage.removeItem("horizon_perf_v1"); } catch (e) {}
+    try { window.localStorage.removeItem("horizon_perf_v1"); window.localStorage.removeItem("horizon_perf_v2"); } catch (e) {}
     try {
       const raw = window.localStorage.getItem(PERF_KEY);
       if (raw) {
@@ -239,15 +239,23 @@
     [1 / 165, 0.0006, 0.00020],
     [1 / 240, 0.0005, 0.00015]
   ];
+  let _resetLoopTiming = null;
+  function resetTiming() { _resetLoopTiming && _resetLoopTiming(); }
   function createLoop(hooks) {
-    let lastTs = 0, simMs = 0, emaDt = 0, fpsSum = 0, workSum = 0, fpsCount = 0, slowStreak = 0, totalActiveFrames = 0, pendingStepDown = false;
+    let lastTs = 0, simMs = 0, emaDt = 0, fpsSum = 0, workSum = 0, fpsCount = 0, slowStreak = 0, totalActiveFrames = 0, pendingStepDown = false, warmupFrames = 0;
+    _resetLoopTiming = () => {
+      lastTs = 0; emaDt = 0; fpsSum = 0; workSum = 0; fpsCount = 0; slowStreak = 0; pendingStepDown = false; warmupFrames = 60;
+    };
     return function frame(ts) {
       requestAnimationFrame(frame);
       const now = ts || performance.now(); hooks.onTick(now);
       if (!lastTs) { lastTs = now; simMs = now; hooks.setClock(now); return; }
       const rawDt = (now - lastTs) / 1000; lastTs = now; if (rawDt <= 0) return;
       const clampedDt = Math.min(0.05, rawDt);
-      if (rawDt < 0.08) emaDt = emaDt ? emaDt + (clampedDt - emaDt) * 0.06 : clampedDt;
+      const active = hooks.isPlayingActive();
+      if (active && rawDt < 0.08 && warmupFrames < 55) {
+        emaDt = emaDt ? emaDt + (clampedDt - emaDt) * 0.08 : clampedDt;
+      }
       let dt = clampedDt;
       for (let i = 0; i < VSYNC_RATES.length; i++) {
         const r = VSYNC_RATES[i];
@@ -268,22 +276,28 @@
       }
       hooks.setClock(simMs);
       hooks.render();
-      if (hooks.isPlayingActive() && rawDt < 0.08) {
-        fpsSum += clampedDt; workSum += (performance.now() - workStart); fpsCount += 1; totalActiveFrames += 1;
-        const win = totalActiveFrames < 150 ? 35 : 45;
-        if (fpsCount >= win) {
-          const avgDt = fpsSum / fpsCount, avgWork = workSum / fpsCount;
-          hooks.setFps(Math.round(1 / (avgDt || 0.016)));
-          if ((avgDt > 0.0205 && avgWork > 3.8) || (avgDt > 0.026 && avgWork > 2.2) || avgWork > 12.0) {
-            if (++slowStreak >= 2) { slowStreak = 0; pendingStepDown = true; }
-          } else { slowStreak = 0; }
-          fpsSum = 0; workSum = 0; fpsCount = 0;
+      if (active && rawDt < 0.08) {
+        if (warmupFrames > 0) {
+          warmupFrames -= 1;
+        } else {
+          fpsSum += clampedDt; workSum += (performance.now() - workStart); fpsCount += 1; totalActiveFrames += 1;
+          const win = totalActiveFrames < 150 ? 35 : 45;
+          if (fpsCount >= win) {
+            const avgDt = fpsSum / fpsCount, avgWork = workSum / fpsCount;
+            hooks.setFps(Math.round(1 / (avgDt || 0.016)));
+            if ((avgDt > 0.0205 && avgWork > 3.8) || (avgDt > 0.026 && avgWork > 2.2) || avgWork > 12.0) {
+              if (++slowStreak >= 2) { slowStreak = 0; pendingStepDown = true; }
+            } else { slowStreak = 0; }
+            fpsSum = 0; workSum = 0; fpsCount = 0;
+          }
         }
+      } else if (!active) {
+        fpsSum = 0; workSum = 0; fpsCount = 0; slowStreak = 0; pendingStepDown = false;
       }
     };
   }
   Object.defineProperty(window, "HZPerf", {
-    value: Object.freeze({ DASH_6_5, DASH_4_4, DASH_NONE, POOL_TREES, POOL_BG_BATHERS, POOL_SWIMMERS, POOL_FG_BATHERS, getInitialQuality, saveQuality, computeEffectiveDpr, setSpriteScale, clearCaches, clearGradCache, getCachedGrad, isLowPower, setLowPower, drawBaked, drawTree, drawUmbrella, drawBatherStatic, drawPoolPaving, drawCoastPaving, warmSprites, createLoop }),
+    value: Object.freeze({ DASH_6_5, DASH_4_4, DASH_NONE, POOL_TREES, POOL_BG_BATHERS, POOL_SWIMMERS, POOL_FG_BATHERS, getInitialQuality, saveQuality, computeEffectiveDpr, setSpriteScale, clearCaches, clearGradCache, getCachedGrad, isLowPower, setLowPower, drawBaked, drawTree, drawUmbrella, drawBatherStatic, drawPoolPaving, drawCoastPaving, warmSprites, resetTiming, createLoop }),
     writable: false, configurable: false
   });
 })();
