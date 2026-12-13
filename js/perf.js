@@ -9,7 +9,7 @@
   const UMBRELLA_COLORS = ["#f97316","#14b8a6","#ef4444","#38bdf8","#facc15","#ec4899","#0284c7","#0ea5e9"];
   const BATHER_SKIN = ["#f8d5b8","#dfa87e"], BATHER_HAIR = ["#4a2e1b","#1e293b","#d97706"];
   let spriteScale = 2, lowPower = false, poolPaveCache = null, coastPaveCache = null, sunDayCv = null, sunSetCv = null, warmStarted = false;
-  const treeCache = Object.create(null), umbrellaCache = Object.create(null), batherCache = new Map(), gradCache = new Map(), bakedCache = new Map(), cloudCache = new Map();
+  const treeCache = Object.create(null), umbrellaCache = Object.create(null), batherCache = new Map(), gradCache = new Map(), bakedCache = new Map(), cloudSlots = Object.create(null);
   function hash01(seed) { const v = 43758.5453123 * Math.sin(127.1 * seed + 311.7); return v - Math.floor(v); }
   const PERF_KEY = "horizon_perf_v4";
   function getInitialQuality(isMobile) {
@@ -53,7 +53,7 @@
   function clearCaches() {
     for (const k in treeCache) delete treeCache[k];
     for (const k in umbrellaCache) delete umbrellaCache[k];
-    batherCache.clear(); gradCache.clear(); bakedCache.clear(); cloudCache.clear();
+    batherCache.clear(); gradCache.clear(); bakedCache.clear(); for (const k in cloudSlots) delete cloudSlots[k];
     poolPaveCache = null; coastPaveCache = null; warmStarted = false;
   }
   function setSpriteScale(scale) { const next = Math.max(2, Math.min(3, Math.ceil(scale || 2))); if (next !== spriteScale) { spriteScale = next; clearCaches(); } }
@@ -229,23 +229,31 @@
     [116, 20, 32, 10],
     [76, 44, 18, 26]
   ];
-  function drawCloud(ctx, x, y, sc, type, rgbF, rgbD, alpha, olAlpha, viewW) {
+  function drawCloud(ctx, x, y, sc, type, rgbF, rgbD, alpha, olAlpha, viewW, slotKind) {
     const dim = CLOUD_DIMS[type] || CLOUD_DIMS[0];
     const w = dim[0], h = dim[1], ox = dim[2], oy = dim[3];
     if (x + (w - ox) * sc < -24 || x - ox * sc > viewW + 24) return;
-    const f0 = (rgbF[0] + 2) >> 2, f1 = (rgbF[1] + 2) >> 2, f2 = (rgbF[2] + 2) >> 2;
-    const d0 = (rgbD[0] + 2) >> 2, d1 = (rgbD[1] + 2) >> 2, d2 = (rgbD[2] + 2) >> 2;
-    const olQ = olAlpha > 0.05 ? Math.max(1, Math.round(olAlpha * 10)) : 0;
-    const key = type + "|" + f0 + "," + f1 + "," + f2 + "|" + d0 + "," + d1 + "," + d2 + "|" + olQ;
-    let sp = cloudCache.get(key);
+    const f0 = Math.min(15, (rgbF[0] + 8) >> 4), f1 = Math.min(15, (rgbF[1] + 8) >> 4), f2 = Math.min(15, (rgbF[2] + 8) >> 4);
+    const d0 = Math.min(15, (rgbD[0] + 8) >> 4), d1 = Math.min(15, (rgbD[1] + 8) >> 4), d2 = Math.min(15, (rgbD[2] + 8) >> 4);
+    const olQ = olAlpha > 0.05 ? Math.max(1, Math.round(olAlpha * 6)) : 0;
+    const olBand = olQ === 0 ? 0 : (olAlpha <= 0.20 ? 1 : 2);
+    const slotKey = (slotKind || 0) + "|" + olBand + "|" + type;
+    const colorKey = f0 + "," + f1 + "," + f2 + "|" + d0 + "," + d1 + "," + d2 + "|" + olQ;
+    let sp = cloudSlots[slotKey];
     if (!sp) {
-      if (cloudCache.size > 64) cloudCache.clear();
       const cs = Math.min(2, spriteScale);
       const cv = document.createElement("canvas");
       cv.width = Math.round(w * cs); cv.height = Math.round(h * cs);
       const c = cv.getContext("2d"); c.scale(cs, cs);
-      const nf = "rgb(" + Math.min(255, f0 << 2) + "," + Math.min(255, f1 << 2) + "," + Math.min(255, f2 << 2) + ")";
-      const nd = "rgb(" + Math.min(255, d0 << 2) + "," + Math.min(255, d1 << 2) + "," + Math.min(255, d2 << 2) + ")";
+      sp = { cv, c, w, h, ox, oy, ck: "" };
+      cloudSlots[slotKey] = sp;
+    }
+    if (sp.ck !== colorKey) {
+      sp.ck = colorKey;
+      const c = sp.c;
+      c.clearRect(0, 0, w, h);
+      const nf = "rgb(" + Math.min(255, f0 << 4) + "," + Math.min(255, f1 << 4) + "," + Math.min(255, f2 << 4) + ")";
+      const nd = "rgb(" + Math.min(255, d0 << 4) + "," + Math.min(255, d1 << 4) + "," + Math.min(255, d2 << 4) + ")";
       if (type === 3) {
         c.fillStyle = nf; c.beginPath();
         c.ellipse(ox + 18, oy, 46, 4.6, -0.03, 0, Math.PI * 2);
@@ -268,7 +276,7 @@
         }
         c.fill();
         if (olQ > 0) {
-          c.strokeStyle = "rgba(15, 28, 48, " + (olQ / 10).toFixed(2) + ")";
+          c.strokeStyle = "rgba(15, 28, 48, " + (olQ / 6).toFixed(2) + ")";
           c.lineWidth = 1.25; c.beginPath();
           if (type === 0) {
             c.arc(ox, oy, 10, 0.85 * Math.PI, 1.68 * Math.PI); c.arc(ox + 12, oy - 4.5, 14, 1.12 * Math.PI, 1.9 * Math.PI); c.arc(ox + 26, oy - 0.5, 9.5, 1.4 * Math.PI, 2.12 * Math.PI);
@@ -282,8 +290,6 @@
           c.stroke();
         }
       }
-      sp = { cv, w, h, ox, oy };
-      cloudCache.set(key, sp);
     }
     ctx.globalAlpha = alpha;
     ctx.drawImage(sp.cv, x - ox * sc, y - oy * sc, w * sc, h * sc);
@@ -320,7 +326,7 @@
     const tasks = [];
     for (let t = 0; t < 4; t++) tasks.push(() => getTreeSprite(t));
     for (let i = 0; i < UMBRELLA_COLORS.length; i++) { const col = UMBRELLA_COLORS[i]; tasks.push(() => getUmbrellaSprite(col)); }
-    tasks.push(() => getPoolPaveTile(), () => getCoastPaveTile());
+    tasks.push(() => getPoolPaveTile(), () => getCoastPaveTile(), () => { const c = document.createElement("canvas").getContext("2d"); drawSunGlow(c, false, 1); drawSunGlow(c, true, 1); });
     const addB = (arr) => {
       if (!arr) return;
       for (let i = 0; i < arr.length; i++) {
@@ -417,7 +423,8 @@
           if (fpsCount >= win) {
             const avgDt = fpsSum / fpsCount, avgWork = workSum / fpsCount;
             hooks.setFps(Math.round(1 / (avgDt || 0.016)));
-            if ((avgDt > 0.0205 && avgWork > 3.8) || (avgDt > 0.026 && avgWork > 2.2) || avgWork > 12.0) {
+            const mobHi = Boolean(hooks.isMobile && hooks.isMobile() && hooks.getDprCap && hooks.getDprCap() > 1.6);
+            if ((mobHi && avgDt > 0.0178 && avgWork > 1.8) || (avgDt > 0.0205 && avgWork > 3.8) || (avgDt > 0.026 && avgWork > 2.2) || avgWork > 12.0) {
               fastStreak = 0;
               if (++slowStreak >= 2) { slowStreak = 0; pendingStepDown = true; }
             } else {
