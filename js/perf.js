@@ -11,9 +11,10 @@
   let spriteScale = 2, lowPower = false, poolPaveCache = null, coastPaveCache = null, warmStarted = false;
   const treeCache = Object.create(null), umbrellaCache = Object.create(null), batherCache = new Map(), gradCache = new Map(), bakedCache = new Map();
   function hash01(seed) { const v = 43758.5453123 * Math.sin(127.1 * seed + 311.7); return v - Math.floor(v); }
-  const PERF_KEY = "horizon_perf_v1";
+  const PERF_KEY = "horizon_perf_v2";
   function getInitialQuality(isMobile) {
     const maxCap = isMobile ? 1.85 : 2.0;
+    try { window.localStorage.removeItem("horizon_perf_v1"); } catch (e) {}
     try {
       const raw = window.localStorage.getItem(PERF_KEY);
       if (raw) {
@@ -24,11 +25,10 @@
       }
     } catch (e) {}
     if (isMobile) return { p: 1.85, g: false, lp: false };
-    const isCrOS = /CrOS/i.test(navigator.userAgent || "");
     const cores = navigator.hardwareConcurrency || 4;
     const mem = navigator.deviceMemory || 0;
-    if (isCrOS || cores <= 4 || (mem > 0 && mem <= 4)) {
-      return { p: 1.25, g: false, lp: isCrOS };
+    if (cores <= 2 || (mem > 0 && mem <= 2)) {
+      return { p: 1.25, g: false, lp: false };
     }
     return { p: 2.0, g: true, lp: false };
   }
@@ -229,21 +229,34 @@
     };
     setTimeout(step, 60);
   }
+  const VSYNC_RATES = [
+    [1 / 60,  0.0014, 0.00050],
+    [1 / 120, 0.0009, 0.00030],
+    [1 / 90,  0.0010, 0.00035],
+    [1 / 75,  0.0011, 0.00040],
+    [1 / 100, 0.0009, 0.00030],
+    [1 / 144, 0.0007, 0.00025],
+    [1 / 165, 0.0006, 0.00020],
+    [1 / 240, 0.0005, 0.00015]
+  ];
   function createLoop(hooks) {
-    let lastTs = 0, simMs = 0, fpsSum = 0, workSum = 0, fpsCount = 0, slowStreak = 0, totalActiveFrames = 0;
+    let lastTs = 0, simMs = 0, emaDt = 0, fpsSum = 0, workSum = 0, fpsCount = 0, slowStreak = 0, totalActiveFrames = 0, pendingStepDown = false;
     return function frame(ts) {
       requestAnimationFrame(frame);
       const now = ts || performance.now(); hooks.onTick(now);
       if (!lastTs) { lastTs = now; simMs = now; hooks.setClock(now); return; }
       const rawDt = (now - lastTs) / 1000; lastTs = now; if (rawDt <= 0) return;
       const clampedDt = Math.min(0.05, rawDt);
+      if (rawDt < 0.08) emaDt = emaDt ? emaDt + (clampedDt - emaDt) * 0.06 : clampedDt;
       let dt = clampedDt;
-      if (Math.abs(dt - 1 / 60) < 0.00025) dt = 1 / 60;
-      else if (Math.abs(dt - 1 / 120) < 0.00014) dt = 1 / 120;
-      else if (Math.abs(dt - 1 / 90) < 0.00018) dt = 1 / 90;
-      else if (Math.abs(dt - 1 / 144) < 0.00012) dt = 1 / 144;
-      else if (Math.abs(dt - 1 / 165) < 0.00010) dt = 1 / 165;
-      else if (Math.abs(dt - 1 / 240) < 0.00008) dt = 1 / 240;
+      for (let i = 0; i < VSYNC_RATES.length; i++) {
+        const r = VSYNC_RATES[i];
+        if (Math.abs(emaDt - r[0]) < r[2] && Math.abs(dt - r[0]) < r[1]) { dt = r[0]; break; }
+      }
+      if (pendingStepDown) {
+        pendingStepDown = false;
+        hooks.stepDownQuality();
+      }
       const workStart = performance.now();
       if (!hooks.isPaused()) {
         const stepDt = Math.min(dt * hooks.getSpeedMul(), 0.1);
@@ -257,12 +270,12 @@
       hooks.render();
       if (hooks.isPlayingActive() && rawDt < 0.08) {
         fpsSum += clampedDt; workSum += (performance.now() - workStart); fpsCount += 1; totalActiveFrames += 1;
-        const win = totalActiveFrames < 180 ? 30 : 45;
+        const win = totalActiveFrames < 150 ? 35 : 45;
         if (fpsCount >= win) {
           const avgDt = fpsSum / fpsCount, avgWork = workSum / fpsCount;
           hooks.setFps(Math.round(1 / (avgDt || 0.016)));
-          if ((avgDt > 0.0205 && avgWork > 3.2) || avgDt > 0.0235 || avgWork > 11.5) {
-            if (++slowStreak >= 2) { slowStreak = 0; hooks.stepDownQuality(); }
+          if ((avgDt > 0.0205 && avgWork > 3.8) || (avgDt > 0.026 && avgWork > 2.2) || avgWork > 12.0) {
+            if (++slowStreak >= 2) { slowStreak = 0; pendingStepDown = true; }
           } else { slowStreak = 0; }
           fpsSum = 0; workSum = 0; fpsCount = 0;
         }
