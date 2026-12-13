@@ -11,10 +11,11 @@
   let spriteScale = 2, lowPower = false, poolPaveCache = null, coastPaveCache = null, warmStarted = false;
   const treeCache = Object.create(null), umbrellaCache = Object.create(null), batherCache = new Map(), gradCache = new Map(), bakedCache = new Map();
   function hash01(seed) { const v = 43758.5453123 * Math.sin(127.1 * seed + 311.7); return v - Math.floor(v); }
-  const PERF_KEY = "horizon_perf_v3";
+  const PERF_KEY = "horizon_perf_v4";
   function getInitialQuality(isMobile) {
     const maxCap = isMobile ? 1.85 : 2.0;
-    try { window.localStorage.removeItem("horizon_perf_v1"); window.localStorage.removeItem("horizon_perf_v2"); } catch (e) {}
+    try { window.localStorage.removeItem("horizon_perf_v1"); window.localStorage.removeItem("horizon_perf_v2"); window.localStorage.removeItem("horizon_perf_v3"); } catch (e) {}
+    if (isMobile) return { p: 1.85, g: false, lp: false };
     try {
       const raw = window.localStorage.getItem(PERF_KEY);
       if (raw) {
@@ -24,7 +25,6 @@
         }
       }
     } catch (e) {}
-    if (isMobile) return { p: 1.85, g: false, lp: false };
     const cores = navigator.hardwareConcurrency || 4;
     const mem = navigator.deviceMemory || 0;
     if (cores <= 2 || (mem > 0 && mem <= 2)) {
@@ -230,36 +230,53 @@
     setTimeout(step, 60);
   }
   const VSYNC_RATES = [
-    [1 / 60,  0.0014, 0.00050],
-    [1 / 120, 0.0009, 0.00030],
-    [1 / 90,  0.0010, 0.00035],
-    [1 / 75,  0.0011, 0.00040],
-    [1 / 100, 0.0009, 0.00030],
-    [1 / 144, 0.0007, 0.00025],
-    [1 / 165, 0.0006, 0.00020],
-    [1 / 240, 0.0005, 0.00015]
+    [1 / 60,  0.0018, 0.00060],
+    [1 / 120, 0.0009, 0.00035],
+    [1 / 90,  0.0012, 0.00040],
+    [1 / 75,  0.0011, 0.00045],
+    [1 / 100, 0.0009, 0.00035],
+    [1 / 144, 0.0007, 0.00028],
+    [1 / 165, 0.0006, 0.00022],
+    [1 / 240, 0.0004, 0.00016]
   ];
-  let _resetLoopTiming = null;
+  let _resetLoopTiming = null, _wantStepUp = false;
   function resetTiming() { _resetLoopTiming && _resetLoopTiming(); }
+  function consumeStepUp() { if (!_wantStepUp) return false; _wantStepUp = false; return true; }
   function createLoop(hooks) {
-    let lastTs = 0, simMs = 0, emaDt = 0, fpsSum = 0, workSum = 0, fpsCount = 0, slowStreak = 0, totalActiveFrames = 0, pendingStepDown = false, warmupFrames = 0;
+    const dtRing = new Float64Array(7), dtSort = new Float64Array(7);
+    let lastTs = 0, simMs = 0, dtIdx = 0, dtCnt = 0, fpsSum = 0, workSum = 0, fpsCount = 0, slowStreak = 0, fastStreak = 0, totalActiveFrames = 0, pendingStepDown = false, warmupFrames = 0;
     _resetLoopTiming = () => {
-      lastTs = 0; emaDt = 0; fpsSum = 0; workSum = 0; fpsCount = 0; slowStreak = 0; pendingStepDown = false; warmupFrames = 60;
+      lastTs = 0; dtIdx = 0; dtCnt = 0; fpsSum = 0; workSum = 0; fpsCount = 0; slowStreak = 0; fastStreak = 0; pendingStepDown = false; warmupFrames = 45;
     };
+    function getMedianDt() {
+      for (let i = 0; i < dtCnt; i++) {
+        const v = dtRing[i];
+        let j = i - 1;
+        while (j >= 0 && dtSort[j] > v) { dtSort[j + 1] = dtSort[j]; j--; }
+        dtSort[j + 1] = v;
+      }
+      return dtSort[dtCnt >> 1];
+    }
     return function frame(ts) {
       requestAnimationFrame(frame);
       const now = ts || performance.now(); hooks.onTick(now);
+      if (document.hidden) { lastTs = 0; return; }
       if (!lastTs) { lastTs = now; simMs = now; hooks.setClock(now); return; }
       const rawDt = (now - lastTs) / 1000; lastTs = now; if (rawDt <= 0) return;
       const clampedDt = Math.min(0.05, rawDt);
       const active = hooks.isPlayingActive();
-      if (active && rawDt < 0.08 && warmupFrames < 55) {
-        emaDt = emaDt ? emaDt + (clampedDt - emaDt) * 0.08 : clampedDt;
+      if (rawDt < 0.08) {
+        dtRing[dtIdx] = clampedDt;
+        dtIdx = (dtIdx + 1) % 7;
+        if (dtCnt < 7) dtCnt += 1;
       }
       let dt = clampedDt;
-      for (let i = 0; i < VSYNC_RATES.length; i++) {
-        const r = VSYNC_RATES[i];
-        if (Math.abs(emaDt - r[0]) < r[2] && Math.abs(dt - r[0]) < r[1]) { dt = r[0]; break; }
+      if (dtCnt >= 3) {
+        const med = getMedianDt();
+        for (let i = 0; i < VSYNC_RATES.length; i++) {
+          const r = VSYNC_RATES[i];
+          if (Math.abs(med - r[0]) < r[2] && Math.abs(dt - r[0]) < r[1]) { dt = r[0]; break; }
+        }
       }
       if (pendingStepDown) {
         pendingStepDown = false;
@@ -286,18 +303,24 @@
             const avgDt = fpsSum / fpsCount, avgWork = workSum / fpsCount;
             hooks.setFps(Math.round(1 / (avgDt || 0.016)));
             if ((avgDt > 0.0205 && avgWork > 3.8) || (avgDt > 0.026 && avgWork > 2.2) || avgWork > 12.0) {
+              fastStreak = 0;
               if (++slowStreak >= 2) { slowStreak = 0; pendingStepDown = true; }
-            } else { slowStreak = 0; }
+            } else {
+              slowStreak = 0;
+              if (avgDt < 0.0175 && avgWork < 5.5) {
+                if (++fastStreak >= 3) { fastStreak = 3; _wantStepUp = true; }
+              } else { fastStreak = 0; }
+            }
             fpsSum = 0; workSum = 0; fpsCount = 0;
           }
         }
       } else if (!active) {
-        fpsSum = 0; workSum = 0; fpsCount = 0; slowStreak = 0; pendingStepDown = false;
+        fpsSum = 0; workSum = 0; fpsCount = 0; slowStreak = 0; fastStreak = 0; pendingStepDown = false;
       }
     };
   }
   Object.defineProperty(window, "HZPerf", {
-    value: Object.freeze({ DASH_6_5, DASH_4_4, DASH_NONE, POOL_TREES, POOL_BG_BATHERS, POOL_SWIMMERS, POOL_FG_BATHERS, getInitialQuality, saveQuality, computeEffectiveDpr, setSpriteScale, clearCaches, clearGradCache, getCachedGrad, isLowPower, setLowPower, drawBaked, drawTree, drawUmbrella, drawBatherStatic, drawPoolPaving, drawCoastPaving, warmSprites, resetTiming, createLoop }),
+    value: Object.freeze({ DASH_6_5, DASH_4_4, DASH_NONE, POOL_TREES, POOL_BG_BATHERS, POOL_SWIMMERS, POOL_FG_BATHERS, getInitialQuality, saveQuality, computeEffectiveDpr, setSpriteScale, clearCaches, clearGradCache, getCachedGrad, isLowPower, setLowPower, drawBaked, drawTree, drawUmbrella, drawBatherStatic, drawPoolPaving, drawCoastPaving, warmSprites, resetTiming, consumeStepUp, createLoop }),
     writable: false, configurable: false
   });
 })();
