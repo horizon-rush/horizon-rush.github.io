@@ -208,12 +208,12 @@
       const rawDt = (now - lastTs) / 1000; lastTs = now; if (rawDt <= 0) return;
       const clampedDt = Math.min(0.05, rawDt);
       let dt = clampedDt;
-      if (Math.abs(dt - 1 / 60) < 0.0018) dt = 1 / 60;
-      else if (Math.abs(dt - 1 / 120) < 0.0009) dt = 1 / 120;
-      else if (Math.abs(dt - 1 / 90) < 0.0012) dt = 1 / 90;
-      else if (Math.abs(dt - 1 / 144) < 0.0007) dt = 1 / 144;
-      else if (Math.abs(dt - 1 / 165) < 0.0005) dt = 1 / 165;
-      else if (Math.abs(dt - 1 / 240) < 0.0004) dt = 1 / 240;
+      if (Math.abs(dt - 1 / 60) < 0.00025) dt = 1 / 60;
+      else if (Math.abs(dt - 1 / 120) < 0.00014) dt = 1 / 120;
+      else if (Math.abs(dt - 1 / 90) < 0.00018) dt = 1 / 90;
+      else if (Math.abs(dt - 1 / 144) < 0.00012) dt = 1 / 144;
+      else if (Math.abs(dt - 1 / 165) < 0.00010) dt = 1 / 165;
+      else if (Math.abs(dt - 1 / 240) < 0.00008) dt = 1 / 240;
       const workStart = performance.now();
       if (!hooks.isPaused()) {
         const stepDt = Math.min(dt * hooks.getSpeedMul(), 0.1);
