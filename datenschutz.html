@@ -802,12 +802,12 @@
               <tr>
                 <td><strong>Freundschaften</strong><br /><code>friendships</code> <em>(nur bei aktiver Nutzung)</em></td>
                 <td>Pseudonyme <code>requester_id</code>, <code>addressee_id</code>, Status (<code>pending</code> / <code>accepted</code>)</td>
-                <td>Im Spiel für die beteiligten Spieler angezeigt (technisch aufgrund der Echtzeit-Benachrichtigung über pseudonyme Kennungen lesbar); Änderungen/Löschungen sind streng authentifiziert. Speicherung bis zur Entfernung im Spiel oder Löschung auf Anfrage</td>
+                <td>Ausschließlich streng authentifiziert für die jeweils beteiligten Spieler abrufbar; vollständig vor öffentlichem Auslesen gesperrt. Speicherung bis zur Entfernung im Spiel oder Löschung auf Anfrage</td>
               </tr>
               <tr>
-                <td><strong>Echtzeit-Status, Freundes-Hinweise &amp; Geräte-Sync</strong><br /><code>horizon_presence</code>, <code>social:&lt;playerId&gt;</code>, <code>hz_sync:&lt;playerId&gt;</code> &amp; <code>hz_global_board</code></td>
+                <td><strong>Echtzeit-Status, Freundes-Hinweise &amp; Geräte-Sync</strong><br /><code>horizon_presence</code>, <code>hz_sync:&lt;playerId&gt;</code> &amp; <code>hz_global_board</code></td>
                 <td><code>player_id</code>, <code>username</code>, Spielstatus (online / im Lauf), aktuelle Meterzahl, Echtzeit-Hinweise bei Freundschaftsanfragen sowie Sync-Signale bei Namens-, Lauf- oder Bestenlisten-Aktualisierungen</td>
-                <td>Rein flüchtige Echtzeit-Übertragung im Arbeitsspeicher (Presence/Broadcast/Realtime); <strong>keine dauerhafte Speicherung</strong></td>
+                <td>Rein flüchtige Echtzeit-Übertragung im Arbeitsspeicher (Presence/Broadcast); <strong>keine dauerhafte Speicherung</strong></td>
               </tr>
             </tbody>
           </table>
