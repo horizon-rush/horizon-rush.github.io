@@ -647,7 +647,7 @@
           </div>
           <div class="point-item">
             <div class="point-title">TLS/HTTPS, strenge CSP &amp; RLS</div>
-            <p>Alle Verbindungen sind TLS/HTTPS-verschlüsselt. Eine restriktive Content Security Policy (<code>default-src 'none'; script-src 'self'</code>) und <code>Row Level Security</code> schützen deine Daten (Art. 32 DSGVO). Kein Profiling (Art. 22 DSGVO).</p>
+            <p>Alle Verbindungen sind TLS/HTTPS-verschlüsselt. Eine restriktive Content Security Policy auf der Spielseite (<code>default-src 'none'; script-src 'self'</code>) sowie <code>Row Level Security</code> schützen deine Daten (Art. 32 DSGVO). Kein Profiling (Art. 22 DSGVO).</p>
           </div>
         </div>
       </section>
@@ -755,7 +755,7 @@
           <h2>Online-Funktionen, Bestenlisten, Anti-Cheat &amp; Freunde (Supabase)</h2>
         </div>
         <p>
-          Bei bestehender Internetverbindung nutzt HORIZON die Backend- und Echtzeit-Plattform <strong>Supabase</strong>. Solange du kein Online-Konto (Pseudonym &amp; Passwort) anlegst, erfolgen ausschließlich anonyme Leseabrufe für den aktuellen Aktionsstatus und die öffentlichen Bestenlisten – es werden weder Profile noch Kontroll-IDs gespeichert und kein Online-Status übertragen. Erst ab der freiwilligen Anlage eines Online-Kontos werden die nachfolgenden Online-Funktionen aktiv.
+          Bei bestehender Internetverbindung nutzt HORIZON die Backend- und Echtzeit-Plattform <strong>Supabase</strong>. Beim bloßen Aufruf der Seite ohne Kontoanlage erfolgen ausschließlich anonyme Leseabrufe für den aktuellen Aktionsstatus und die öffentlichen Bestenlisten – es werden weder Profile noch Kontroll-IDs gespeichert und kein Online-Status übertragen. Für das Starten eines Online-Laufs ist die Anlage eines pseudonymen Kontos (Spielername &amp; Passwort) erforderlich; im Offline-Modus ist HORIZON vollständig ohne Konto und ohne Datenübermittlung spielbar.
         </p>
 
         <h3>Welche Daten werden in Supabase verarbeitet?</h3>
@@ -791,7 +791,7 @@
               </tr>
               <tr>
                 <td><strong>Anti-Cheat-Laufprüfung</strong><br /><code>run_sessions</code> <em>(nur bei Online-Läufen)</em></td>
-                <td><code>session_id</code>, <code>player_id</code>, Bildschirm-Geräteklasse (<code>device_tier</code>), Start-/Abschlusszeitpunkt, Laufzeit (<code>duration_ms</code>), Meterzahl, gesicherte Cents &amp; Münzanzahlen (normal / 2×-Blase)</td>
+                <td><code>session_id</code>, <code>player_id</code>, Bildschirm-Geräteklasse (<code>device_tier</code>), Start-/Abschlusszeitpunkt, Laufzeit (<code>duration_ms</code>), Meterzahl, gesicherte Cents, Münzanzahlen (normal / 2×-Blase), Sprung-/Hindernis- und Integritätswerte sowie Pausen-Zwischenstände</td>
                 <td>Rein interne serverseitige Einmal-Sitzung zur Plausibilitätsprüfung gegen Manipulation; vollständig vor öffentlichem Zugriff gesperrt; Sitzungen älter als 6 Stunden werden automatisch gelöscht</td>
               </tr>
               <tr>
@@ -801,8 +801,8 @@
               </tr>
               <tr>
                 <td><strong>Freundschaften</strong><br /><code>friendships</code> <em>(nur bei aktiver Nutzung)</em></td>
-                <td><code>requester_id</code>, <code>addressee_id</code>, Status (<code>pending</code> / <code>accepted</code>)</td>
-                <td>Nur zwischen den beteiligten Spielern genutzt; Speicherung bis zur Entfernung im Spiel oder Löschung auf Anfrage</td>
+                <td>Pseudonyme <code>requester_id</code>, <code>addressee_id</code>, Status (<code>pending</code> / <code>accepted</code>)</td>
+                <td>Im Spiel für die beteiligten Spieler angezeigt (technisch aufgrund der Echtzeit-Benachrichtigung über pseudonyme Kennungen lesbar); Änderungen/Löschungen sind streng authentifiziert. Speicherung bis zur Entfernung im Spiel oder Löschung auf Anfrage</td>
               </tr>
               <tr>
                 <td><strong>Echtzeit-Status, Freundes-Hinweise &amp; Geräte-Sync</strong><br /><code>horizon_presence</code>, <code>social:&lt;playerId&gt;</code>, <code>hz_sync:&lt;playerId&gt;</code> &amp; <code>hz_global_board</code></td>
@@ -901,10 +901,6 @@
         <p>Folgende Funktionen laufen ausschließlich lokal auf deinem Gerät bzw. rein technisch ohne Übermittlung von Besucherdaten an Dritte:</p>
         <div class="grid-points">
           <div class="point-item">
-            <div class="point-title">Web Audio &amp; Vibration API</div>
-            <p>Prozedurale Erzeugung von Spielmusik und Soundeffekten sowie optionales haptisches Feedback direkt im Browser.</p>
-          </div>
-          <div class="point-item">
             <div class="point-title">Anzeige, Querformat &amp; Vollbild</div>
             <p>Lokale Auswertung von Bildschirmgröße, <code>Visual Viewport</code>, Ausrichtung und optionalem Vollbildmodus (<code>Fullscreen</code> / <code>Screen Orientation API</code>).</p>
           </div>
@@ -957,7 +953,7 @@
           </div>
           <div class="meta-item">
             <div class="meta-key">Keine Bereitstellungspflicht</div>
-            <div class="meta-val">Es besteht weder eine gesetzliche noch eine vertragliche Pflicht zur Bereitstellung personenbezogener Daten (Art. 13 Abs. 2 lit. e DSGVO). Ohne Anlage eines Online-Kontos (Pseudonym &amp; Passwort) erfolgt keine Speicherung in der Online-Datenbank; im Offline-Modus ist HORIZON vollständig ohne Datenübermittlung spielbar.</div>
+            <div class="meta-val">Es besteht weder eine gesetzliche noch eine vertragliche Pflicht zur Bereitstellung personenbezogener Daten (Art. 13 Abs. 2 lit. e DSGVO). Für Online-Läufe und Bestenlisten ist technisch ein frei wählbares Pseudonym mit Passwort erforderlich; ohne Internetverbindung ist HORIZON vollständig ohne Konto und ohne Datenübermittlung spielbar.</div>
           </div>
         </div>
       </section>
