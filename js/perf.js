@@ -488,7 +488,7 @@
     };
   }
   Object.defineProperty(window, "HZPerf", {
-    value: Object.freeze({ DASH_6_5, DASH_4_4, DASH_NONE, POOL_TREES, POOL_BG_BATHERS, POOL_SWIMMERS, POOL_FG_BATHERS, getInitialQuality, computeEffectiveDpr, setSpriteScale, clearCaches, clearGradCache, getCachedGrad, isLowPower, setLowPower, drawBaked, drawTree, drawUmbrella, drawBatherStatic, drawPoolPaving, drawCoastPaving, drawCloud, drawSunGlow, warmSprites, resetTiming, consumeStepUp, createLoop }),
+    value: Object.freeze({ DASH_6_5, DASH_4_4, DASH_NONE, POOL_TREES, POOL_BG_BATHERS, POOL_SWIMMERS, POOL_FG_BATHERS, getInitialQuality, computeEffectiveDpr, setSpriteScale, clearGradCache, getCachedGrad, isLowPower, setLowPower, drawBaked, drawTree, drawUmbrella, drawBatherStatic, drawPoolPaving, drawCoastPaving, drawCloud, drawSunGlow, warmSprites, resetTiming, consumeStepUp, createLoop }),
     writable: false, configurable: false
   });
 })();
