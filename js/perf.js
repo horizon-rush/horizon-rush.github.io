@@ -22,7 +22,6 @@
     if (isMobile) return { p: 1.85, g: false, lp: false };
     return { p: 2.0, g: true, lp: false };
   }
-  function saveQuality() {}
   function computeEffectiveDpr(cssW, cssH, isMobile, currentCap) {
     mobileMode = Boolean(isMobile);
     const nativeDpr = Math.max(1, window.devicePixelRatio || 1);
@@ -40,7 +39,12 @@
     for (const k in cloudSlots) delete cloudSlots[k];
     poolPaveCache = null; coastPaveCache = null; warmStarted = false;
   }
-  function setSpriteScale() {}
+  function setSpriteScale(s) {
+    const ns = Math.max(1, Math.min(3, Math.round(Number(s) || 2)));
+    if (ns === spriteScale) return;
+    spriteScale = ns;
+    clearCaches();
+  }
   function clearGradCache() { gradCache.clear(); }
   function getCachedGrad(key, factory) { let g = gradCache.get(key); if (!g) { if (gradCache.size > 64) gradCache.clear(); g = factory(); gradCache.set(key, g); } return g; }
   function isLowPower() { return lowPower; }
@@ -484,7 +488,7 @@
     };
   }
   Object.defineProperty(window, "HZPerf", {
-    value: Object.freeze({ DASH_6_5, DASH_4_4, DASH_NONE, POOL_TREES, POOL_BG_BATHERS, POOL_SWIMMERS, POOL_FG_BATHERS, getInitialQuality, saveQuality, computeEffectiveDpr, setSpriteScale, clearCaches, clearGradCache, getCachedGrad, isLowPower, setLowPower, drawBaked, drawTree, drawUmbrella, drawBatherStatic, drawPoolPaving, drawCoastPaving, drawCloud, drawSunGlow, warmSprites, resetTiming, consumeStepUp, createLoop }),
+    value: Object.freeze({ DASH_6_5, DASH_4_4, DASH_NONE, POOL_TREES, POOL_BG_BATHERS, POOL_SWIMMERS, POOL_FG_BATHERS, getInitialQuality, computeEffectiveDpr, setSpriteScale, clearCaches, clearGradCache, getCachedGrad, isLowPower, setLowPower, drawBaked, drawTree, drawUmbrella, drawBatherStatic, drawPoolPaving, drawCoastPaving, drawCloud, drawSunGlow, warmSprites, resetTiming, consumeStepUp, createLoop }),
     writable: false, configurable: false
   });
 })();
